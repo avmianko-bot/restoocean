@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { I18nProvider, PairingScreen, SessionProvider, Shell, Spinner, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useStockAlerts, useToast, SettingsScreen, sound, type Conn } from '@ro/core';
+import { ChefHat, Package, Settings, TrendingUp } from 'lucide-react';
+import { I18nProvider, PairingScreen, SessionProvider, Shell, Spinner, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useStockAlerts, useToast, SettingsScreen, settingsNavChildren, navIcon, sound, type Conn } from '@ro/core';
 import { OrdersScreen } from './screens/OrdersScreen';
 import { StockScreen } from './screens/StockScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
@@ -29,11 +30,11 @@ function Main() {
   if ((c.loading || o.loading) && !c.data) return <Spinner />;
   const pending = o.data ? new Set(o.data.items.filter(i => i.station_id === device!.station_id && i.status === 'pending').map(i => i.order_id)).size : 0;
   return <Shell title={station?.name ?? t('app.kitchen')} active={tab} onNav={setTab} conn={conn}
-    nav={[{ id: 'orders', icon: '🍳', label: t('nav.orders'), badge: pending }, { id: 'stock', icon: '📦', label: t('nav.stock') }, { id: 'history', icon: '📈', label: t('nav.history') }, { id: 'settings', icon: '⚙️', label: t('nav.settings') }]}>
+    nav={[{ id: 'orders', icon: <ChefHat {...navIcon} />, label: t('nav.orders'), badge: pending }, { id: 'stock', icon: <Package {...navIcon} />, label: t('nav.stock') }, { id: 'history', icon: <TrendingUp {...navIcon} />, label: t('nav.history') }, { id: 'settings', icon: <Settings {...navIcon} />, label: t('nav.settings'), children: settingsNavChildren(t) }]}>
     {tab === 'orders' && o.data && <OrdersScreen device={device!} station={station} c={c} data={o.data} />}
     {tab === 'stock' && <StockScreen stationId={device!.station_id!} c={c} />}
     {tab === 'history' && <HistoryScreen stationId={device!.station_id!} c={c} />}
-    {tab === 'settings' && <SettingsScreen kind="kitchen" device={device!} appVersion={APP_VERSION} conn={conn} onRePair={reload}
+    {tab.startsWith('settings') && <SettingsScreen section={(tab.split(':')[1] ?? 'display') as any} kind="kitchen" device={device!} appVersion={APP_VERSION} conn={conn} onRePair={reload}
       backupData={() => ({ orders: o.data?.orders ?? [], stock: c.cat.stock })} />}
   </Shell>;
 }

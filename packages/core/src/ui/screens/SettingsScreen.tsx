@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { ArrowUpCircle, Bell, CheckCircle2, DatabaseBackup, Download, Link2, Lock, MonitorSmartphone, RefreshCw, RotateCcw, Search, Send } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { KeepAwake } from '@capacitor-community/keep-awake';
 import { api } from '../../services/supabase/api';
@@ -13,25 +14,32 @@ import { Card, Field, Segmented, Toggle, useToast } from '../components/ui';
 import { PinGate } from './PinGate';
 import { LANGS, type Device, type Lang, type Release } from '../../domain/types';
 
-type Cat = 'display' | 'sound' | 'security' | 'backup' | 'connection' | 'updates';
+export type Cat = 'display' | 'sound' | 'security' | 'backup' | 'connection' | 'updates';
 export interface SettingsProps {
   kind: 'kitchen' | 'cashier' | 'console'; device: Device; appVersion: string; conn: Conn;
   backupData?: () => { orders?: unknown; stock?: unknown }; onRePair: () => void;
+  /** Dacă e dat, secțiunea e aleasă din meniul lateral (subcategorie) și coloana proprie nu se mai afișează. */
+  section?: Cat;
+}
+const IC = { size: 18, strokeWidth: 1.75 } as const;
+/** Subcategoriile Setărilor, pentru meniul lateral pliabil. */
+export function settingsNavChildren(t: (k: string) => string): { id: string; label: string; icon: ReactNode }[] {
+  return [{ id: 'settings:display', label: t('set.display'), icon: <MonitorSmartphone {...IC} /> }, { id: 'settings:sound', label: t('set.sound'), icon: <Bell {...IC} /> },
+    { id: 'settings:security', label: t('set.security'), icon: <Lock {...IC} /> }, { id: 'settings:backup', label: t('set.backup'), icon: <DatabaseBackup {...IC} /> },
+    { id: 'settings:connection', label: t('set.connection'), icon: <Link2 {...IC} /> }, { id: 'settings:updates', label: t('set.updates'), icon: <ArrowUpCircle {...IC} /> }];
 }
 /** Setări pe categorii: Afișaj, Sunete, Securitate, Backup, Conexiune & Stație, Actualizări. */
 export function SettingsScreen(p: SettingsProps) {
   return <PinGate><Inner {...p} /></PinGate>;
 }
-function Inner({ kind, device, appVersion, conn, backupData, onRePair }: SettingsProps) {
+function Inner({ kind, device, appVersion, conn, backupData, onRePair, section }: SettingsProps) {
   const { t, lang } = useI18n(); const s = useSettings(); const toast = useToast();
-  const [cat, setCat] = useState<Cat>('display');
-  const cats: { id: Cat; icon: string; label: string }[] = [
-    { id: 'display', icon: '🖥️', label: t('set.display') }, { id: 'sound', icon: '🔔', label: t('set.sound') }, { id: 'security', icon: '🔒', label: t('set.security') },
-    { id: 'backup', icon: '💾', label: t('set.backup') }, { id: 'connection', icon: '🔗', label: t('set.connection') }, { id: 'updates', icon: '⬆️', label: t('set.updates') }];
+  const [cat0, setCat] = useState<Cat>('display'); const cat = section ?? cat0;
+  const cats: { id: Cat; icon: ReactNode; label: string }[] = settingsNavChildren(t).map(c => ({ ...c, id: c.id.split(':')[1] as Cat }));
   useEffect(() => { if (Capacitor.isNativePlatform()) (s.keepAwake ? KeepAwake.keepAwake() : KeepAwake.allowSleep()).catch(() => {}); }, [s.keepAwake]);
 
   return <div className="flex h-full min-h-0 gap-3">
-    <Card className="w-56 shrink-0 space-y-1 p-2">{cats.map(c => <button key={c.id} onClick={() => setCat(c.id)} className={`flex w-full items-center gap-2 rounded-xl px-3 text-left font-semibold ${cat === c.id ? 'bg-ocean-500 text-white' : 'text-ocean-ink2 hover:bg-white/60'}`} style={{ minHeight: 48 }}><span>{c.icon}</span>{c.label}</button>)}</Card>
+    {!section && <Card className="w-56 shrink-0 space-y-1 p-2">{cats.map(c => <button key={c.id} onClick={() => setCat(c.id)} className={`nav-item ${cat === c.id ? 'nav-item-on' : ''}`}><span className="nav-ico">{c.icon}</span>{c.label}</button>)}</Card>}
     <Card className="min-w-0 flex-1 space-y-4 overflow-auto p-5">
       {cat === 'display' && <>
         <div className="h1">{t('set.display')}</div>
@@ -52,7 +60,7 @@ function Inner({ kind, device, appVersion, conn, backupData, onRePair }: Setting
         <Field label={`${t('set.volume')}: ${Math.round(s.volume * 100)}%`}><input type="range" min={0} max={1} step={0.05} value={s.volume} onChange={e => settings.set({ volume: +e.target.value })} className="w-full" /></Field>
         <Toggle checked={s.soundNew} onChange={v => settings.set({ soundNew: v })} label={t('set.soundNew')} />
         <Toggle checked={s.soundAlert} onChange={v => settings.set({ soundAlert: v })} label={t('set.soundAlert')} />
-        <button className="btn-soft" onClick={sound.test}>🔔 Test</button>
+        <button className="btn-soft" onClick={sound.test}><Bell {...IC} /> Test</button>
       </>}
       {cat === 'security' && <PinSection />}
       {cat === 'backup' && <BackupSection device={device} getData={backupData} />}
@@ -61,8 +69,8 @@ function Inner({ kind, device, appVersion, conn, backupData, onRePair }: Setting
         <div className="flex items-center gap-2"><span className={`h-3 w-3 rounded-full ${conn === 'online' ? 'bg-teal-500' : 'bg-amber-400'}`} /><b>{t('set.status')}:</b> {conn === 'online' ? t('common.online') : t('common.offline')}</div>
         <div><b>{t('common.name')}:</b> {device.name ?? '—'} · <b>ID:</b> <span className="font-mono text-sm">{device.id.slice(0, 8)}</span></div>
         <div className="flex flex-wrap gap-2">
-          {kind === 'kitchen' && <button className="btn-soft" onClick={async () => { await signOutAll(); onRePair(); }}>🔄 {t('set.rePair')}</button>}
-          <button className="btn-danger" onClick={() => { if (confirm(t('set.resetConfirm'))) settings.reset(); }}>↺ {t('set.reset')}</button>
+          {kind === 'kitchen' && <button className="btn-soft" onClick={async () => { await signOutAll(); onRePair(); }}><RefreshCw {...IC} /> {t('set.rePair')}</button>}
+          <button className="btn-danger" onClick={() => { if (confirm(t('set.resetConfirm'))) settings.reset(); }}><RotateCcw {...IC} /> {t('set.reset')}</button>
         </div>
       </>}
       {cat === 'updates' && <UpdatesSection kind={kind} device={device} appVersion={appVersion} toast={toast} />}
@@ -87,8 +95,8 @@ function BackupSection({ device, getData }: { device: Device; getData?: Settings
     <div className="h1">{t('set.backup')}</div>
     <div>{b ? <>{t('set.backupLast')}: <b>{new Date(b.createdAt).toLocaleString()}</b>{b.sentAt && <span className="chip chip-ok ml-2">{t('set.backupSent')} {new Date(b.sentAt).toLocaleTimeString()}</span>}</> : t('set.backupNone')}</div>
     <div className="flex flex-wrap gap-2">
-      <button className="btn-primary" disabled={busy} onClick={async () => { setB(await createLocalBackup(device, getData?.() ?? {})); toast(t('common.ok'), 'ok'); }}>💾 {t('set.backupCreate')}</button>
-      <button className="btn-soft" disabled={busy || !b} onClick={async () => { setBusy(true); try { await sendLocalBackup(device); setB(lastLocalBackup()); toast(t('set.backupSent'), 'ok'); } catch (e: any) { toast(e.message, 'warn'); } finally { setBusy(false); } }}>📤 {t('set.backupSend')}</button>
+      <button className="btn-primary" disabled={busy} onClick={async () => { setB(await createLocalBackup(device, getData?.() ?? {})); toast(t('common.ok'), 'ok'); }}><DatabaseBackup {...IC} /> {t('set.backupCreate')}</button>
+      <button className="btn-soft" disabled={busy || !b} onClick={async () => { setBusy(true); try { await sendLocalBackup(device); setB(lastLocalBackup()); toast(t('set.backupSent'), 'ok'); } catch (e: any) { toast(e.message, 'warn'); } finally { setBusy(false); } }}><Send {...IC} /> {t('set.backupSend')}</button>
     </div></>;
 }
 
@@ -113,11 +121,11 @@ function UpdatesSection({ kind, device, appVersion, toast }: { kind: SettingsPro
     <Field label={t('set.updateMode')}><Segmented value={s.updateMode} options={[{ id: 'manual', label: t('set.manual') }, { id: 'auto', label: t('set.auto') }]}
       onChange={m => { settings.set({ updateMode: m }); api.saveDeviceSettings(device.id, m, { ...s, pinHash: null }).catch(() => {}); }} /></Field>
     <div className="text-sm text-ocean-ink2">{s.updateMode === 'auto' ? t('set.autoHint') : t('set.manualHint')}</div>
-    <button className="btn-soft" disabled={state === 'checking'} onClick={() => check()}>🔍 {t('set.checkNow')}</button>
+    <button className="btn-soft" disabled={state === 'checking'} onClick={() => check()}><Search {...IC} /> {t('set.checkNow')}</button>
     {rel ? <div className="glass space-y-2 p-4"><div className="h2">{t('set.updateAvail')}: v{rel.version}</div>{rel.notes && <div className="whitespace-pre-wrap text-sm">{rel.notes}</div>}
       {state === 'downloading' && <div><div className="h-2 overflow-hidden rounded-full bg-ocean-200"><div className="h-2 bg-ocean-500 transition-all" style={{ width: `${prog}%` }} /></div><div className="mt-1 text-sm">{t('set.downloading')} {prog}%</div></div>}
-      {state === 'idle' && <button className="btn-primary" onClick={() => download(rel)}>⬇️ {t('set.download')}</button>}
-      {state === 'ready' && path && <button className="btn-ok" onClick={() => installUpdate(device, rel, path).catch(e => toast(e.message, 'warn'))}>✅ {t('set.install')}</button>}
+      {state === 'idle' && <button className="btn-primary" onClick={() => download(rel)}><Download {...IC} /> {t('set.download')}</button>}
+      {state === 'ready' && path && <button className="btn-ok" onClick={() => installUpdate(device, rel, path).catch(e => toast(e.message, 'warn'))}><CheckCircle2 {...IC} /> {t('set.install')}</button>}
     </div> : checked && <div className="chip chip-ok">{t('set.upToDate')}</div>}
   </>;
 }

@@ -17,5 +17,5 @@ export * from './ui/components/ui';
 export * from './ui/components/OrderParts';
 export { NamesForm } from './ui/components/NamesForm';
 export { PairingScreen, QrCode } from './ui/screens/PairingScreen';
-export { SettingsScreen } from './ui/screens/SettingsScreen';
+export { SettingsScreen, settingsNavChildren } from './ui/screens/SettingsScreen';
 export { PinGate } from './ui/screens/PinGate';

@@ -1,3 +1,4 @@
+import { ChevronDown, UtensilsCrossed, Waves, X } from 'lucide-react';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { useI18n } from '../../i18n';
 import { photoUrl } from '../../services/supabase/storage';
@@ -45,7 +46,7 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
 export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
   return <div className="fixed inset-0 z-40 flex items-center justify-center p-4" style={{ background: 'rgba(12,39,64,.35)' }} onClick={onClose}>
     <div className={`glass max-h-[92vh] w-full overflow-auto p-5 ${wide ? 'max-w-4xl' : 'max-w-xl'}`} style={{ background: 'rgba(255,255,255,.9)' }} onClick={e => e.stopPropagation()}>
-      <div className="mb-4 flex items-center justify-between"><div className="h1">{title}</div><button className="btn-ghost" onClick={onClose}>✕</button></div>{children}</div></div>;
+      <div className="mb-4 flex items-center justify-between"><div className="h1">{title}</div><button className="btn-ghost !min-h-[40px] !px-2.5" onClick={onClose} aria-label="close"><X size={20} strokeWidth={1.75} /></button></div>{children}</div></div>;
 }
 
 /** Poză cu cache local; dacă lipsește sau nu se încarcă, pictogramă neutră (fără eroare). */
@@ -53,7 +54,7 @@ export function Photo({ path, className = '', alt = '' }: { path: string | null 
   const [src, setSrc] = useState<string | null>(null);
   const { t } = useI18n();
   useEffect(() => { let on = true; setSrc(null); photoUrl(path).then(u => on && setSrc(u)); return () => { on = false; }; }, [path]);
-  if (!src) return <div className={`flex items-center justify-center bg-ocean-100 text-ocean-ink2 ${className}`} title={t('menu.noPhoto')}><span style={{ fontSize: '2rem' }}>🍽️</span></div>;
+  if (!src) return <div className={`flex items-center justify-center bg-ocean-100 text-ocean-ink2 ${className}`} title={t('menu.noPhoto')}><UtensilsCrossed size={32} strokeWidth={1.5} /></div>;
   return <img src={src} alt={alt} className={`object-cover ${className}`} onError={() => setSrc(null)} />;
 }
 
@@ -72,14 +73,38 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     </div></ToastCtx.Provider>;
 }
 
-/** Layout cu meniu lateral clar + conținut. */
-export function Shell({ title, nav, active, onNav, conn, children, footer }: { title: string; nav: { id: string; label: string; icon: string; badge?: number }[]; active: string; onNav: (id: string) => void; conn: Conn; children: ReactNode; footer?: ReactNode }) {
+export interface NavChild { id: string; label: string; icon: ReactNode }
+export interface NavItem { id: string; label: string; icon: ReactNode; badge?: number; children?: NavChild[] }
+const NAV_ICON = { size: 20, strokeWidth: 1.75 } as const;
+export const navIcon = NAV_ICON;
+
+/** Layout cu meniu lateral pliabil (categorii + subcategorii) și conținut. */
+export function Shell({ title, nav, active, onNav, conn, children, footer }: { title: string; nav: NavItem[]; active: string; onNav: (id: string) => void; conn: Conn; children: ReactNode; footer?: ReactNode }) {
   const { t } = useI18n(); useSettings();
+  const [open, setOpen] = useState<Record<string, boolean>>({});
+  const isOpen = (n: NavItem) => open[n.id] ?? false;
+  const press = (n: NavItem) => {
+    if (!n.children) { onNav(n.id); return; }
+    const willOpen = !isOpen(n);
+    setOpen(o => ({ ...o, [n.id]: willOpen }));
+    if (willOpen && !n.children.some(c => c.id === active)) onNav(n.children[0].id);
+  };
+  useEffect(() => { const p = nav.find(n => n.children?.some(c => c.id === active)); if (p) setOpen(o => (o[p.id] ? o : { ...o, [p.id]: true })); }, [active]); // eslint-disable-line
   return <div className="flex h-full">
-    <aside className="glass m-3 mr-0 flex w-60 shrink-0 flex-col p-3">
-      <div className="h2 px-2 py-3">🌊 {title}</div>
-      <nav className="flex flex-1 flex-col gap-1 overflow-auto">{nav.map(n => <button key={n.id} onClick={() => onNav(n.id)} className={`flex items-center gap-3 rounded-xl px-3 text-left font-semibold ${active === n.id ? 'bg-ocean-500 text-white shadow' : 'text-ocean-ink2 hover:bg-white/60'}`} style={{ minHeight: 48 }}>
-        <span className="text-xl">{n.icon}</span><span className="flex-1">{n.label}</span>{!!n.badge && <span className={`rounded-full px-2 text-sm ${active === n.id ? 'bg-white/30' : 'bg-ocean-500 text-white'}`}>{n.badge}</span>}</button>)}</nav>
+    <aside className="glass m-3 mr-0 flex w-64 shrink-0 flex-col p-3">
+      <div className="flex items-center gap-2.5 px-2 py-3"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-ocean-500 text-white"><Waves {...NAV_ICON} /></span><div className="h2 leading-tight">{title}</div></div>
+      <nav className="flex flex-1 flex-col gap-1 overflow-auto">{nav.map(n => {
+        const childActive = !!n.children?.some(c => c.id === active); const on = active === n.id; const exp = isOpen(n);
+        return <div key={n.id}>
+          <button onClick={() => press(n)} aria-expanded={n.children ? exp : undefined} className={`nav-item ${on ? 'nav-item-on' : childActive ? 'nav-item-parent' : ''}`}>
+            <span className="nav-ico">{n.icon}</span><span className="flex-1 truncate">{n.label}</span>
+            {!!n.badge && <span className={`rounded-full px-2 text-sm ${on ? 'bg-white/30' : 'bg-ocean-500 text-white'}`}>{n.badge}</span>}
+            {n.children && <ChevronDown size={16} strokeWidth={2} className={`transition-transform duration-200 ${exp ? 'rotate-180' : ''}`} />}
+          </button>
+          {n.children && <div className={`nav-sub ${exp ? 'nav-sub-open' : ''}`}><div className="overflow-hidden"><div className="ml-5 mt-1 flex flex-col gap-0.5 border-l border-ocean-200 pl-2">
+            {n.children.map(c => <button key={c.id} onClick={() => onNav(c.id)} tabIndex={exp ? 0 : -1} className={`nav-item nav-item-sub ${active === c.id ? 'nav-item-on' : ''}`}><span className="nav-ico">{c.icon}</span><span className="flex-1 truncate">{c.label}</span></button>)}
+          </div></div></div>}
+        </div>; })}</nav>
       <div className="mt-2 flex items-center gap-2 px-2 text-sm text-ocean-ink2"><span className={`h-2.5 w-2.5 rounded-full ${conn === 'online' ? 'bg-teal-500' : 'bg-amber-400'}`} />{conn === 'online' ? t('common.online') : t('common.offline').replace('…', '')}</div>
       {footer}
     </aside>

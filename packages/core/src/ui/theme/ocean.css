@@ -20,6 +20,15 @@ body { margin: 0; color: var(--ink); font-size: calc(16px * var(--fs)); -webkit-
   .chip { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-medium; background: rgba(14,165,233,.12); color: #075985; }
   .chip-warn { background: rgba(245,196,81,.25); color: #7A5A0B; }
   .chip-ok { background: rgba(20,184,166,.18); color: #0F766E; }
+  .nav-item { @apply flex w-full items-center gap-3 rounded-xl px-3 text-left font-semibold transition-colors; min-height: 46px; color: var(--ink2); }
+  .nav-item:hover { background: rgba(255,255,255,.65); }
+  .nav-ico { @apply flex w-5 shrink-0 items-center justify-center; }
+  .nav-item-on { background: linear-gradient(135deg,#0EA5E9,#0284C7); color: #fff; box-shadow: 0 4px 14px rgba(14,165,233,.3); }
+  .nav-item-on:hover { background: linear-gradient(135deg,#0EA5E9,#0284C7); }
+  .nav-item-parent { background: rgba(14,165,233,.10); color: #075985; }
+  .nav-item-sub { min-height: 40px; font-weight: 600; font-size: .95em; }
+  .nav-sub { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .22s ease; }
+  .nav-sub-open { grid-template-rows: 1fr; }
   .h1 { @apply text-2xl font-bold; color: var(--ink); } .h2 { @apply text-lg font-bold; color: var(--ink); }
 }
 ::-webkit-scrollbar { width: 8px; height: 8px; } ::-webkit-scrollbar-thumb { background: rgba(14,165,233,.3); border-radius: 8px; }
