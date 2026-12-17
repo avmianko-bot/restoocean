@@ -1,0 +1,29 @@
+import { useSyncExternalStore } from 'react';
+import type { Lang } from '../domain/types';
+
+export interface AppSettings {
+  lang: Lang; fontScale: number; fontStyle: 'modern' | 'readable'; blur: number; keepAwake: boolean;
+  showIngredients: boolean; ingredientsAs: 'tags' | 'list'; showPhotos: boolean;
+  soundOn: boolean; volume: number; soundNew: boolean; soundAlert: boolean;
+  pinEnabled: boolean; pinHash: string | null; updateMode: 'manual' | 'auto';
+}
+export const DEFAULTS: AppSettings = {
+  lang: 'ro', fontScale: 1, fontStyle: 'modern', blur: 14, keepAwake: true, showIngredients: false, ingredientsAs: 'tags', showPhotos: true,
+  soundOn: true, volume: 0.5, soundNew: true, soundAlert: true, pinEnabled: false, pinHash: null, updateMode: 'manual',
+};
+const KEY = 'restoocean-settings';
+let state: AppSettings = (() => { try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { ...DEFAULTS }; } })();
+const subs = new Set<() => void>();
+export const settings = {
+  get: () => state,
+  set(patch: Partial<AppSettings>) { state = { ...state, ...patch }; try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* stocare plină */ } subs.forEach(f => f()); },
+  reset() { settings.set({ ...DEFAULTS, lang: state.lang, pinEnabled: state.pinEnabled, pinHash: state.pinHash }); },
+  subscribe(f: () => void) { subs.add(f); return () => { subs.delete(f); }; },
+};
+export function useSettings(): AppSettings { return useSyncExternalStore(settings.subscribe, settings.get); }
+
+export async function hashPin(pin: string): Promise<string> {
+  const b = new TextEncoder().encode('restoocean:' + pin);
+  const h = await crypto.subtle.digest('SHA-256', b);
+  return [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, '0')).join('');
+}

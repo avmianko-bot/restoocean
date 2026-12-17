@@ -1,0 +1,70 @@
+import { supabase } from './client';
+import type { Backup, Category, Device, DeviceSettings, Extra, ExtraItem, Ingredient, IngredientGroup, ItemIngredient, Lang, MenuItem, NewOrderLine, Order, OrderItem, Release, Station, StockRow, UpdateStatus } from '../../domain/types';
+
+function ok<T>(r: { data: T | null; error: { message: string } | null }): T { if (r.error) throw new Error(r.error.message); return r.data as T; }
+
+export const api = {
+  // ---- identitate / împerechere ----
+  async myDevice(): Promise<Device | null> { const { data: u } = await supabase.auth.getUser(); if (!u.user) return null;
+    return ok(await supabase.from('ro_devices').select('*').eq('id', u.user.id).maybeSingle()) as Device | null; },
+  async createRestaurant(name: string, role: 'cashier' | 'admin', lang: Lang) { return ok(await supabase.rpc('ro_create_restaurant', { p_name: name, p_role: role, p_lang: lang })) as string; },
+  async createPairing(role: 'kitchen' | 'cashier' | 'admin' = 'kitchen', station: string | null = null) { return ok(await supabase.rpc('ro_create_pairing', { p_role: role, p_station: station })) as string; },
+  async claimPairing(code: string, name: string | null, lang: Lang, platform: string) { return ok(await supabase.rpc('ro_claim_pairing', { p_code: code, p_name: name, p_lang: lang, p_platform: platform })) as string; },
+  async touchDevice(id: string, patch: Partial<Pick<Device, 'lang' | 'app_version' | 'name'>>) { ok(await supabase.from('ro_devices').update({ ...patch, last_seen: new Date().toISOString() }).eq('id', id)); },
+  async renameDevice(id: string, name: string) { ok(await supabase.from('ro_devices').update({ name }).eq('id', id)); },
+  async setDeviceStation(id: string, station_id: string | null) { ok(await supabase.from('ro_devices').update({ station_id }).eq('id', id)); },
+
+  // ---- citiri ----
+  async list<T>(table: string, order?: string): Promise<T[]> { let q = supabase.from(table).select('*'); if (order) q = q.order(order); return (ok(await q) ?? []) as T[]; },
+  stations: () => api.list<Station>('ro_stations', 'sort'), devices: () => api.list<Device>('ro_devices'), categories: () => api.list<Category>('ro_categories', 'sort'),
+  menu: () => api.list<MenuItem>('ro_menu_items', 'sort'), groups: () => api.list<IngredientGroup>('ro_ingredient_groups'), ingredients: () => api.list<Ingredient>('ro_ingredients'),
+  itemIngredients: () => api.list<ItemIngredient>('ro_item_ingredients'), extras: () => api.list<Extra>('ro_extras'), extraItems: () => api.list<ExtraItem>('ro_extra_items'),
+  stock: () => api.list<StockRow>('ro_stock'), backups: () => api.list<Backup>('ro_backups', 'created_at'), releases: () => api.list<Release>('ro_releases', 'created_at'),
+  updateStatus: () => api.list<UpdateStatus>('ro_update_status'),
+  async activeOrders(): Promise<Order[]> { return (ok(await supabase.from('ro_orders').select('*').in('status', ['open', 'complete']).order('created_at')) ?? []) as Order[]; },
+  async activeOrderItems(orderIds: string[]): Promise<OrderItem[]> { if (!orderIds.length) return []; return (ok(await supabase.from('ro_order_items').select('*').in('order_id', orderIds)) ?? []) as OrderItem[]; },
+  async historyTotal(): Promise<{ menu_item_id: string; total: number; day: string }[]> { return (ok(await supabase.from('ro_history_total').select('*')) ?? []) as any; },
+  async historyByStation(): Promise<{ station_id: string | null; menu_item_id: string; total: number; day: string }[]> { return (ok(await supabase.from('ro_history_by_station').select('*')) ?? []) as any; },
+  async restaurant() { return ok(await supabase.from('ro_restaurants').select('*').maybeSingle()) as { id: string; name: string; order_number_max: number } | null; },
+  async updateRestaurant(patch: { name?: string; order_number_max?: number }) { const r = await api.restaurant(); if (r) ok(await supabase.from('ro_restaurants').update(patch).eq('id', r.id)); },
+
+  // ---- comenzi ----
+  async createOrder(number: number, table: string, waiter: string, items: NewOrderLine[]) { return ok(await supabase.rpc('ro_create_order', { p_number: number, p_table: table, p_waiter: waiter, p_items: items })) as string; },
+  async setItemDone(id: string, done: boolean) { ok(await supabase.from('ro_order_items').update({ status: done ? 'done' : 'pending' }).eq('id', id)); },
+  async setOrderStatus(id: string, status: 'served' | 'cancelled') { ok(await supabase.from('ro_orders').update({ status }).eq('id', id)); },
+
+  // ---- meniu (Casier / Admin) ----
+  async upsert<T extends object>(table: string, row: T): Promise<any> { return ok(await supabase.from(table).upsert(row as any).select().single()); },
+  async remove(table: string, col: string, id: string) { ok(await supabase.from(table).delete().eq(col, id)); },
+  async saveMenuItem(item: Partial<MenuItem> & { names: MenuItem['names'] }, ingredientIds: string[], restaurantId: string): Promise<MenuItem> {
+    const row = await api.upsert('ro_menu_items', { ...item, restaurant_id: restaurantId, updated_at: new Date().toISOString() }) as MenuItem;
+    ok(await supabase.from('ro_item_ingredients').delete().eq('item_id', row.id));
+    if (ingredientIds.length) ok(await supabase.from('ro_item_ingredients').insert(ingredientIds.map(ingredient_id => ({ item_id: row.id, ingredient_id }))));
+    ok(await supabase.from('ro_stock').upsert({ menu_item_id: row.id, restaurant_id: restaurantId }, { onConflict: 'menu_item_id', ignoreDuplicates: true }));
+    return row;
+  },
+  async adjustStock(menu_item_id: string, qty: number, delta: number, restaurant_id: string) {
+    ok(await supabase.from('ro_stock').update({ qty, updated_at: new Date().toISOString() }).eq('menu_item_id', menu_item_id));
+    ok(await supabase.from('ro_stock_events').insert({ restaurant_id, menu_item_id, delta, reason: 'manual' }));
+  },
+  async patchStock(menu_item_id: string, patch: Partial<StockRow>) { ok(await supabase.from('ro_stock').update(patch).eq('menu_item_id', menu_item_id)); },
+  async patchStation(id: string, patch: Partial<Station>) { ok(await supabase.from('ro_stations').update(patch).eq('id', id)); },
+
+  // ---- backup ----
+  async sendBackup(device: Device, payload: unknown) { ok(await supabase.from('ro_backups').insert({ restaurant_id: device.restaurant_id, device_id: device.id, station_id: device.station_id, device_name: device.name, payload })); },
+  async setBackupStatus(id: string, status: Backup['status']) { ok(await supabase.from('ro_backups').update({ status }).eq('id', id)); },
+
+  // ---- actualizări ----
+  async deviceSettings(id: string): Promise<DeviceSettings | null> { return ok(await supabase.from('ro_device_settings').select('*').eq('device_id', id).maybeSingle()) as DeviceSettings | null; },
+  async saveDeviceSettings(id: string, update_mode: 'manual' | 'auto', settings: unknown) { ok(await supabase.from('ro_device_settings').upsert({ device_id: id, update_mode, settings, updated_at: new Date().toISOString() })); },
+  async allDeviceSettings() { return api.list<DeviceSettings>('ro_device_settings'); },
+  async releaseTargets(release_id: string) { return (ok(await supabase.from('ro_release_targets').select('device_id').eq('release_id', release_id)) ?? []) as { device_id: string }[]; },
+  async reportUpdate(release_id: string, device_id: string, state: UpdateStatus['state'], progress = 0) { ok(await supabase.from('ro_update_status').upsert({ release_id, device_id, state, progress, updated_at: new Date().toISOString() })); },
+  async publishRelease(r: Omit<Release, 'id' | 'created_at' | 'published'>, deviceIds: string[]) {
+    const row = ok(await supabase.from('ro_releases').insert({ ...r, published: false }).select().single()) as Release;
+    if (deviceIds.length) ok(await supabase.from('ro_release_targets').insert(deviceIds.map(device_id => ({ release_id: row.id, device_id }))));
+    ok(await supabase.from('ro_releases').update({ published: true }).eq('id', row.id));
+    return row;
+  },
+  async unpublishRelease(id: string) { ok(await supabase.from('ro_releases').update({ published: false }).eq('id', id)); },
+};

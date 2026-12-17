@@ -1,0 +1,40 @@
+import { useState } from 'react';
+import { I18nProvider, PairingScreen, SessionProvider, Shell, Spinner, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useStockAlerts, useToast, SettingsScreen, sound, type Conn } from '@ro/core';
+import { OrdersScreen } from './screens/OrdersScreen';
+import { StockScreen } from './screens/StockScreen';
+import { HistoryScreen } from './screens/HistoryScreen';
+
+export const APP_VERSION = '1.0.0';
+
+export default function App() {
+  const s = useSettings();
+  return <I18nProvider lang={s.lang}><ThemeApplier /><ToastProvider><SessionProvider appVersion={APP_VERSION}><Gate /></SessionProvider></ToastProvider></I18nProvider>;
+}
+function Gate() {
+  const { loading, error, device, reload } = useSession(); const { t } = useI18n();
+  if (loading) return <Spinner />;
+  if (error && error !== 'config') return <ErrorBox message={error} onRetry={reload} />;
+  if (!device) return <PairingScreen role="kitchen" onDone={reload} />;
+  if (device.role !== 'kitchen' || !device.station_id) return <ErrorBox message={t('pair.bad')} onRetry={reload} />;
+  return <Main />;
+}
+function Main() {
+  const { device, reload } = useSession(); const { t, lang } = useI18n(); const toast = useToast();
+  const [tab, setTab] = useState('orders');
+  const c = useCatalog(); const o = useOrders();
+  const conn: Conn = c.conn === 'online' && o.conn === 'online' ? 'online' : 'offline';
+  const station = c.cat.stations.find(x => x.id === device!.station_id);
+  const myMenu = c.cat.menu.filter(m => m.station_id === device!.station_id);
+  useStockAlerts(c.cat.stock.filter(x => myMenu.some(m => m.id === x.menu_item_id)), c.cat.menu, lang, toast, t);
+  if ((c.loading || o.loading) && !c.data) return <Spinner />;
+  const pending = o.data ? new Set(o.data.items.filter(i => i.station_id === device!.station_id && i.status === 'pending').map(i => i.order_id)).size : 0;
+  return <Shell title={station?.name ?? t('app.kitchen')} active={tab} onNav={setTab} conn={conn}
+    nav={[{ id: 'orders', icon: '🍳', label: t('nav.orders'), badge: pending }, { id: 'stock', icon: '📦', label: t('nav.stock') }, { id: 'history', icon: '📈', label: t('nav.history') }, { id: 'settings', icon: '⚙️', label: t('nav.settings') }]}>
+    {tab === 'orders' && o.data && <OrdersScreen device={device!} station={station} c={c} data={o.data} />}
+    {tab === 'stock' && <StockScreen stationId={device!.station_id!} c={c} />}
+    {tab === 'history' && <HistoryScreen stationId={device!.station_id!} c={c} />}
+    {tab === 'settings' && <SettingsScreen kind="kitchen" device={device!} appVersion={APP_VERSION} conn={conn} onRePair={reload}
+      backupData={() => ({ orders: o.data?.orders ?? [], stock: c.cat.stock })} />}
+  </Shell>;
+}
+void sound;

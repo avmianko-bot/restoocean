@@ -1,0 +1,15 @@
+{
+  "name": "restoocean",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "typecheck": "npm run typecheck -w @ro/core && npm run typecheck -w @ro/cashier && npm run typecheck -w @ro/kitchen && npm run typecheck -w @ro/console",
+    "dev:cashier": "npm run dev -w @ro/cashier",
+    "dev:kitchen": "npm run dev -w @ro/kitchen",
+    "dev:console": "npm run dev -w @ro/console",
+    "apk:cashier": "npm run apk -w @ro/cashier",
+    "apk:kitchen": "npm run apk -w @ro/kitchen",
+    "exe:console": "npm run dist -w @ro/console"
+  }
+}

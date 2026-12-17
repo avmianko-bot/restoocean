@@ -1,0 +1,83 @@
+import type { Lang, Names, Order, OrderItem, StockRow, Station } from './types';
+
+/** Numele în limba cerută, cu rezervă pe ro (niciodată text gol). */
+export function pick(names: Partial<Names> | null | undefined, lang: Lang): string {
+  if (!names) return '';
+  return names[lang] || names.ro || names['sk'] || names['zh-CN'] || '';
+}
+export function namesComplete(n: Partial<Names>): boolean {
+  return !!(n.ro?.trim() && n.sk?.trim() && n['zh-CN']?.trim());
+}
+
+export function formatTimer(totalSeconds: number): string {
+  const neg = totalSeconds < 0; const s = Math.abs(Math.floor(totalSeconds));
+  const m = Math.floor(s / 60), r = s % 60;
+  return `${neg ? '-' : ''}${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+}
+/** Cronometru: progresiv = secunde scurse; invers = secunde rămase (poate fi negativ = depășit). */
+export function timerValue(item: Pick<OrderItem, 'timer_mode' | 'target_seconds' | 'created_at' | 'done_at'>, now: number): { seconds: number; overdue: boolean; ratio: number } {
+  const end = item.done_at ? new Date(item.done_at).getTime() : now;
+  const elapsed = Math.max(0, (end - new Date(item.created_at).getTime()) / 1000);
+  const remaining = item.target_seconds - elapsed;
+  return { seconds: item.timer_mode === 'up' ? elapsed : remaining, overdue: remaining < 0, ratio: Math.min(1, elapsed / Math.max(1, item.target_seconds)) };
+}
+
+export type StockLevel = 'ok' | 'low' | 'out';
+export function stockLevel(s: Pick<StockRow, 'qty' | 'low_threshold' | 'tracked'>): StockLevel {
+  if (!s.tracked) return 'ok';
+  if (s.qty <= 0) return 'out';
+  return s.qty <= s.low_threshold ? 'low' : 'ok';
+}
+
+/** Primul număr liber 1..max, în ordine circulară după ultimul folosit. Null dacă toate sunt ocupate. */
+export function nextOrderNumber(active: number[], max: number, lastUsed = 0): number | null {
+  const used = new Set(active);
+  for (let i = 1; i <= max; i++) { const n = ((lastUsed + i - 1) % max) + 1; if (!used.has(n)) return n; }
+  return null;
+}
+
+export interface StationProgress { station_id: string | null; total: number; done: number }
+export function progressByStation(items: OrderItem[]): StationProgress[] {
+  const m = new Map<string | null, StationProgress>();
+  for (const i of items) {
+    const p = m.get(i.station_id) ?? { station_id: i.station_id, total: 0, done: 0 };
+    p.total++; if (i.status === 'done') p.done++; m.set(i.station_id, p);
+  }
+  return [...m.values()];
+}
+export function orderSummary(items: OrderItem[]): { stationsTotal: number; stationsDone: number; stationsWorking: number; complete: boolean } {
+  const p = progressByStation(items);
+  const stationsDone = p.filter(x => x.done === x.total).length;
+  return { stationsTotal: p.length, stationsDone, stationsWorking: p.length - stationsDone, complete: p.length > 0 && stationsDone === p.length };
+}
+
+/** Comenzile vizibile pe o stație: cele deschise cu cel puțin un preparat al stației, cele mai vechi primele, limitate la max. */
+export function stationQueue(orders: Order[], items: OrderItem[], stationId: string, max: number) {
+  const mine = items.filter(i => i.station_id === stationId);
+  const ids = new Set(mine.map(i => i.order_id));
+  const list = orders.filter(o => ids.has(o.id) && (o.status === 'open' || o.status === 'complete'))
+    .map(o => ({ order: o, items: mine.filter(i => i.order_id === o.id) }))
+    .filter(x => x.items.some(i => i.status === 'pending') || x.order.status !== 'served')
+    .sort((a, b) => +new Date(a.order.created_at) - +new Date(b.order.created_at));
+  const pendingFirst = list.filter(x => x.items.some(i => i.status === 'pending'));
+  return { visible: pendingFirst.slice(0, max), waiting: Math.max(0, pendingFirst.length - max) };
+}
+
+export function stationName(stations: Station[], id: string | null): string { return stations.find(s => s.id === id)?.name ?? '—'; }
+
+/** Validare manifest pachet de actualizare (ZIP): { app, version, notes?, apk } */
+export interface UpdateManifest { app: 'kitchen' | 'cashier' | 'console'; version: string; notes?: string; apk?: string; file?: string }
+export function parseManifest(raw: unknown): UpdateManifest {
+  const m = raw as any;
+  if (!m || typeof m !== 'object') throw new Error('manifest.json invalid');
+  if (!['kitchen', 'cashier', 'console'].includes(m.app)) throw new Error('manifest: "app" trebuie să fie kitchen, cashier sau console');
+  if (typeof m.version !== 'string' || !/^\d+\.\d+\.\d+$/.test(m.version)) throw new Error('manifest: "version" trebuie să fie de forma 1.2.3');
+  if (!(m.apk || m.file)) throw new Error('manifest: lipsește "apk" (numele fișierului din ZIP)');
+  return m as UpdateManifest;
+}
+export function isNewer(a: string, b: string | null | undefined): boolean {
+  if (!b) return true;
+  const x = a.split('.').map(Number), y = b.split('.').map(Number);
+  for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); }
+  return false;
+}

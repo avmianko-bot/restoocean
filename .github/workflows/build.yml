@@ -1,0 +1,55 @@
+name: Build RestoOcean
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  console-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run exe:console
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RestoOcean-Consola-exe
+          path: apps/console/release/RestoOcean-Consola-Setup-*.exe
+          if-no-files-found: error
+
+  android-apk:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { app: cashier, name: Casier }
+          - { app: kitchen, name: Bucatarie }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: android-actions/setup-android@v3
+      - run: npm ci
+      - name: Build web + add Android platform
+        working-directory: apps/${{ matrix.app }}
+        run: |
+          npm run build
+          npx cap add android
+          node ../../scripts/patch-manifest.mjs
+          npx cap sync android
+      - name: Build APK
+        working-directory: apps/${{ matrix.app }}
+        run: node ../../scripts/build-apk.mjs ${{ matrix.app }} ${{ matrix.name }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RestoOcean-${{ matrix.name }}-apk
+          path: release/RestoOcean-${{ matrix.name }}.apk
+          if-no-files-found: error

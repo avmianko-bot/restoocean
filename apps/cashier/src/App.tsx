@@ -1,0 +1,48 @@
+import { useEffect, useRef, useState } from 'react';
+import { I18nProvider, PairingScreen, SessionProvider, Shell, Spinner, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useStockAlerts, useToast, SettingsScreen, sound, type Conn } from '@ro/core';
+import { OrdersScreen } from './screens/OrdersScreen';
+import { NewOrderScreen } from './screens/NewOrderScreen';
+import { MenuScreen } from './screens/MenuScreen';
+import { StationsScreen } from './screens/StationsScreen';
+import { StockScreen } from './screens/StockScreen';
+import { HistoryScreen } from './screens/HistoryScreen';
+
+export const APP_VERSION = '1.0.0';
+export default function App() {
+  const s = useSettings();
+  return <I18nProvider lang={s.lang}><ThemeApplier /><ToastProvider><SessionProvider appVersion={APP_VERSION}><Gate /></SessionProvider></ToastProvider></I18nProvider>;
+}
+function Gate() {
+  const { loading, error, device, reload } = useSession();
+  if (loading) return <Spinner />;
+  if (error && error !== 'config') return <ErrorBox message={error} onRetry={reload} />;
+  if (!device) return <PairingScreen role="cashier" onDone={reload} />;
+  return <Main />;
+}
+function Main() {
+  const { device, reload } = useSession(); const { t, lang } = useI18n(); const toast = useToast();
+  const [tab, setTab] = useState('orders');
+  const c = useCatalog(); const o = useOrders();
+  const conn: Conn = c.conn === 'online' && o.conn === 'online' ? 'online' : 'offline';
+  useStockAlerts(c.cat.stock, c.cat.menu, lang, toast, t);
+  const prevComplete = useRef<Set<string> | null>(null);
+  useEffect(() => { // notificare blândă când o comandă devine completă (prima încărcare nu notifică)
+    if (!o.data) return;
+    const now = new Set(o.data.orders.filter(x => x.status === 'complete').map(x => x.id));
+    if (prevComplete.current) for (const id of now) if (!prevComplete.current.has(id)) { const ord = o.data.orders.find(z => z.id === id)!; toast(`#${ord.number} — ${t('order.complete')}`, 'ok'); sound.newOrder(); }
+    prevComplete.current = now;
+  }, [o.data?.orders]); // eslint-disable-line
+  if ((c.loading || o.loading) && !c.data) return <Spinner />;
+  const active = o.data?.orders.length ?? 0;
+  return <Shell title={c.cat.restaurant?.name ?? t('app.cashier')} active={tab} onNav={setTab} conn={conn}
+    nav={[{ id: 'orders', icon: '📋', label: t('nav.orders'), badge: active }, { id: 'new', icon: '➕', label: t('nav.newOrder') }, { id: 'menu', icon: '🍽️', label: t('nav.menu') },
+      { id: 'stations', icon: '🖥️', label: t('nav.stations') }, { id: 'stock', icon: '📦', label: t('nav.stock') }, { id: 'history', icon: '📈', label: t('nav.history') }, { id: 'settings', icon: '⚙️', label: t('nav.settings') }]}>
+    {tab === 'orders' && o.data && <OrdersScreen c={c} data={o.data} />}
+    {tab === 'new' && <NewOrderScreen c={c} orders={o.data?.orders ?? []} onSent={() => setTab('orders')} />}
+    {tab === 'menu' && <MenuScreen c={c} />}
+    {tab === 'stations' && <StationsScreen c={c} />}
+    {tab === 'stock' && <StockScreen c={c} />}
+    {tab === 'history' && <HistoryScreen c={c} />}
+    {tab === 'settings' && <SettingsScreen kind="cashier" device={device!} appVersion={APP_VERSION} conn={conn} onRePair={reload} backupData={() => ({ orders: o.data?.orders ?? [], stock: c.cat.stock })} />}
+  </Shell>;
+}

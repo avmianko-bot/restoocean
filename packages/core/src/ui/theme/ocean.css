@@ -1,0 +1,27 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+:root { --blur: 14px; --fs: 1; --ink: #0C2740; --ink2: #2B547E; --sea: #0EA5E9; }
+html, body, #root { height: 100%; }
+body { margin: 0; color: var(--ink); font-size: calc(16px * var(--fs)); -webkit-font-smoothing: antialiased;
+  background: linear-gradient(135deg, #E8F6FB 0%, #D8EFF8 50%, #E5F4FA 100%); background-attachment: fixed; overflow: hidden; }
+.font-readable { letter-spacing: .01em; line-height: 1.5; font-weight: 500; }
+@layer components {
+  .glass { background: rgba(255,255,255,.62); backdrop-filter: blur(var(--blur)); -webkit-backdrop-filter: blur(var(--blur));
+    border: 1px solid rgba(14,165,233,.22); border-radius: 1.1rem; box-shadow: 0 6px 24px rgba(12,39,64,.07); }
+  .no-blur .glass { background: rgba(255,255,255,.92); backdrop-filter: none; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-semibold transition active:scale-[.98] disabled:opacity-50 select-none; min-height: 44px; }
+  .btn-primary { @apply btn text-white; background: linear-gradient(135deg,#0EA5E9,#0284C7); box-shadow: 0 4px 14px rgba(14,165,233,.35); }
+  .btn-soft { @apply btn; background: rgba(14,165,233,.12); color: #075985; }
+  .btn-ghost { @apply btn; background: rgba(255,255,255,.55); border: 1px solid rgba(14,165,233,.22); color: var(--ink2); }
+  .btn-ok { @apply btn text-white; background: linear-gradient(135deg,#14B8A6,#0D9488); }
+  .btn-danger { @apply btn; background: rgba(244,114,182,.14); color:#9D174D; }
+  .input { @apply w-full rounded-xl px-3 py-2.5 outline-none; min-height: 44px; background: rgba(255,255,255,.8); border: 1px solid rgba(14,165,233,.28); color: var(--ink); }
+  .input:focus { border-color: #0EA5E9; box-shadow: 0 0 0 3px rgba(14,165,233,.18); }
+  .label { @apply text-sm font-semibold mb-1 block; color: var(--ink2); }
+  .chip { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-medium; background: rgba(14,165,233,.12); color: #075985; }
+  .chip-warn { background: rgba(245,196,81,.25); color: #7A5A0B; }
+  .chip-ok { background: rgba(20,184,166,.18); color: #0F766E; }
+  .h1 { @apply text-2xl font-bold; color: var(--ink); } .h2 { @apply text-lg font-bold; color: var(--ink); }
+}
+::-webkit-scrollbar { width: 8px; height: 8px; } ::-webkit-scrollbar-thumb { background: rgba(14,165,233,.3); border-radius: 8px; }
+@keyframes slideIn { from { transform: translateY(-12px); opacity: 0; } to { transform: none; opacity: 1; } }
+.toast-in { animation: slideIn .25s ease-out; }

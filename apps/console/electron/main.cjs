@@ -1,0 +1,20 @@
+// Fereastră desktop nativă (Electron/Chromium propriu). Nu deschide Microsoft Edge și nu depinde de un browser extern.
+const { app, BrowserWindow, shell, Menu } = require('electron');
+const path = require('node:path');
+
+function createWindow() {
+  const win = new BrowserWindow({
+    width: 1440, height: 900, minWidth: 1100, minHeight: 700, title: 'RestoOcean Consola', backgroundColor: '#E8F6FB', autoHideMenuBar: true,
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false },
+  });
+  Menu.setApplicationMenu(null);
+  win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
+  win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file://') && !url.startsWith('http://localhost')) e.preventDefault(); });
+  if (process.env.ELECTRON_DEV) win.loadURL('http://localhost:5173'); else win.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));
+}
+const lock = app.requestSingleInstanceLock();
+if (!lock) app.quit(); else {
+  app.on('second-instance', () => { const w = BrowserWindow.getAllWindows()[0]; if (w) { if (w.isMinimized()) w.restore(); w.focus(); } });
+  app.whenReady().then(() => { createWindow(); app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow(); }); });
+  app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
+}

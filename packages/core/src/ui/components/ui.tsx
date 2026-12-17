@@ -1,0 +1,89 @@
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { useI18n } from '../../i18n';
+import { photoUrl } from '../../services/supabase/storage';
+import type { Conn } from '../../services/supabase/realtime';
+import { settings, useSettings } from '../../services/settings';
+import { fontFamilyFor } from '../../i18n';
+
+/** Aplică setările de afișaj (font, blur, scalare) pe document. */
+export function ThemeApplier() {
+  const s = useSettings();
+  useEffect(() => {
+    const r = document.documentElement;
+    r.style.setProperty('--blur', `${s.blur}px`); r.style.setProperty('--fs', String(s.fontScale));
+    document.body.style.fontFamily = fontFamilyFor(s.lang);
+    document.body.classList.toggle('font-readable', s.fontStyle === 'readable');
+    document.body.classList.toggle('no-blur', s.blur < 2);
+  }, [s.blur, s.fontScale, s.fontStyle, s.lang]);
+  return null;
+}
+
+export function Spinner({ label }: { label?: string }) {
+  const { t } = useI18n();
+  return <div className="flex flex-col items-center justify-center gap-3 p-10 text-ocean-ink2"><div className="h-10 w-10 animate-spin rounded-full border-4 border-ocean-200 border-t-ocean-500" /><div>{label ?? t('common.loading')}</div></div>;
+}
+export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  const { t } = useI18n();
+  return <div className="glass m-4 p-5 text-center"><div className="h2 mb-1">{t('common.error')}</div><div className="mb-3 text-sm text-ocean-ink2">{message}</div>{onRetry && <button className="btn-primary" onClick={onRetry}>{t('common.retry')}</button>}</div>;
+}
+export function ConnBanner({ conn }: { conn: Conn }) {
+  const { t } = useI18n();
+  if (conn === 'online') return null;
+  return <div className="toast-in mx-3 mt-2 rounded-xl px-3 py-2 text-center text-sm font-medium" style={{ background: 'rgba(245,196,81,.28)', color: '#7A5A0B' }}>{t('common.offline')}</div>;
+}
+export function Card({ children, className = '' }: { children: ReactNode; className?: string }) { return <div className={`glass ${className}`}>{children}</div>; }
+export function Field({ label, children }: { label: string; children: ReactNode }) { return <label className="block"><span className="label">{label}</span>{children}</label>; }
+export function Toggle({ checked, onChange, label, hint }: { checked: boolean; onChange: (v: boolean) => void; label: string; hint?: string }) {
+  return <button type="button" onClick={() => onChange(!checked)} className="flex w-full items-center justify-between gap-3 rounded-xl px-1 py-2 text-left" style={{ minHeight: 48 }}>
+    <span><span className="block font-semibold">{label}</span>{hint && <span className="block text-sm text-ocean-ink2">{hint}</span>}</span>
+    <span className={`relative h-7 w-12 shrink-0 rounded-full transition ${checked ? 'bg-ocean-500' : 'bg-ocean-200'}`}><span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition ${checked ? 'left-5' : 'left-0.5'}`} /></span>
+  </button>;
+}
+export function Segmented<T extends string>({ value, options, onChange }: { value: T; options: { id: T; label: string }[]; onChange: (v: T) => void }) {
+  return <div className="inline-flex rounded-xl p-1" style={{ background: 'rgba(14,165,233,.12)' }}>{options.map(o => <button key={o.id} type="button" onClick={() => onChange(o.id)} className={`rounded-lg px-4 py-2 font-semibold ${value === o.id ? 'bg-white text-ocean-700 shadow' : 'text-ocean-ink2'}`} style={{ minHeight: 40 }}>{o.label}</button>)}</div>;
+}
+export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
+  return <div className="fixed inset-0 z-40 flex items-center justify-center p-4" style={{ background: 'rgba(12,39,64,.35)' }} onClick={onClose}>
+    <div className={`glass max-h-[92vh] w-full overflow-auto p-5 ${wide ? 'max-w-4xl' : 'max-w-xl'}`} style={{ background: 'rgba(255,255,255,.9)' }} onClick={e => e.stopPropagation()}>
+      <div className="mb-4 flex items-center justify-between"><div className="h1">{title}</div><button className="btn-ghost" onClick={onClose}>✕</button></div>{children}</div></div>;
+}
+
+/** Poză cu cache local; dacă lipsește sau nu se încarcă, pictogramă neutră (fără eroare). */
+export function Photo({ path, className = '', alt = '' }: { path: string | null | undefined; className?: string; alt?: string }) {
+  const [src, setSrc] = useState<string | null>(null);
+  const { t } = useI18n();
+  useEffect(() => { let on = true; setSrc(null); photoUrl(path).then(u => on && setSrc(u)); return () => { on = false; }; }, [path]);
+  if (!src) return <div className={`flex items-center justify-center bg-ocean-100 text-ocean-ink2 ${className}`} title={t('menu.noPhoto')}><span style={{ fontSize: '2rem' }}>🍽️</span></div>;
+  return <img src={src} alt={alt} className={`object-cover ${className}`} onError={() => setSrc(null)} />;
+}
+
+// ---- notificări blânde ----
+type Toast = { id: number; text: string; tone: 'info' | 'warn' | 'ok' };
+const ToastCtx = createContext<(text: string, tone?: Toast['tone']) => void>(() => {});
+export const useToast = () => useContext(ToastCtx);
+export function ToastProvider({ children }: { children: ReactNode }) {
+  const [items, setItems] = useState<Toast[]>([]); const { t } = useI18n();
+  const push = useCallback((text: string, tone: Toast['tone'] = 'info') => { setItems(x => [...x, { id: Date.now() + Math.random(), text, tone }].slice(-4)); }, []);
+  const colors = { info: ['rgba(14,165,233,.16)', '#075985'], warn: ['rgba(245,196,81,.32)', '#7A5A0B'], ok: ['rgba(20,184,166,.2)', '#0F766E'] } as const;
+  return <ToastCtx.Provider value={push}>{children}
+    <div className="pointer-events-none fixed right-3 top-3 z-50 flex w-[min(92vw,380px)] flex-col gap-2">
+      {items.map(i => <div key={i.id} className="glass toast-in pointer-events-auto flex items-center justify-between gap-3 p-3" style={{ background: colors[i.tone][0], color: colors[i.tone][1] }}>
+        <span className="font-medium">{i.text}</span><button className="btn-ghost !min-h-[36px] !px-3 !py-1" onClick={() => setItems(x => x.filter(y => y.id !== i.id))}>{t('common.ok')}</button></div>)}
+    </div></ToastCtx.Provider>;
+}
+
+/** Layout cu meniu lateral clar + conținut. */
+export function Shell({ title, nav, active, onNav, conn, children, footer }: { title: string; nav: { id: string; label: string; icon: string; badge?: number }[]; active: string; onNav: (id: string) => void; conn: Conn; children: ReactNode; footer?: ReactNode }) {
+  const { t } = useI18n(); useSettings();
+  return <div className="flex h-full">
+    <aside className="glass m-3 mr-0 flex w-60 shrink-0 flex-col p-3">
+      <div className="h2 px-2 py-3">🌊 {title}</div>
+      <nav className="flex flex-1 flex-col gap-1 overflow-auto">{nav.map(n => <button key={n.id} onClick={() => onNav(n.id)} className={`flex items-center gap-3 rounded-xl px-3 text-left font-semibold ${active === n.id ? 'bg-ocean-500 text-white shadow' : 'text-ocean-ink2 hover:bg-white/60'}`} style={{ minHeight: 48 }}>
+        <span className="text-xl">{n.icon}</span><span className="flex-1">{n.label}</span>{!!n.badge && <span className={`rounded-full px-2 text-sm ${active === n.id ? 'bg-white/30' : 'bg-ocean-500 text-white'}`}>{n.badge}</span>}</button>)}</nav>
+      <div className="mt-2 flex items-center gap-2 px-2 text-sm text-ocean-ink2"><span className={`h-2.5 w-2.5 rounded-full ${conn === 'online' ? 'bg-teal-500' : 'bg-amber-400'}`} />{conn === 'online' ? t('common.online') : t('common.offline').replace('…', '')}</div>
+      {footer}
+    </aside>
+    <main className="flex min-w-0 flex-1 flex-col overflow-hidden"><ConnBanner conn={conn} /><div className="min-h-0 flex-1 overflow-auto p-3">{children}</div></main>
+  </div>;
+}
+export { settings };
