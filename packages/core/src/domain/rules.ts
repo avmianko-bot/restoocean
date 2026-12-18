@@ -9,6 +9,25 @@ export function namesComplete(n: Partial<Names>): boolean {
   return !!(n.ro?.trim() && n.sk?.trim() && n['zh-CN']?.trim());
 }
 
+/** Cifrele dintr-un text (fără zerouri la început), maximum `len` cifre. */
+export function digitsOnly(text: string, len = 4): string { return text.replace(/\D/g, '').replace(/^0+/, '').slice(0, len); }
+export interface CodeMatch<T> { /** preparatul cu exact acest cod */ item: T | null; /** mai există coduri mai lungi care încep la fel (ex. 1 → 12) */ longer: boolean; /** vreun cod începe cu aceste cifre */ prefix: boolean }
+/** Caută preparatul după codul tastat. `longer` spune dacă trebuie să mai aștepți cifre înainte să treci mai departe. */
+export function matchCode<T extends { code: number | null }>(text: string, menu: T[]): CodeMatch<T> {
+  const s = digitsOnly(text); let item: T | null = null; let longer = false;
+  if (!s) return { item, longer, prefix: false };
+  for (const m of menu) { if (m.code == null) continue; const c = String(m.code); if (c === s) item = m; else if (c.startsWith(s)) longer = true; }
+  return { item, longer, prefix: !!item || longer };
+}
+/** Următorul cod liber (după cel mai mare folosit; dacă s-a ajuns la 9999, primul gol). 0 dacă toate sunt luate. */
+export function nextFreeCode(menu: { code: number | null }[]): number {
+  const used = new Set<number>(); let max = 0;
+  for (const m of menu) if (m.code != null) { used.add(m.code); if (m.code > max) max = m.code; }
+  if (max < 9999) return max + 1;
+  for (let i = 1; i <= 9999; i++) if (!used.has(i)) return i;
+  return 0;
+}
+
 export function formatTimer(totalSeconds: number): string {
   const neg = totalSeconds < 0; const s = Math.abs(Math.floor(totalSeconds));
   const m = Math.floor(s / 60), r = s % 60;

@@ -48,7 +48,7 @@ Bucătărie: instalează `RestoOcean-Bucatarie.apk` pe 2, 3 sau mai multe tablet
 1. Pornești **Consola PC** → „Creează restaurantul” (rol admin). Sau pornești **Casier** → „Creează restaurantul”.
 2. În **Casier → Stații & tablete → „Cod nou pentru o tabletă”** apare un cod QR (+ cod text, valabil 10 minute). Pe tableta de bucătărie: scanezi QR-ul sau scrii codul, dai numele stației (ex. „Bucătar”).
 3. Pentru Consola PC pe un restaurant existent: în Casier apasă „Consolă” (cod cu rol admin) și introdu-l în Consolă la „Am un cod”.
-4. În Casier: Meniu & poze → ingrediente, categorii, extra, preparate (nume în 3 limbi obligatoriu, poză opțională, stație, timp). Salvarea ajunge imediat pe toate tabletele (Realtime).
+4. În Casier: Meniu & poze → ingrediente, categorii, extra, preparate (**cod produs** unic 1–9999, nume în 3 limbi obligatoriu — le scrii în limba ta și celelalte se traduc automat —, poză opțională, stație, timp). Salvarea ajunge imediat pe toate tabletele (Realtime).
 
 ## 6. Actualizări prin ZIP (Consola PC → Actualizări)
 ZIP-ul conține `manifest.json` și `.apk`-ul:
@@ -59,5 +59,7 @@ ZIP-ul conține `manifest.json` și `.apk`-ul:
 Pe tabletă, **Setări → Actualizări**: *Manual* (notificare, instalezi când vrei) sau *Automat* (se descarcă singur; instalarea cere o atingere — cerință Android, în afară de modul kiosk/device owner).
 Înainte de fiecare APK nou: crește `APP_VERSION` în `apps/<app>/src/App.tsx` și `versionCode`/`versionName` în `android/app/build.gradle`.
 
-## 7. Cum merge numărul comenzii (1–20) și stațiile
-Casierul trimite comanda cu numărul liber următor (auto, poate fi schimbat). Fiecare stație primește doar preparatele ei, cu același număr mare `#N`, plus starea celorlalte stații. Până la 9 comenzi vizibile pe stație (reglabil 3–9). „Gata” pe o comandă scade stocul; când toate stațiile sunt gata, Casierul vede „Completă – de servit”.
+## 7. Cum merge numărul comenzii (1–30), codurile și stațiile
+**Comandă rapidă de la tastatură** (Casier → Comandă nouă): tastezi **nr. comandă (1–30) → cod produs → cantitate → Enter**; linia se adaugă în listă și cursorul revine pe cod pentru următorul produs. Trece singur la pasul următor când cifrele nu mai pot continua (altfel Enter sau Spațiu; Backspace pe câmp gol revine). Când lista e gata: **Enter pe codul gol, de două ori**, sau butonul „Trimite în bucătărie”. Dacă nu tastezi numărul, se folosește primul număr liber; poți alege și din butoanele cu preparate (cu opțiuni: fără ingrediente, extra, mențiune).
+Fiecare tabletă vede preparatele în limba ei (ex. bucătarul în chineză, casierul în slovacă) din numele salvate în meniu; limbile lipsă se traduc automat la salvare (serviciu online gratuit, doar numele pleacă pe internet; traducerea se poate corecta în meniu).
+Numărul maxim al comenzilor (implicit 30, reglabil în Consolă → Stații și praguri) se reia: casierul trimite comanda cu numărul tastat sau cu numărul liber următor. Fiecare stație primește doar preparatele ei, cu același număr mare `#N`, plus starea celorlalte stații. Până la 9 comenzi vizibile pe stație (reglabil 3–9). „Gata” pe o comandă scade stocul; când toate stațiile sunt gata, Casierul vede „Completă – de servit”.

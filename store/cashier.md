@@ -1,13 +1,16 @@
-# RestoOcean Casier · versiunea 1.7.1
+# RestoOcean Casier · versiunea 1.8.0
 
-Fișiere: `RestoOcean-Casier.apk` (Android) · `RestoOcean-Casier-Setup-1.7.1.exe` (Windows) · ID pachet: `com.restoocean.casier`
+Fișiere: `RestoOcean-Casier.apk` (Android) · `RestoOcean-Casier-Setup-1.8.0.exe` (Windows) · ID pachet: `com.restoocean.casier`
 
 ## Română
 **Comenzi rapide, direct în bucătărie**
 
 Aplicația casierului: iei comenzi pe masă, preparatele ajung automat la stația potrivită (sau o alegi manual), urmărești progresul în timp real, gestionezi meniul, stocul și conectezi tablete noi prin cod QR sau nume și parolă.
 
-### Ce e nou în 1.7.1
+### Ce e nou în 1.8.0
+- Comandă rapidă cu coduri: fiecare preparat are un cod; la „Comandă nouă” tastezi numărul comenzii (1–30), codul și cantitatea, Enter adaugă în listă, iar la final comanda se trimite în bucătărie
+- Traducere automată: scrii numele preparatului în limba ta, iar celelalte limbi se completează singure; bucătarul îl vede în limba lui (de ex. chineză), chiar dacă tu lucrezi în slovacă
+- Numerele comenzilor merg acum de la 1 la 30 (se pot schimba din Consolă)
 - Casier și pentru Windows: program cu instalator Setup (.exe), într-o fereastră proprie, fără Edge
 - Temă neagră mată (implicită): pe telefon și tabletă păstrează efectul transparent și tranzițiile, pe calculator e plată, fără transparență și fără tranziții
 - Aspect premium: temă întunecată (sau automată, seara), ecran de pornire cu siglă, animații fine, culori de stare identice peste tot și bară de progres pe fiecare comandă
@@ -33,7 +36,10 @@ Aplicația casierului: iei comenzi pe masă, preparatele ajung automat la stați
 
 Aplikácia pre pokladňu: zadávate objednávky podľa stola, jedlá idú automaticky na správnu stanicu (alebo ju vyberiete ručne), sledujete postup v reálnom čase, spravujete menu a zásoby a pripájate nové tablety cez QR kód alebo meno a heslo.
 
-### Čo je nové v 1.7.1
+### Čo je nové v 1.8.0
+- Rýchla objednávka s kódmi: každé jedlo má kód; v „Nová objednávka“ zadáte číslo objednávky (1–30), kód a množstvo, Enter pridá do zoznamu a na konci objednávku pošlete do kuchyne
+- Automatický preklad: názov jedla napíšete vo svojom jazyku a ostatné jazyky sa doplnia samy; kuchár ho vidí vo svojom jazyku (napr. po čínsky), aj keď vy pracujete po slovensky
+- Čísla objednávok idú teraz od 1 do 30 (možno zmeniť v Konzole)
 - Pokladňa aj pre Windows: program s inštalátorom Setup (.exe), vo vlastnom okne, bez Edge
 - Matná čierna téma (predvolená): na telefóne a tablete zostáva priehľadný efekt a prechody, na počítači je plochá, bez priehľadnosti a prechodov
 - Prémiový vzhľad: tmavý motív (aj automatický večer), úvodná obrazovka s logom, jemné animácie, jednotné farby stavov a ukazovateľ priebehu pri každej objednávke
@@ -59,7 +65,10 @@ Aplikácia pre pokladňu: zadávate objednávky podľa stola, jedlá idú automa
 
 收银员应用:按桌号下单,菜品自动送到对应工位(也可手动选择),实时查看进度,管理菜单和库存,并可通过二维码或用户名密码连接新平板。
 
-### 新增内容 · 1.7.1
+### 新增内容 · 1.8.0
+- 代码快速下单:每道菜都有代码;在“新订单”中依次输入订单号(1–30)、菜品代码和数量,回车加入清单,完成后发送到厨房
+- 自动翻译:用自己的语言输入菜名,其他语言自动补全;即使你使用斯洛伐克语,厨师看到的也是自己语言(如中文)的名称
+- 订单编号现为 1–30(可在控制台中修改)
 - 收银应用现已支持 Windows:提供 Setup 安装程序(.exe),独立窗口运行,不使用 Edge
 - 哑光黑主题(默认):手机和平板保留透明效果与过渡动画,电脑上为纯平效果,无透明和过渡
 - 高级外观:深色主题(含傍晚自动切换)、带标志的启动画面、细腻动画、统一的状态颜色,每个订单都有进度条

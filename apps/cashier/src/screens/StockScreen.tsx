@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Icon, QtyStepper, NamesForm, Modal, Segmented, Field, api, Card, EmptyState, Photo, pick, rawLevel, stockLevel, useI18n, useToast, Toggle, type Names, type StockItem, type useCatalog } from '@ro/core';
+import { Icon, QtyStepper, NamesForm, Modal, Segmented, Field, api, Card, EmptyState, Photo, completeNames, pick, rawLevel, stockLevel, useI18n, useToast, Toggle, type Names, type StockItem, type useCatalog } from '@ro/core';
 import { Plus, Trash2, Pencil } from 'lucide-react';
 type Cat = ReturnType<typeof useCatalog>;
 type Tab = 'dishes' | 'raw';
@@ -64,11 +64,12 @@ function RawEditor({ c, item, onClose }: { c: Cat; item: Partial<StockItem>; onC
   const [busy, setBusy] = useState(false);
   async function save() {
     setBusy(true);
-    try { await api.saveStockItem({ id: item.id, names: names as Names, unit: unit.trim() || 'buc', qty, low_threshold: thr }, Object.entries(links).filter(([, q]) => q > 0).map(([menu_item_id, qty_per_portion]) => ({ menu_item_id, qty_per_portion })), c.cat.restaurant!.id); onClose(); }
+    try { const full = await completeNames(names, lang); if (!full) { toast(t('menu.translateFail'), 'warn'); return; }
+      await api.saveStockItem({ id: item.id, names: full, unit: unit.trim() || 'buc', qty, low_threshold: thr }, Object.entries(links).filter(([, q]) => q > 0).map(([menu_item_id, qty_per_portion]) => ({ menu_item_id, qty_per_portion })), c.cat.restaurant!.id); onClose(); }
     catch (e: any) { toast(e.message, 'warn'); } finally { setBusy(false); }
   }
   async function del() { if (!item.id || !confirm(t('common.delete') + '?')) return; try { await api.remove('ro_stock_items', 'id', item.id); onClose(); } catch (e: any) { toast(e.message, 'warn'); } }
-  const ok = !!names.ro?.trim() && !!names.sk?.trim() && !!names['zh-CN']?.trim();
+  const ok = !!names.ro?.trim() || !!names.sk?.trim() || !!names['zh-CN']?.trim();   // restul limbilor se traduc automat la salvare
   return <Modal title={item.id ? pick(item.names, lang) : t('stock.addRaw')} onClose={onClose} wide>
     <div className="space-y-4">
       <NamesForm value={names} onChange={setNames} />

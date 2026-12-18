@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { Capacitor } from '@capacitor/core';
-import { Icon, api, Card, Field, Modal, NamesForm, Photo, Segmented, Toggle, namesComplete, pick, uploadMenuPhoto, useI18n, useToast, type Extra, type Ingredient, type IngredientGroup, type Category, type MenuItem, type Names, type useCatalog } from '@ro/core';
+import { Icon, api, Card, Field, Modal, NamesForm, Photo, Segmented, Toggle, LANG_FLAGS, completeNames, nextFreeCode, digitsOnly, pick, uploadMenuPhoto, useI18n, useToast, type Lang, type Extra, type Ingredient, type IngredientGroup, type Category, type MenuItem, type Names, type useCatalog } from '@ro/core';
 type Cat = ReturnType<typeof useCatalog>;
 type Sub = 'items' | 'ingredients' | 'categories' | 'extras';
 
@@ -15,9 +15,12 @@ export function MenuScreen({ c }: { c: Cat }) {
 
 function Items({ c }: { c: Cat }) {
   const { t, lang } = useI18n(); const [edit, setEdit] = useState<Partial<MenuItem> | null>(null);
+  const sorted = [...c.cat.menu].sort((a, b) => (a.code ?? 1e9) - (b.code ?? 1e9) || a.sort - b.sort);
+  const kitchenLangs = [...new Set(c.cat.devices.filter(d => d.role === 'kitchen').map(d => d.lang))].filter(l => l !== lang) as Lang[];   // ce limbi vede bucătăria
   return <><button className="btn-primary" onClick={() => setEdit({ names: { ro: '', sk: '', 'zh-CN': '' }, prep_seconds: 600, active: true })}><Icon n="plus" /> {t('menu.add')}</button>
-    <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(230px,1fr))' }}>{c.cat.menu.map(m => <Card key={m.id} className={`overflow-hidden ${m.active ? '' : 'opacity-60'}`}>
-      <Photo path={m.photo_path} className="h-32 w-full" /><div className="space-y-1 p-3"><div className="font-bold">{pick(m.names, lang)}</div>
+    <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(230px,1fr))' }}>{sorted.map(m => <Card key={m.id} className={`overflow-hidden ${m.active ? '' : 'opacity-60'}`}>
+      <Photo path={m.photo_path} className="h-32 w-full" /><div className="space-y-1 p-3"><div className="flex items-start gap-2"><span className={`chip shrink-0 !font-bold ${m.code == null ? 'chip-warn' : ''}`}>{m.code == null ? '#?' : `#${m.code}`}</span><div className="font-bold leading-tight">{pick(m.names, lang)}</div></div>
+        {kitchenLangs.map(l => <div key={l} className="text-sm text-ocean-ink2" title={t('menu.kitchenSees')}>{LANG_FLAGS[l]} {pick({ [l]: m.names[l] } as any, l)}</div>)}
         <div className="text-sm text-ocean-ink2">{c.cat.stations.find(s => s.id === m.station_id)?.name ?? '—'} · {Math.round(m.prep_seconds / 60)} {t('common.minutes')}</div>
         <button className="btn-soft w-full" onClick={() => setEdit(m)}><Icon n="edit" /> {t('common.edit')}</button></div></Card>)}</div>
     {edit && <ItemEditor c={c} init={edit} onClose={() => setEdit(null)} />}</>;
@@ -26,6 +29,7 @@ function Items({ c }: { c: Cat }) {
 function ItemEditor({ c, init, onClose }: { c: Cat; init: Partial<MenuItem>; onClose: () => void }) {
   const { t, lang } = useI18n(); const toast = useToast();
   const [m, setM] = useState<Partial<MenuItem>>(init); const [ings, setIngs] = useState<string[]>(init.id ? c.ingredientsOf(init.id).map(i => i.id) : []);
+  const [codeText, setCodeText] = useState(String(init.code ?? nextFreeCode(c.cat.menu))); const nextCode = nextFreeCode(c.cat.menu);
   const [file, setFile] = useState<Blob | null>(null); const [preview, setPreview] = useState<string | null>(null); const [busy, setBusy] = useState(false);
   const rid = c.cat.restaurant!.id;
   async function pickPhoto(src: 'camera' | 'gallery') {
@@ -37,18 +41,26 @@ function ItemEditor({ c, init, onClose }: { c: Cat; init: Partial<MenuItem>; onC
     } catch { /* utilizatorul a anulat */ }
   }
   async function save() {
-    if (!namesComplete(m.names ?? {})) return toast(t('menu.namesAll'), 'warn');   // fără nume gol în bucătărie
+    const code = parseInt(codeText, 10);
+    if (!Number.isInteger(code) || code < 1 || code > 9999) return toast(t('menu.codeNeeded'), 'warn');
+    const clash = c.cat.menu.find(x => x.code === code && x.id !== m.id);
+    if (clash) return toast(t('menu.codeTaken', { code, name: pick(clash.names, lang) }), 'warn');
     setBusy(true);
     try {
-      const row = await api.saveMenuItem({ ...m, names: m.names as Names }, ings, rid);
+      const names = await completeNames(m.names ?? {}, lang);   // limbile lipsă se traduc automat (bucătarul vede numele în limba lui)
+      if (!names) return toast(t('menu.translateFail'), 'warn');
+      const row = await api.saveMenuItem({ ...m, code, names }, ings, rid);
       if (file) { const path = await uploadMenuPhoto(rid, row.id, file); await api.saveMenuItem({ ...row, photo_path: path }, ings, rid); }
       toast(t('menu.saved'), 'ok'); onClose();
-    } catch (e: any) { toast(e.message, 'warn'); } finally { setBusy(false); }
+    } catch (e: any) { toast(/ro_menu_items_code_uniq|duplicate key/i.test(e.message) ? t('menu.codeTaken', { code, name: '—' }) : e.message, 'warn'); } finally { setBusy(false); }
   }
   const byGroup = new Map<string | null, Ingredient[]>(); c.cat.ingredients.forEach(i => byGroup.set(i.group_id, [...(byGroup.get(i.group_id) ?? []), i]));
   return <Modal title={m.id ? t('common.edit') : t('menu.add')} onClose={onClose} wide>
     <div className="grid gap-5 md:grid-cols-2">
-      <div className="space-y-3"><NamesForm value={m.names ?? {}} onChange={n => setM({ ...m, names: n as Names })} />
+      <div className="space-y-3">
+        <Field label={t('menu.code')}><div className="flex items-center gap-2"><input className="input !w-28 text-center !text-2xl font-bold" inputMode="numeric" autoFocus={!m.id} value={codeText} onChange={e => setCodeText(digitsOnly(e.target.value))} />
+          {String(nextCode) !== codeText && <button type="button" className="btn-soft" onClick={() => setCodeText(String(nextCode))}>{t('menu.codeNext')}: {nextCode}</button>}</div><div className="mt-1 text-xs text-ocean-ink2">{t('menu.codeHint')}</div></Field>
+        <NamesForm value={m.names ?? {}} onChange={n => setM({ ...m, names: n as Names })} />
         <Field label={t('common.station')}><select className="input" value={m.station_id ?? ''} onChange={e => setM({ ...m, station_id: e.target.value || null })}><option value="">—</option>{c.cat.stations.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>
         <Field label={t('menu.category')}><select className="input" value={m.category_id ?? ''} onChange={e => setM({ ...m, category_id: e.target.value || null })}><option value="">—</option>{c.cat.categories.map(k => <option key={k.id} value={k.id}>{pick(k.names, lang)}</option>)}</select></Field>
         <Field label={t('menu.prep')}><input className="input" type="number" min={1} value={Math.round((m.prep_seconds ?? 600) / 60)} onChange={e => setM({ ...m, prep_seconds: Math.max(1, +e.target.value) * 60 })} /></Field>
@@ -69,11 +81,13 @@ function ItemEditor({ c, init, onClose }: { c: Cat; init: Partial<MenuItem>; onC
 /** Listă generică cu nume în 3 limbi (ingrediente, grupe, categorii, extra). */
 function NamedList<T extends { id: string; names: Names }>({ title, rows, onSave, onDelete, extra }: { title: string; rows: T[]; onSave: (r: Partial<T> & { names: Names }) => Promise<void>; onDelete: (id: string) => Promise<void>; extra?: (r: Partial<T>, set: (r: Partial<T>) => void) => React.ReactNode }) {
   const { t, lang } = useI18n(); const toast = useToast(); const [edit, setEdit] = useState<(Partial<T> & { names: Partial<Names> }) | null>(null);
+  const [saving, setSaving] = useState(false);
+  async function save() { if (!edit) return; setSaving(true); try { const names = await completeNames(edit.names, lang); if (!names) return toast(t('menu.translateFail'), 'warn'); await onSave({ ...edit, names } as any); setEdit(null); } catch (e: any) { toast(e.message, 'warn'); } finally { setSaving(false); } }
   return <div className="space-y-2"><div className="flex items-center justify-between"><div className="h2">{title}</div><button className="btn-primary" onClick={() => setEdit({ names: { ro: '', sk: '', 'zh-CN': '' } } as any)}><Icon n="plus" /> {t('common.add')}</button></div>
     <div className="flex flex-wrap gap-2">{rows.map(r => <button key={r.id} className="chip !px-4 !py-2 !text-base" onClick={() => setEdit(r as any)}>{pick(r.names, lang)}</button>)}{!rows.length && <span className="text-ocean-ink2">{t('common.none')}</span>}</div>
     {edit && <Modal title={title} onClose={() => setEdit(null)}><div className="space-y-3"><NamesForm value={edit.names} onChange={n => setEdit({ ...edit, names: n })} />{extra?.(edit as any, r => setEdit(r as any))}
       <div className="flex justify-between"><div>{(edit as any).id && <button className="btn-danger" onClick={async () => { if (confirm(t('common.delete') + '?')) { await onDelete((edit as any).id); setEdit(null); } }}><Icon n="trash" /></button>}</div>
-        <div className="flex gap-2"><button className="btn-ghost" onClick={() => setEdit(null)}>{t('common.cancel')}</button><button className="btn-primary" onClick={async () => { if (!namesComplete(edit.names)) return toast(t('menu.namesAll'), 'warn'); try { await onSave(edit as any); setEdit(null); } catch (e: any) { toast(e.message, 'warn'); } }}>{t('common.save')}</button></div></div></div></Modal>}
+        <div className="flex gap-2"><button className="btn-ghost" onClick={() => setEdit(null)}>{t('common.cancel')}</button><button className="btn-primary" disabled={saving} onClick={save}>{t('common.save')}</button></div></div></div></Modal>}
   </div>;
 }
 function Ingredients({ c }: { c: Cat }) {

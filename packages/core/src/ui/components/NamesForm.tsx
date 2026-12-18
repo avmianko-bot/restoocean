@@ -1,13 +1,49 @@
+import { useRef, useState } from 'react';
 import { Icon } from './Icon';
-import { LANGS, type Lang, type Names } from '../../domain/types';
-import { suggestTranslation } from '../../i18n/suggest';
+import { useToast } from './ui';
+import { LANGS, LANG_FLAGS, type Lang, type Names } from '../../domain/types';
+import { sourceLang, translateOne } from '../../i18n/translate';
 import { useI18n } from '../../i18n';
 
-/** Câmpuri nume pentru ro / sk / zh-CN; sk și zh pot fi sugerate din română (utilizatorul confirmă). */
+const ALL: Lang[] = ['ro', 'sk', 'zh-CN'];
+
+/**
+ * Nume în ro / sk / zh-CN. Scrii numele în limba ta (prima casetă); când pleci din casetă, celelalte limbi
+ * se completează automat prin traducere (apare marcajul „auto”). Poți corecta oricând; ✨ retraduce o singură limbă.
+ * La salvare, limbile rămase goale se traduc tot automat (vezi `completeNames`).
+ */
 export function NamesForm({ value, onChange }: { value: Partial<Names>; onChange: (n: Partial<Names>) => void }) {
-  const { t } = useI18n();
-  const flags: Record<Lang, string> = { ro: '🇷🇴', sk: '🇸🇰', 'zh-CN': '🇨🇳' };
-  return <div className="space-y-2">{LANGS.map(l => <label key={l.id} className="block"><span className="label">{flags[l.id]} {l.label}</span>
-    <div className="flex gap-2"><input className="input" value={value[l.id] ?? ''} onChange={e => onChange({ ...value, [l.id]: e.target.value })} />
-      {l.id !== 'ro' && <button type="button" className="btn-soft shrink-0" title={t('menu.autoTranslate')} disabled={!value.ro} onClick={() => onChange({ ...value, [l.id]: suggestTranslation(value.ro ?? '', l.id as 'sk' | 'zh-CN') })}><Icon n="sparkles" /></button>}</div></label>)}</div>;
+  const { t, lang } = useI18n(); const toast = useToast();
+  const [busy, setBusy] = useState<Lang[]>([]);       // limbi în curs de traducere
+  const [auto, setAuto] = useState<Lang[]>([]);       // limbi completate automat (nu scrise de om)
+  const autoRef = useRef<Lang[]>([]); autoRef.current = auto;
+  const valRef = useRef(value); valRef.current = value;
+  const chRef = useRef(onChange); chRef.current = onChange;
+  const dirty = useRef<Lang | null>(null);          // limba la care a scris omul de la ultima ieșire din casetă
+  const order = [lang, ...LANGS.map(l => l.id).filter(id => id !== lang)] as Lang[];
+
+  async function translate(targets: Lang[], from: Lang) {
+    const text = valRef.current[from]?.trim(); const tg = targets.filter(l => l !== from);
+    if (!text || !tg.length) return;
+    setBusy(b => [...new Set([...b, ...tg])]);
+    const res = await Promise.all(tg.map(async l => ({ l, r: await translateOne(text, from, l) })));
+    setBusy(b => b.filter(l => !tg.includes(l)));
+    if (valRef.current[from]?.trim() !== text) return;   // textul sursă s-a schimbat între timp
+    const next = { ...valRef.current }; const got: Lang[] = [];
+    for (const { l, r } of res) if (r) { next[l] = r.text; got.push(l); }
+    if (got.length) { chRef.current(next); setAuto(a => [...new Set([...a, ...got])]); }
+    if (res.some(x => !x.r)) toast(t('menu.translateFail'), 'warn');
+  }
+  const edit = (l: Lang, v: string) => { dirty.current = l; setAuto(a => a.filter(x => x !== l)); onChange({ ...value, [l]: v }); };
+  const blur = (l: Lang) => {            // omul a scris în această casetă → completează limbile goale / automate
+    if (dirty.current !== l) return; dirty.current = null;
+    const text = valRef.current[l]?.trim() ?? ''; if (!text) return;
+    translate(ALL.filter(x => x !== l && (!valRef.current[x]?.trim() || autoRef.current.includes(x))), l);
+  };
+  return <div className="space-y-2">{order.map(l => <label key={l} className="block"><span className="label flex items-center gap-1.5">{LANG_FLAGS[l]} {LANGS.find(x => x.id === l)!.label}
+      {auto.includes(l) && <span className="chip !px-1.5 !py-0 !text-[11px]">{t('menu.autoTag')}</span>}
+      {busy.includes(l) && <span className="flex items-center gap-1 text-xs font-normal normal-case text-ocean-ink2"><Icon n="loader" size={13} className="animate-spin" /> {t('menu.translating')}</span>}</span>
+    <div className="flex gap-2"><input className="input" value={value[l] ?? ''} onBlur={() => blur(l)} onChange={e => edit(l, e.target.value)} />
+      <button type="button" className="btn-soft shrink-0" title={t('menu.autoTranslate')} aria-label={t('menu.autoTranslate')} disabled={busy.includes(l) || !sourceLang(value, lang, l)}
+        onClick={() => { const from = sourceLang(valRef.current, lang, l); if (from) translate([l], from); }}><Icon n="sparkles" /></button></div></label>)}</div>;
 }

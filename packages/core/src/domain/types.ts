@@ -2,13 +2,14 @@ export type Lang = 'ro' | 'sk' | 'zh-CN';
 export const LANGS: { id: Lang; label: string }[] = [
   { id: 'ro', label: 'Română' }, { id: 'sk', label: 'Slovenčina' }, { id: 'zh-CN', label: '简体中文' },
 ];
+export const LANG_FLAGS: Record<Lang, string> = { ro: '🇷🇴', sk: '🇸🇰', 'zh-CN': '🇨🇳' };
 export type Names = Record<Lang, string>;
 export type Role = 'cashier' | 'kitchen' | 'admin';
 
 export interface Station { id: string; restaurant_id: string; name: string; sort: number; max_visible_orders: number; show_ingredients: boolean; show_photos: boolean }
 export interface Device { id: string; restaurant_id: string; role: Role; station_id: string | null; name: string | null; lang: Lang; platform: string | null; app_version: string | null; last_seen: string }
 export interface Category { id: string; restaurant_id: string; names: Names; default_station_id: string | null; sort: number }
-export interface MenuItem { id: string; restaurant_id: string; category_id: string | null; station_id: string | null; names: Names; photo_path: string | null; prep_seconds: number; active: boolean; sort: number; updated_at: string }
+export interface MenuItem { id: string; restaurant_id: string; category_id: string | null; station_id: string | null; /** Cod numeric tastat la casă (1–9999), unic în restaurant. */ code: number | null; names: Names; photo_path: string | null; prep_seconds: number; active: boolean; sort: number; updated_at: string }
 export interface IngredientGroup { id: string; restaurant_id: string; names: Names }
 export interface Ingredient { id: string; restaurant_id: string; group_id: string | null; names: Names }
 export interface ItemIngredient { item_id: string; ingredient_id: string }

@@ -1,5 +1,12 @@
 # Istoric versiuni
 
+## 1.8.0 (2026-12-18)
+- Casier › Comandă nouă: introducere rapidă de la tastatură. Fiecare preparat are un **cod produs** (număr 1–9999, unic); tastezi **nr. comandă (1–30) → cod produs → cantitate → Enter** și linia se adaugă în listă; când lista e gata, **Enter pe codul gol (de două ori)** sau butonul „Trimite în bucătărie” o trimite. Aplicația trece singură la pasul următor când cifrele nu mai pot continua (ex. nr. 7, cod 12 când nu există 120–129), altfel Enter sau Spațiu; Backspace pe câmp gol revine la pasul anterior. Alegerea din butoanele cu preparate rămâne la fel; lista arată ultima linie prima, cu codul și numele pe care îl vede bucătăria.
+- Casier › Meniu: câmpul **Cod produs** (propune următorul cod liber, avertizează dacă e deja folosit). Preparatele existente au primit coduri 1, 2, 3… (se pot schimba). Cardurile din meniu arată codul și numele din limba bucătăriei.
+- **Traducere automată** a denumirilor (preparate, ingrediente, categorii, extra, materii prime): scrii numele în limba ta, celelalte două limbi se completează singure (marcaj „auto”, le poți corecta) și, la salvare, orice limbă rămasă goală se traduce automat. Bucătarul vede preparatul în limba tabletei lui (de ex. chineză), chiar dacă casierul lucrează în slovacă. Folosește serviciul online gratuit de traducere (necesită internet; pleacă doar numele preparatului).
+- Numerele comenzilor: implicit de la 1 la 30 (era 20); se poate schimba din Consolă › Stații și praguri.
+- Bază de date: coloana `ro_menu_items.code` cu index unic pe restaurant (`supabase/menu_codes.sql`).
+
 ## 1.7.1 (2026-12-18)
 - Casier ca program Windows: `RestoOcean-Casier-Setup-1.7.1.exe` (instalator NSIS, aplicație nativă Electron în fereastră proprie, fără Edge), construit în Actions alături de Consolă și cele două APK-uri. Pe calculator nu apar setările doar pentru Android (Actualizări APK, vibrație, ecran activ, notificări cu ecranul stins); când o comandă e gata și fereastra e minimizată, Windows afișează o notificare.
 - Temă neagră mată, implicită în toate aplicațiile (negru neutru, fără nuanță albastră; tema luminoasă și cea automată rămân în Setări › Afișaj). Pe telefon și tabletă (APK) rămân efectul transparent (sticlă) și tranzițiile între ecrane; pe calculator (.exe) tema neagră e plată, fără transparență, fără blur și fără tranziții.

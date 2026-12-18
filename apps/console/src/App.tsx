@@ -7,7 +7,7 @@ import { StationsAdmin } from './screens/StationsAdmin';
 import { Backups } from './screens/Backups';
 import { Updates } from './screens/Updates';
 
-export const APP_VERSION = '1.7.1';
+export const APP_VERSION = '1.8.0';
 export default function App() {
   const s = useSettings();
   return <I18nProvider lang={s.lang}><ThemeApplier /><ToastProvider><ConsoleLock><SessionProvider appVersion={APP_VERSION}><Gate /></SessionProvider></ConsoleLock></ToastProvider></I18nProvider>;

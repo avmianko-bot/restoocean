@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api, LoginsManager, Card, Field, useI18n, useToast, type useCatalog } from '@ro/core';
 type Cat = ReturnType<typeof useCatalog>;
 export function StationsAdmin({ c }: { c: Cat }) {
-  const { t } = useI18n(); const toast = useToast(); const [max, setMax] = useState(c.cat.restaurant?.order_number_max ?? 20);
+  const { t } = useI18n(); const toast = useToast(); const [max, setMax] = useState(c.cat.restaurant?.order_number_max ?? 30);
   const run = (p: Promise<void>) => p.catch(e => toast(e.message, 'warn'));
   return <div className="space-y-4"><div className="h1">{t('con.stationsThresholds')}</div>
     <Card className="flex items-end gap-3 p-4"><Field label={t('con.maxNumber')}><input className="input !w-28" type="number" min={1} max={99} value={max} onChange={e => setMax(+e.target.value)} /></Field><button className="btn-primary" onClick={() => run(api.updateRestaurant({ order_number_max: max }).then(() => toast(t('common.save'), 'ok')))}>{t('common.save')}</button></Card>
