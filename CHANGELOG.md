@@ -1,5 +1,9 @@
 # Istoric versiuni
 
+## 1.4.0 (2026-12-18)
+- Casier și Bucătărie: notificări cu ecranul stins. Serviciu activ în fundal (notificare mică permanentă); la comandă nouă sună și aprinde ecranul cu textul „Comandă nouă”. Se poate opri din Setări › Sunete.
+- Ecranul se poate aprinde și peste ecranul de blocare.
+
 ## 1.3.0 (2026-12-18)
 - Setări în stil nou: listă „Alege ce vrei să schimbi” cu iconiță, titlu și descriere; pe telefon se deschide pe rând, cu buton înapoi.
 - Stoc: materii prime (supe, paste, rață…) cu cantitate și prag, scădere automată la „Gata”, toate preparatele din meniu apar în stoc.

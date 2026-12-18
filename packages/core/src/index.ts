@@ -8,6 +8,7 @@ export * from './services/supabase/storage';
 export { useLive, type Conn } from './services/supabase/realtime';
 export * from './services/settings';
 export { sound } from './services/sound';
+export { notifyOrder, useBackgroundService, startBackground, stopBackground } from './services/background';
 export * from './services/backup';
 export * from './services/updater';
 export * from './services/catalog';

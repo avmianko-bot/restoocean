@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ClipboardList, MonitorCog, Package, PlusCircle, Settings, TrendingUp, UtensilsCrossed } from 'lucide-react';
-import { I18nProvider, PairingScreen, SessionProvider, Shell, Spinner, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useStockAlerts, useRawStockAlerts, useToast, SettingsScreen, navIcon, sound, type Conn } from '@ro/core';
+import { I18nProvider, PairingScreen, SessionProvider, Shell, Spinner, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useStockAlerts, useRawStockAlerts, useToast, SettingsScreen, navIcon, sound, notifyOrder, useBackgroundService, type Conn } from '@ro/core';
 import { OrdersScreen } from './screens/OrdersScreen';
 import { NewOrderScreen } from './screens/NewOrderScreen';
 import { MenuScreen } from './screens/MenuScreen';
@@ -8,7 +8,7 @@ import { StationsScreen } from './screens/StationsScreen';
 import { StockScreen } from './screens/StockScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
 
-export const APP_VERSION = '1.3.0';
+export const APP_VERSION = '1.4.0';
 export default function App() {
   const s = useSettings();
   return <I18nProvider lang={s.lang}><ThemeApplier /><ToastProvider><SessionProvider appVersion={APP_VERSION}><Gate /></SessionProvider></ToastProvider></I18nProvider>;
@@ -25,13 +25,14 @@ function Main() {
   const [tab, setTab] = useState('orders');
   const c = useCatalog(); const o = useOrders();
   const conn: Conn = c.conn === 'online' && o.conn === 'online' ? 'online' : 'offline';
+  useBackgroundService(t('app.cashier'), t('notif.running'));
   useStockAlerts(c.cat.stock, c.cat.menu, lang, toast, t);
   useRawStockAlerts(c.cat.stockItems, lang, toast, t);
   const prevComplete = useRef<Set<string> | null>(null);
   useEffect(() => { // notificare blândă când o comandă devine completă (prima încărcare nu notifică)
     if (!o.data) return;
     const now = new Set(o.data.orders.filter(x => x.status === 'complete').map(x => x.id));
-    if (prevComplete.current) for (const id of now) if (!prevComplete.current.has(id)) { const ord = o.data.orders.find(z => z.id === id)!; toast(`#${ord.number} — ${t('order.complete')}`, 'ok'); sound.newOrder(); }
+    if (prevComplete.current) for (const id of now) if (!prevComplete.current.has(id)) { const ord = o.data.orders.find(z => z.id === id)!; toast(`#${ord.number} — ${t('order.complete')}`, 'ok'); sound.newOrder(); if (document.visibilityState !== 'visible') notifyOrder(t('notif.done'), `#${ord.number}`); }
     prevComplete.current = now;
   }, [o.data?.orders]); // eslint-disable-line
   if ((c.loading || o.loading) && !c.data) return <Spinner />;

@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ChefHat, Package, Settings, TrendingUp } from 'lucide-react';
-import { I18nProvider, PairingScreen, SessionProvider, Shell, Spinner, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useStockAlerts, useRawStockAlerts, rawForStation, useToast, SettingsScreen, navIcon, sound, type Conn } from '@ro/core';
+import { I18nProvider, PairingScreen, SessionProvider, Shell, Spinner, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useStockAlerts, useRawStockAlerts, rawForStation, useToast, SettingsScreen, navIcon, sound, notifyOrder, useBackgroundService, type Conn } from '@ro/core';
 import { OrdersScreen } from './screens/OrdersScreen';
 import { StockScreen } from './screens/StockScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
 
-export const APP_VERSION = '1.3.0';
+export const APP_VERSION = '1.4.0';
 
 export default function App() {
   const s = useSettings();
@@ -26,6 +26,14 @@ function Main() {
   const conn: Conn = c.conn === 'online' && o.conn === 'online' ? 'online' : 'offline';
   const station = c.cat.stations.find(x => x.id === device!.station_id);
   const myMenu = c.cat.menu.filter(m => m.station_id === device!.station_id);
+  useBackgroundService(station?.name ?? t('app.kitchen'), t('notif.running'));
+  const seenNew = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    if (!o.data) return;
+    const ids = new Set(o.data.items.filter(i => i.station_id === device!.station_id && i.status === 'pending').map(i => i.order_id));
+    if (seenNew.current) for (const id of ids) if (!seenNew.current.has(id) && document.visibilityState !== 'visible') { const ord = o.data.orders.find(z => z.id === id); notifyOrder(t('notif.new'), ord ? `#${ord.number}${ord.table_label ? ' · ' + ord.table_label : ''}` : ''); }
+    seenNew.current = ids;
+  }, [o.data]); // eslint-disable-line
   useStockAlerts(c.cat.stock.filter(x => myMenu.some(m => m.id === x.menu_item_id)), c.cat.menu, lang, toast, t);
   useRawStockAlerts(rawForStation(c.cat.stockItems, c.cat.itemStock, c.cat.menu, device!.station_id), lang, toast, t);
   if ((c.loading || o.loading) && !c.data) return <Spinner />;

@@ -1,13 +1,13 @@
-# RestoOcean Consolă · versiunea 1.3.0
+# RestoOcean Consolă · versiunea 1.4.0
 
-Fișier: `RestoOcean-Consola-Setup-1.3.0.exe` · ID pachet: `com.restoocean.console`
+Fișier: `RestoOcean-Consola-Setup-1.4.0.exe` · ID pachet: `com.restoocean.console`
 
 ## Română
 **Tot restaurantul, dintr-un singur loc**
 
 Aplicația de administrare pentru PC: panou cu situația zilei, meniu, stații și praguri de stoc, backup-uri primite de la tablete, actualizări ZIP trimise către aplicații și conturi (nume și parolă) pentru tablete.
 
-### Ce e nou în 1.3.0
+### Ce e nou în 1.4.0
 - Setări noi: listă cu iconiță, titlu și descriere, iar pe telefon se deschide pe rând
 - Stoc complet: adaugi materii prime (supe, paste, rață…) cu cantitate, iar la „Gata” se scad automat; toate preparatele din meniu apar în stoc
 - Alertă de stoc scăzut pentru stația care face preparatul
@@ -22,7 +22,7 @@ Aplicația de administrare pentru PC: panou cu situația zilei, meniu, stații �
 
 Správcovská aplikácia pre PC: prehľad dňa, menu, stanice a limity zásob, zálohy z tabletov, ZIP aktualizácie pre aplikácie a účty (meno a heslo) pre tablety.
 
-### Ce e nou în 1.3.0
+### Ce e nou în 1.4.0
 - Nové nastavenia: zoznam s ikonou, názvom a popisom, na telefóne sa otvára po jednom
 - Kompletné zásoby: pridáte suroviny (polievky, cestoviny, kačica…) s množstvom, pri „Hotovo” sa automaticky odpočítajú; všetky jedlá z menu sú v zásobách
 - Upozornenie na nízke zásoby pre stanicu, ktorá jedlo pripravuje
@@ -37,7 +37,7 @@ Správcovská aplikácia pre PC: prehľad dňa, menu, stanice a limity zásob, z
 
 电脑端管理应用:当日概览、菜单、工位与库存阈值、平板备份、向应用推送 ZIP 更新,以及平板账号(用户名和密码)。
 
-### Ce e nou în 1.3.0
+### Ce e nou în 1.4.0
 - 全新设置页:图标、标题和说明列表,手机上逐级打开
 - 完整库存:添加原料(汤、意面、鸭等)及数量,点“完成”自动扣减;菜单中所有菜品都出现在库存中
 - 库存不足时提醒负责该菜品的工位

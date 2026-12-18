@@ -70,6 +70,8 @@ function Inner({ kind, device, appVersion, conn, backupData, onRePair, section }
         <Field label={`${t('set.volume')}: ${Math.round(s.volume * 100)}%`}><input type="range" min={0} max={1} step={0.05} value={s.volume} onChange={e => settings.set({ volume: +e.target.value })} className="w-full" /></Field>
         <Toggle checked={s.soundNew} onChange={v => settings.set({ soundNew: v })} label={t('set.soundNew')} />
         <Toggle checked={s.soundAlert} onChange={v => settings.set({ soundAlert: v })} label={t('set.soundAlert')} />
+        <Toggle checked={s.bgNotify} onChange={v => settings.set({ bgNotify: v })} label={t('set.bgNotify')} />
+        <div className="text-sm text-ocean-ink2">{t('set.bgNotifyHint')}</div>
         <button className="btn-soft" onClick={sound.test}><Bell {...IC} /> Test</button>
       </>}
       {cat === 'security' && <PinSection />}

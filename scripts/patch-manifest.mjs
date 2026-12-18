@@ -2,9 +2,16 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 const f = 'android/app/src/main/AndroidManifest.xml';
 let x = readFileSync(f, 'utf8');
-for (const p of ['REQUEST_INSTALL_PACKAGES', 'CAMERA']) {
+for (const p of ['REQUEST_INSTALL_PACKAGES', 'CAMERA', 'POST_NOTIFICATIONS', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_SPECIAL_USE', 'WAKE_LOCK', 'USE_FULL_SCREEN_INTENT', 'VIBRATE', 'RECEIVE_BOOT_COMPLETED']) {
   if (!x.includes(`android.permission.${p}`)) x = x.replace('</manifest>', `    <uses-permission android:name="android.permission.${p}"/>\n</manifest>`);
 }
+// Serviciul activ (ține aplicația conectată cât ecranul e stins) + ecranul se aprinde la notificare
+if (!x.includes('AndroidForegroundService')) x = x.replace('</application>', `        <receiver android:name="io.capawesome.capacitorjs.plugins.foregroundservice.NotificationActionBroadcastReceiver" />
+        <service android:name="io.capawesome.capacitorjs.plugins.foregroundservice.AndroidForegroundService" android:foregroundServiceType="specialUse" android:exported="false">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="order-notifications"/>
+        </service>
+    </application>`);
+if (!x.includes('android:showWhenLocked')) x = x.replace(/<activity\b/, '<activity android:showWhenLocked="true" android:turnScreenOn="true"');
 writeFileSync(f, x);
 
 // Versiunea aplicației (din package.json) -> versionName/versionCode (ex. 1.1.0 -> 10100), ca magazinul și actualizările să o recunoască.

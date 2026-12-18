@@ -1,4 +1,4 @@
-# RestoOcean Bucătărie · versiunea 1.3.0
+# RestoOcean Bucătărie · versiunea 1.4.0
 
 Fișier: `RestoOcean-Bucatarie.apk` · ID pachet: `com.restoocean.bucatarie`
 
@@ -7,7 +7,8 @@ Fișier: `RestoOcean-Bucatarie.apk` · ID pachet: `com.restoocean.bucatarie`
 
 Aplicația bucătăriei: vezi pe tabletă doar comenzile stației tale, cu fără/extra și cronometru, marchezi preparatele „gata", urmărești stocul și istoricul. Funcționează în română, slovacă și chineză.
 
-### Ce e nou în 1.3.0
+### Ce e nou în 1.4.0
+- Notificări cu ecranul stins: la comandă nouă sună și aprinde ecranul, chiar dacă aplicația e în fundal
 - Setări noi: listă cu iconiță, titlu și descriere, iar pe telefon se deschide pe rând
 - Stoc complet: adaugi materii prime (supe, paste, rață…) cu cantitate, iar la „Gata” se scad automat; toate preparatele din meniu apar în stoc
 - Alertă de stoc scăzut pentru stația care face preparatul
@@ -22,7 +23,7 @@ Aplicația bucătăriei: vezi pe tabletă doar comenzile stației tale, cu făr�
 
 Aplikácia pre kuchyňu: na tablete vidíte len objednávky svojej stanice s „bez/extra" a časovačom, označujete jedlá ako hotové, sledujete zásoby a históriu. Funguje v rumunčine, slovenčine a čínštine.
 
-### Ce e nou în 1.3.0
+### Ce e nou în 1.4.0
 - Nové nastavenia: zoznam s ikonou, názvom a popisom, na telefóne sa otvára po jednom
 - Kompletné zásoby: pridáte suroviny (polievky, cestoviny, kačica…) s množstvom, pri „Hotovo” sa automaticky odpočítajú; všetky jedlá z menu sú v zásobách
 - Upozornenie na nízke zásoby pre stanicu, ktorá jedlo pripravuje
@@ -37,7 +38,7 @@ Aplikácia pre kuchyňu: na tablete vidíte len objednávky svojej stanice s „
 
 厨房应用:平板上只显示本工位的订单(含“不要/加料”和计时),可标记完成,查看库存和历史。支持罗马尼亚语、斯洛伐克语和中文。
 
-### Ce e nou în 1.3.0
+### Ce e nou în 1.4.0
 - 全新设置页:图标、标题和说明列表,手机上逐级打开
 - 完整库存:添加原料(汤、意面、鸭等)及数量,点“完成”自动扣减;菜单中所有菜品都出现在库存中
 - 库存不足时提醒负责该菜品的工位
