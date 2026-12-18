@@ -1,6 +1,6 @@
 // Copiază iconițele aplicației în proiectul Android generat de `cap add android` (rulat din apps/<app>).
 import { cpSync, existsSync, writeFileSync, mkdirSync } from 'node:fs';
-const src = 'icons/android', dst = 'android/app/src/main/res';
+const src = 'icons/res', dst = 'android/app/src/main/res';
 if (!existsSync(src) || !existsSync(dst)) { console.error('lipsesc iconițele sau platforma Android'); process.exit(1); }
 cpSync(src, dst, { recursive: true });
 mkdirSync(`${dst}/mipmap-anydpi-v26`, { recursive: true });

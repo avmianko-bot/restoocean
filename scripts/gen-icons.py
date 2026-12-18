@@ -71,11 +71,11 @@ for app, (fn, c1, c2) in APPS.items():
     full = bg.copy(); full.alpha_composite(glyph_hi(fn, 1.12)); sq = full.copy(); sq.putalpha(mask('sq')); rd = full.copy(); rd.putalpha(mask('round'))
     fg = glyph_hi(fn, 0.82)  # în zona sigură a iconiței adaptive
     for dn, (leg, ad) in DENS.items():
-        p = f'{base}/android/mipmap-{dn}'; os.makedirs(p, exist_ok=True)
+        p = f'{base}/res/mipmap-{dn}'; os.makedirs(p, exist_ok=True)
         sq.resize((leg, leg), Image.LANCZOS).save(f'{p}/ic_launcher.png'); rd.resize((leg, leg), Image.LANCZOS).save(f'{p}/ic_launcher_round.png')
         fg.resize((ad, ad), Image.LANCZOS).save(f'{p}/ic_launcher_foreground.png')
-    os.makedirs(f'{base}/android/values', exist_ok=True)
-    open(f'{base}/android/values/ic_launcher_background.xml', 'w').write(f'<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#{c1[0]:02X}{c1[1]:02X}{c1[2]:02X}</color>\n</resources>\n')
+    os.makedirs(f'{base}/res/values', exist_ok=True)
+    open(f'{base}/res/values/ic_launcher_background.xml', 'w').write(f'<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#{c1[0]:02X}{c1[1]:02X}{c1[2]:02X}</color>\n</resources>\n')
     sq.save(f'{base}/icon-1024.png')
     if app == 'console':
         os.makedirs('apps/console/build', exist_ok=True)
