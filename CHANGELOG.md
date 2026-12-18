@@ -1,5 +1,9 @@
 # Istoric versiuni
 
+## 1.5.0 (2026-12-18)
+- Redesign Casier și Bucătărie: meniu grupat Servire / Administrare, bară jos pe telefon, Comenzi cu filtre/sortare/timp scurs/ora 24h/anulare cu text, Comandă nouă cu masa din butoane, Stoc compact cu rezumat, căutare și filtru, „Adaugă tabletă” într-un singur loc.
+- Bucătărie: NOU, timp colorat, „Gata” pe preparat și „Gata toate”, carduri compacte.
+
 ## 1.4.2 (2026-12-18)
 - Alegi soneria pentru comandă nouă din 6 variante (Clopoțel, Alarmă, Sirenă, Gong, Bip-bip, Clasic), cu ascultare la apăsare; se aplică și notificării cu ecranul stins.
 - Sonerii mai puternice la comandă nouă și la alerte (în aplicație și în notificarea de sistem).

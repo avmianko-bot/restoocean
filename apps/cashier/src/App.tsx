@@ -8,7 +8,7 @@ import { StationsScreen } from './screens/StationsScreen';
 import { StockScreen } from './screens/StockScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
 
-export const APP_VERSION = '1.4.2';
+export const APP_VERSION = '1.5.0';
 export default function App() {
   const s = useSettings();
   return <I18nProvider lang={s.lang}><ThemeApplier /><ToastProvider><SessionProvider appVersion={APP_VERSION}><Gate /></SessionProvider></ToastProvider></I18nProvider>;
@@ -38,8 +38,11 @@ function Main() {
   if ((c.loading || o.loading) && !c.data) return <Spinner />;
   const active = o.data?.orders.length ?? 0;
   return <Shell title={c.cat.restaurant?.name ?? t('app.cashier')} active={tab} onNav={setTab} conn={conn}
-    nav={[{ id: 'orders', icon: <ClipboardList {...navIcon} />, label: t('nav.orders'), badge: active }, { id: 'new', icon: <PlusCircle {...navIcon} />, label: t('nav.newOrder') }, { id: 'menu', icon: <UtensilsCrossed {...navIcon} />, label: t('nav.menu') },
-      { id: 'stations', icon: <MonitorCog {...navIcon} />, label: t('nav.stations') }, { id: 'stock', icon: <Package {...navIcon} />, label: t('nav.stock') }, { id: 'history', icon: <TrendingUp {...navIcon} />, label: t('nav.history') }, { id: 'settings', icon: <Settings {...navIcon} />, label: t('nav.settings') }]}>
+    nav={[
+      { id: 'orders', icon: <ClipboardList {...navIcon} />, label: t('nav.orders'), badge: active, group: t('nav.grp.serve'), pin: true }, { id: 'new', icon: <PlusCircle {...navIcon} />, label: t('nav.newOrder'), group: t('nav.grp.serve'), pin: true },
+      { id: 'stock', icon: <Package {...navIcon} />, label: t('nav.stock'), group: t('nav.grp.admin'), pin: true }, { id: 'menu', icon: <UtensilsCrossed {...navIcon} />, label: t('nav.menu'), group: t('nav.grp.admin') },
+      { id: 'stations', icon: <MonitorCog {...navIcon} />, label: t('nav.stations'), group: t('nav.grp.admin') }, { id: 'history', icon: <TrendingUp {...navIcon} />, label: t('nav.history'), group: t('nav.grp.admin') },
+      { id: 'settings', icon: <Settings {...navIcon} />, label: t('nav.settings'), group: t('nav.settings') }]}>
     {tab === 'orders' && o.data && <OrdersScreen c={c} data={o.data} />}
     {tab === 'new' && <NewOrderScreen c={c} orders={o.data?.orders ?? []} onSent={() => setTab('orders')} />}
     {tab === 'menu' && <MenuScreen c={c} />}

@@ -15,6 +15,7 @@ export const APP_INFO: Record<AppKind, AppInfo> = {
       'zh-CN': '收银员应用:按桌号下单,菜品自动送到对应工位(也可手动选择),实时查看进度,管理菜单和库存,并可通过二维码或用户名密码连接新平板。',
     },
     whatsNew: [
+      { ro: 'Redesign: meniu grupat (Servire / Administrare), bară jos pe telefon, comenzi cu filtre și timp scurs, masă aleasă din butoane, stoc compact cu căutare, „Adaugă tabletă” într-un singur loc', sk: 'Nový dizajn: zoskupené menu, spodná lišta na telefóne, objednávky s filtrami a uplynulým časom, výber stola tlačidlami, kompaktné zásoby s vyhľadávaním, „Pridať tablet” na jednom mieste', 'zh-CN': '全新设计:分组菜单、手机底部导航、带筛选和用时的订单、按钮选桌、紧凑库存与搜索、统一的“添加平板”入口' },
       { ro: 'Notificări cu ecranul stins: la comandă nouă sună și aprinde ecranul, chiar dacă aplicația e în fundal', sk: 'Upozornenia pri vypnutej obrazovke: pri novej objednávke zvoní a rozsvieti obrazovku, aj keď aplikácia beží na pozadí', 'zh-CN': '息屏通知:有新订单时响铃并点亮屏幕,即使应用在后台' },
       { ro: 'Setări noi: listă cu iconiță, titlu și descriere, iar pe telefon se deschide pe rând', sk: 'Nové nastavenia: zoznam s ikonou, názvom a popisom, na telefóne sa otvára po jednom', 'zh-CN': '全新设置页:图标、标题和说明列表,手机上逐级打开' },
       { ro: 'Stoc complet: adaugi materii prime (supe, paste, rață…) cu cantitate, iar la „Gata” se scad automat; toate preparatele din meniu apar în stoc', sk: 'Kompletné zásoby: pridáte suroviny (polievky, cestoviny, kačica…) s množstvom, pri „Hotovo” sa automaticky odpočítajú; všetky jedlá z menu sú v zásobách', 'zh-CN': '完整库存:添加原料(汤、意面、鸭等)及数量,点“完成”自动扣减;菜单中所有菜品都出现在库存中' },
@@ -36,6 +37,8 @@ export const APP_INFO: Record<AppKind, AppInfo> = {
       'zh-CN': '厨房应用:平板上只显示本工位的订单(含“不要/加料”和计时),可标记完成,查看库存和历史。支持罗马尼亚语、斯洛伐克语和中文。',
     },
     whatsNew: [
+      { ro: 'Redesign: meniu grupat (Servire / Administrare), bară jos pe telefon, comenzi cu filtre și timp scurs, masă aleasă din butoane, stoc compact cu căutare, „Adaugă tabletă” într-un singur loc', sk: 'Nový dizajn: zoskupené menu, spodná lišta na telefóne, objednávky s filtrami a uplynulým časom, výber stola tlačidlami, kompaktné zásoby s vyhľadávaním, „Pridať tablet” na jednom mieste', 'zh-CN': '全新设计:分组菜单、手机底部导航、带筛选和用时的订单、按钮选桌、紧凑库存与搜索、统一的“添加平板”入口' },
+      { ro: 'Bucătărie: comenzi cu etichetă NOU, timp scurs colorat, „Gata” pe fiecare preparat și „Gata toate”', sk: 'Kuchyňa: označenie NOVÁ, farebný uplynulý čas, „Hotovo” pri každom jedle a „Všetko hotové”', 'zh-CN': '厨房:新订单标签、彩色用时、每道菜单独“完成”及“全部完成”' },
       { ro: 'Notificări cu ecranul stins: la comandă nouă sună și aprinde ecranul, chiar dacă aplicația e în fundal', sk: 'Upozornenia pri vypnutej obrazovke: pri novej objednávke zvoní a rozsvieti obrazovku, aj keď aplikácia beží na pozadí', 'zh-CN': '息屏通知:有新订单时响铃并点亮屏幕,即使应用在后台' },
       { ro: 'Setări noi: listă cu iconiță, titlu și descriere, iar pe telefon se deschide pe rând', sk: 'Nové nastavenia: zoznam s ikonou, názvom a popisom, na telefóne sa otvára po jednom', 'zh-CN': '全新设置页:图标、标题和说明列表,手机上逐级打开' },
       { ro: 'Stoc complet: adaugi materii prime (supe, paste, rață…) cu cantitate, iar la „Gata” se scad automat; toate preparatele din meniu apar în stoc', sk: 'Kompletné zásoby: pridáte suroviny (polievky, cestoviny, kačica…) s množstvom, pri „Hotovo” sa automaticky odpočítajú; všetky jedlá z menu sú v zásobách', 'zh-CN': '完整库存:添加原料(汤、意面、鸭等)及数量,点“完成”自动扣减;菜单中所有菜品都出现在库存中' },

@@ -36,11 +36,13 @@ export function NewOrderScreen({ c, orders, onSent }: { c: Cat; orders: Order[];
         {!items.length && <Card className="col-span-full p-6 text-center">{t('common.none')}</Card>}
       </div></div>
     <Card className={`min-h-0 flex-1 flex-col gap-3 p-4 md:w-96 md:flex-none md:shrink-0 ${phone && pane !== 'cart' ? 'hidden' : 'flex'}`}>
-      <div className="flex items-center justify-between"><div className="h1">{t('order.number')} #{number ?? '—'}</div>
-        <select className="input !w-24" value={number ?? ''} onChange={e => setNum(+e.target.value)}>{Array.from({ length: max }, (_, i) => i + 1).map(n => <option key={n} value={n} disabled={used.includes(n)}>{n}{used.includes(n) ? ' ×' : ''}</option>)}</select></div>
+      <div className="flex items-center justify-between"><div className="h1">{t('nav.newOrder')}</div>
+        <label className="flex items-center gap-2 text-sm text-ocean-ink2">{t('order.number')}<select className="input !min-h-[40px] !w-20" value={number ?? ''} onChange={e => setNum(+e.target.value)}>{Array.from({ length: max }, (_, i) => i + 1).map(n => <option key={n} value={n} disabled={used.includes(n)}>#{n}{used.includes(n) ? ' ×' : ''}</option>)}</select></label></div>
       {!number && <div className="chip chip-warn">{t('order.allBusy')}</div>}
-      <Field label={t('order.table')}><input className="input" inputMode="numeric" value={table} onChange={e => setTable(e.target.value)} /></Field>
-      <div className="min-h-0 flex-1 space-y-2 overflow-auto">{lines.map(l => { const m = c.menuById.get(l.menu_item_id);
+      <div><div className="label">{t('order.table')}</div>
+        <div className="grid grid-cols-6 gap-1.5">{Array.from({ length: 18 }, (_, i) => String(i + 1)).map(n => <button key={n} className={`rounded-xl border py-2 text-lg font-bold transition ${table === n ? 'border-ocean-500 bg-ocean-500 text-white' : 'border-ocean-200 bg-white/70'}`} onClick={() => setTable(table === n ? '' : n)}>{n}</button>)}</div>
+        <input className="input mt-2" inputMode="numeric" placeholder={t('order.otherTable')} value={table} onChange={e => setTable(e.target.value)} /></div>
+      <div className="min-h-0 flex-1 space-y-2 overflow-auto">{!lines.length && <div className="flex h-full items-center justify-center text-center text-ocean-ink2">{t('order.pickDishes')}</div>}{lines.map(l => { const m = c.menuById.get(l.menu_item_id);
         return <div key={l.key} className="rounded-xl p-2" style={{ background: 'rgba(255,255,255,.6)' }}><div className="flex items-center justify-between"><b>{l.qty}× {pick(m?.names, lang)}</b><button className="btn-danger !min-h-[36px] !px-3" onClick={() => setLines(lines.filter(x => x.key !== l.key))}><X size={18} strokeWidth={1.75} /></button></div>
           <div className="text-sm font-semibold text-ocean-700">→ {c.cat.stations.find(x => x.id === (l.station_id ?? m?.station_id))?.name ?? t('order.noStation')}</div>
           <div className="text-sm text-ocean-ink2">{[...l.removed_ingredient_ids.map(i => `${t('order.without')} ${pick(c.ingById.get(i)?.names, lang)}`), ...l.removed_group_ids.map(i => `${t('order.without')} ${pick(c.groupById.get(i)?.names, lang)}`), ...l.extra_ids.map(i => `+ ${pick(c.extraById.get(i)?.names, lang)}`), l.free_note].filter(Boolean).join(' · ')}</div></div>; })}</div>

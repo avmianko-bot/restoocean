@@ -75,7 +75,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 }
 
 export interface NavChild { id: string; label: string; icon: ReactNode }
-export interface NavItem { id: string; label: string; icon: ReactNode; badge?: number; children?: NavChild[] }
+export interface NavItem { id: string; label: string; icon: ReactNode; badge?: number; children?: NavChild[]; group?: string; pin?: boolean }
 const NAV_ICON = { size: 20, strokeWidth: 1.75 } as const;
 export const navIcon = NAV_ICON;
 
@@ -97,9 +97,10 @@ export function Shell({ title, nav, active, onNav, conn, children, footer }: { t
   const menu = <>
     <div className="flex items-center gap-2.5 px-2 py-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ocean-500 text-white"><Waves {...NAV_ICON} /></span><div className="h2 min-w-0 flex-1 leading-tight">{title}</div>
       {phone && <button className="btn-ghost !min-h-[40px] !px-2.5" aria-label="close" onClick={() => setDrawer(false)}><X size={20} strokeWidth={1.75} /></button>}</div>
-    <nav className="flex flex-1 flex-col gap-1 overflow-auto">{nav.map(n => {
+    <nav className="flex flex-1 flex-col gap-1 overflow-auto">{nav.map((n, idx) => {
       const childActive = !!n.children?.some(c => c.id === active); const on = active === n.id; const exp = isOpen(n);
       return <div key={n.id}>
+        {n.group && n.group !== nav[idx - 1]?.group && <div className="nav-group">{n.group}</div>}
         <button onClick={() => press(n)} aria-expanded={n.children ? exp : undefined} className={`nav-item ${on ? 'nav-item-on' : childActive ? 'nav-item-parent' : ''}`}>
           <span className="nav-ico">{n.icon}</span><span className="flex-1 truncate">{n.label}</span>
           {!!n.badge && <span className={`rounded-full px-2 text-sm ${on ? 'bg-white/30' : 'bg-ocean-500 text-white'}`}>{n.badge}</span>}
@@ -121,6 +122,10 @@ export function Shell({ title, nav, active, onNav, conn, children, footer }: { t
     {drawer && <div className="fixed inset-0 z-40" style={{ background: 'rgba(12,39,64,.35)' }} onClick={() => setDrawer(false)}>
       <aside className="glass toast-in m-2 flex h-[calc(100%-1rem)] w-[min(86vw,320px)] flex-col p-3" style={{ background: 'rgba(255,255,255,.94)' }} onClick={e => e.stopPropagation()}>{menu}</aside></div>}
     <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"><ConnBanner conn={conn} /><div className="min-h-0 flex-1 overflow-auto p-2">{children}</div></main>
+    {nav.some(n => n.pin) && <div className="tabbar glass m-2 mt-0 flex shrink-0 items-stretch justify-around gap-1 p-1">
+      {nav.filter(n => n.pin).map(n => <button key={n.id} onClick={() => go(n.id)} className={`tab-btn ${active === n.id ? 'tab-btn-on' : ''}`}><span className="relative">{n.icon}{!!n.badge && <span className="absolute -right-3 -top-2 rounded-full bg-ocean-500 px-1.5 text-[11px] font-bold leading-4 text-white">{n.badge}</span>}</span><span className="truncate">{n.label}</span></button>)}
+      <button onClick={() => setDrawer(true)} className="tab-btn"><Menu size={22} strokeWidth={1.75} /><span>{t('nav.more')}</span></button>
+    </div>}
   </div>;
   return <div className="flex h-full">
     <aside className="glass m-3 mr-0 flex w-64 shrink-0 flex-col p-3">{menu}</aside>
