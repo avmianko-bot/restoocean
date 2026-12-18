@@ -21,7 +21,7 @@ export function QrCode({ value, size = 220 }: { value: string; size?: number }) 
 export function PairingScreen({ role, onDone }: { role: 'kitchen' | 'cashier' | 'admin'; onDone: () => void }) {
   const { t } = useI18n(); const s = useSettings();
   const [code, setCode] = useState(''); const [name, setName] = useState(''); const [rest, setRest] = useState('');
-  const [mode, setMode] = useState<'create' | 'code' | 'login'>(role === 'kitchen' ? 'code' : 'create'); const [user, setUser] = useState(''); const [pass, setPass] = useState('');
+  const [mode, setMode] = useState<'create' | 'code' | 'login'>(role === 'kitchen' || role === 'admin' ? 'code' : 'create'); const [user, setUser] = useState(''); const [pass, setPass] = useState('');
   const [busy, setBusy] = useState(false); const [err, setErr] = useState<string | null>(null);
   const platform = Capacitor.getPlatform();
 
@@ -49,7 +49,8 @@ export function PairingScreen({ role, onDone }: { role: 'kitchen' | 'cashier' | 
     <Card className="w-full max-w-lg space-y-4 p-6">
       <div className="h1"><span className="inline-flex items-center gap-2"><Waves size={26} strokeWidth={1.75} /> {t('pair.title')}</span></div>
       <Field label={t('set.language')}><Segmented<Lang> value={s.lang} options={LANGS} onChange={l => settings.set({ lang: l })} /></Field>
-      <Segmented value={mode} options={[...(role !== 'kitchen' ? [{ id: 'create' as const, label: t('pair.createRestaurant') }] : []), { id: 'code' as const, label: t('pair.haveCode') }, { id: 'login' as const, label: t('pair.login') }]} onChange={setMode} />
+      {role !== 'admin' && <Segmented value={mode} options={[...(role !== 'kitchen' ? [{ id: 'create' as const, label: t('pair.createRestaurant') }] : []), { id: 'code' as const, label: t('pair.haveCode') }, { id: 'login' as const, label: t('pair.login') }]} onChange={setMode} />}
+      {role === 'admin' && <div className="text-center text-ocean-ink2">{t('con.pairHint')}</div>}
       {mode === 'login' ? <>
         <Field label={t('pair.username')}><input className="input" autoCapitalize="none" autoComplete="username" value={user} onChange={e => setUser(e.target.value)} /></Field>
         <Field label={t('pair.password')}><input className="input" type="password" autoComplete="current-password" value={pass} onChange={e => setPass(e.target.value)} onKeyDown={e => e.key === 'Enter' && user && pass && signIn()} /></Field>

@@ -1,16 +1,16 @@
 import { useState } from 'react';
 import { ArrowUpCircle, DatabaseBackup, LayoutDashboard, MonitorCog, Settings, UtensilsCrossed } from 'lucide-react';
-import { I18nProvider, PairingScreen, SessionProvider, Shell, Spinner, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useStockAlerts, useRawStockAlerts, useToast, SettingsScreen, navIcon, type Conn } from '@ro/core';
+import { I18nProvider, PairingScreen, SessionProvider, Shell, Spinner, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useStockAlerts, useRawStockAlerts, useToast, SettingsScreen, ConsoleLock, navIcon, type Conn } from '@ro/core';
 import { Dashboard } from './screens/Dashboard';
 import { MenuView } from './screens/MenuView';
 import { StationsAdmin } from './screens/StationsAdmin';
 import { Backups } from './screens/Backups';
 import { Updates } from './screens/Updates';
 
-export const APP_VERSION = '1.4.0';
+export const APP_VERSION = '1.4.1';
 export default function App() {
   const s = useSettings();
-  return <I18nProvider lang={s.lang}><ThemeApplier /><ToastProvider><SessionProvider appVersion={APP_VERSION}><Gate /></SessionProvider></ToastProvider></I18nProvider>;
+  return <I18nProvider lang={s.lang}><ThemeApplier /><ToastProvider><ConsoleLock><SessionProvider appVersion={APP_VERSION}><Gate /></SessionProvider></ConsoleLock></ToastProvider></I18nProvider>;
 }
 function Gate() {
   const { loading, error, device, reload } = useSession();

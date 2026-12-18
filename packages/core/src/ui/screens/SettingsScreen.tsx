@@ -1,3 +1,4 @@
+import { ConsolePassSection } from './ConsoleLock';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ArrowUpCircle, ChevronLeft, Bell, CheckCircle2, DatabaseBackup, Download, Info, Link2, Lock, MonitorSmartphone, RefreshCw, RotateCcw, Search, Send, Sparkles } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
@@ -74,7 +75,7 @@ function Inner({ kind, device, appVersion, conn, backupData, onRePair, section }
         <div className="text-sm text-ocean-ink2">{t('set.bgNotifyHint')}</div>
         <button className="btn-soft" onClick={sound.test}><Bell {...IC} /> Test</button>
       </>}
-      {cat === 'security' && <PinSection />}
+      {cat === 'security' && (kind === 'console' ? <ConsolePassSection /> : <PinSection />)}
       {cat === 'backup' && <BackupSection device={device} getData={backupData} />}
       {cat === 'connection' && <>
         <div className="h1">{t('set.connection')}</div>

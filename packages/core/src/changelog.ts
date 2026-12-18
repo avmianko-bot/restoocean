@@ -56,6 +56,7 @@ export const APP_INFO: Record<AppKind, AppInfo> = {
       'zh-CN': '电脑端管理应用:当日概览、菜单、工位与库存阈值、平板备份、向应用推送 ZIP 更新,以及平板账号(用户名和密码)。',
     },
     whatsNew: [
+      { ro: 'Parolă de consolă: o setezi la prima intrare, o ceri la pornire și o poți schimba din Setări › Securitate; fără nume de utilizator și fără creare de restaurant', sk: 'Heslo konzoly: nastavíte pri prvom vstupe, vyžiada sa pri spustení a zmeníte ho v Nastavenia › Zabezpečenie; bez používateľského mena a bez vytvárania reštaurácie', 'zh-CN': '控制台密码:首次进入时设置,每次启动时输入,可在 设置 › 安全 中修改;无需用户名,也无需创建餐厅' },
       { ro: 'Setări noi: listă cu iconiță, titlu și descriere, iar pe telefon se deschide pe rând', sk: 'Nové nastavenia: zoznam s ikonou, názvom a popisom, na telefóne sa otvára po jednom', 'zh-CN': '全新设置页:图标、标题和说明列表,手机上逐级打开' },
       { ro: 'Stoc complet: adaugi materii prime (supe, paste, rață…) cu cantitate, iar la „Gata” se scad automat; toate preparatele din meniu apar în stoc', sk: 'Kompletné zásoby: pridáte suroviny (polievky, cestoviny, kačica…) s množstvom, pri „Hotovo” sa automaticky odpočítajú; všetky jedlá z menu sú v zásobách', 'zh-CN': '完整库存:添加原料(汤、意面、鸭等)及数量,点“完成”自动扣减;菜单中所有菜品都出现在库存中' },
       { ro: 'Alertă de stoc scăzut pentru stația care face preparatul', sk: 'Upozornenie na nízke zásoby pre stanicu, ktorá jedlo pripravuje', 'zh-CN': '库存不足时提醒负责该菜品的工位' },

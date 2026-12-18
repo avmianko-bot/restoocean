@@ -1,5 +1,8 @@
 # Istoric versiuni
 
+## 1.4.1 (2026-12-18)
+- Consolă: parolă de consolă setată la prima intrare (cerută la pornire, schimbabilă din Setări › Securitate). Fără nume de utilizator și fără creare de restaurant; conectarea se face cu cod de la Casier.
+
 ## 1.4.0 (2026-12-18)
 - Casier și Bucătărie: notificări cu ecranul stins. Serviciu activ în fundal (notificare mică permanentă); la comandă nouă sună și aprinde ecranul cu textul „Comandă nouă”. Se poate opri din Setări › Sunete.
 - La prima pornire aplicațiile cer toate permisiunile: cameră, notificări și locație.
