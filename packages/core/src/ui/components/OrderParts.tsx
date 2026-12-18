@@ -26,8 +26,8 @@ export function OrderItemLine({ oi, lk, lang, showIngredients = false, asList = 
   return <div className="flex gap-3">
     <div className="min-w-0 flex-1">
       <div className="flex items-start justify-between gap-2"><div className={`font-bold ${compact ? '' : 'text-xl'}`}>{oi.qty > 1 && <span className="mr-1 rounded-lg bg-ocean-500 px-2 text-white">{oi.qty}×</span>}{pick(mi?.names, lang)}</div>{right}</div>
-      {without.length > 0 && <div className="text-sm font-semibold" style={{ color: '#9D174D' }}><Icon n="ban" /> {t('order.without')}: {without.join(', ')}</div>}
-      {extras.length > 0 && <div className="text-sm font-semibold" style={{ color: '#0F766E' }}><Icon n="plus" /> {extras.join(', ')}</div>}
+      {without.length > 0 && <div className="text-sm font-semibold text-bad"><Icon n="ban" /> {t('order.without')}: {without.join(', ')}</div>}
+      {extras.length > 0 && <div className="text-sm font-semibold text-good"><Icon n="plus" /> {extras.join(', ')}</div>}
       {oi.free_note && <div className="text-sm italic text-ocean-ink2">“{oi.free_note}”</div>}
       {showIngredients && !compact && ings.length > 0 && (asList
         ? <ul className="mt-1 list-inside list-disc text-sm text-ocean-ink2">{ings.map(i => <li key={i.id}>{pick(i.names, lang)}</li>)}</ul>

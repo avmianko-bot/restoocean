@@ -1,6 +1,6 @@
 import { Send, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Icon, api, Card, Field, Modal, Segmented, nextOrderNumber, useIsPhone, pick, dishLevel, useI18n, useSession, useToast, type NewOrderLine, type Order, type useCatalog, type MenuItem } from '@ro/core';
+import { Icon, api, Card, Field, Modal, Segmented, haptic, nextOrderNumber, useIsPhone, pick, dishLevel, useI18n, useSession, useToast, type NewOrderLine, type Order, type useCatalog, type MenuItem } from '@ro/core';
 type Cat = ReturnType<typeof useCatalog>;
 interface Line extends NewOrderLine { key: number }
 export function NewOrderScreen({ c, orders, onSent }: { c: Cat; orders: Order[]; onSent: () => void }) {
@@ -18,7 +18,7 @@ export function NewOrderScreen({ c, orders, onSent }: { c: Cat; orders: Order[];
   async function send() {
     if (!lines.length) return toast(t('order.empty'), 'warn'); if (!number) return toast(t('order.allBusy'), 'warn');
     setBusy(true);
-    try { await api.createOrder(number, table, '', lines.map(({ key, ...l }) => l)); localStorage.setItem('ro-last-number', String(number)); toast(`#${number} → ${t('order.send')}`, 'ok'); setLines([]); setTable(''); setNum(null); onSent(); }
+    try { await api.createOrder(number, table, '', lines.map(({ key, ...l }) => l)); localStorage.setItem('ro-last-number', String(number)); haptic.success(); toast(`#${number} → ${t('order.send')}`, 'ok'); setLines([]); setTable(''); setNum(null); onSent(); }
     catch (e: any) { toast(/duplicate|unique/i.test(e.message) ? t('order.number.busy') : e.message, 'warn'); } finally { setBusy(false); }
   }
   void device;
@@ -43,7 +43,7 @@ export function NewOrderScreen({ c, orders, onSent }: { c: Cat; orders: Order[];
         <div className="grid grid-cols-6 gap-1.5">{Array.from({ length: 18 }, (_, i) => String(i + 1)).map(n => <button key={n} className={`rounded-xl border py-2 text-lg font-bold transition ${table === n ? 'border-ocean-500 bg-ocean-500 text-white' : 'border-ocean-200 bg-white/70'}`} onClick={() => setTable(table === n ? '' : n)}>{n}</button>)}</div>
         <input className="input mt-2" inputMode="numeric" placeholder={t('order.otherTable')} value={table} onChange={e => setTable(e.target.value)} /></div>
       <div className="min-h-0 flex-1 space-y-2 overflow-auto">{!lines.length && <div className="flex h-full items-center justify-center text-center text-ocean-ink2">{t('order.pickDishes')}</div>}{lines.map(l => { const m = c.menuById.get(l.menu_item_id);
-        return <div key={l.key} className="rounded-xl p-2" style={{ background: 'rgba(255,255,255,.6)' }}><div className="flex items-center justify-between"><b>{l.qty}× {pick(m?.names, lang)}</b><button className="btn-danger !min-h-[36px] !px-3" onClick={() => setLines(lines.filter(x => x.key !== l.key))}><X size={18} strokeWidth={1.75} /></button></div>
+        return <div key={l.key} className="rounded-xl p-2 surface"><div className="flex items-center justify-between"><b>{l.qty}× {pick(m?.names, lang)}</b><button className="btn-danger !min-h-[36px] !px-3" onClick={() => setLines(lines.filter(x => x.key !== l.key))}><X size={18} strokeWidth={1.75} /></button></div>
           <div className="text-sm font-semibold text-ocean-700">→ {c.cat.stations.find(x => x.id === (l.station_id ?? m?.station_id))?.name ?? t('order.noStation')}</div>
           <div className="text-sm text-ocean-ink2">{[...l.removed_ingredient_ids.map(i => `${t('order.without')} ${pick(c.ingById.get(i)?.names, lang)}`), ...l.removed_group_ids.map(i => `${t('order.without')} ${pick(c.groupById.get(i)?.names, lang)}`), ...l.extra_ids.map(i => `+ ${pick(c.extraById.get(i)?.names, lang)}`), l.free_note].filter(Boolean).join(' · ')}</div></div>; })}</div>
       <button className="btn-primary !min-h-[56px] !text-lg" disabled={busy || !lines.length || !number} onClick={send}><Send size={20} strokeWidth={1.75} /> {t('order.send')}</button>

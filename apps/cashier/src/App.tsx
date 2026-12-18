@@ -1,21 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import { ClipboardList, MonitorCog, Package, PlusCircle, Settings, TrendingUp, UtensilsCrossed } from 'lucide-react';
-import { I18nProvider, PairingScreen, SessionProvider, Shell, Spinner, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useStockAlerts, useRawStockAlerts, useToast, SettingsScreen, navIcon, sound, notifyOrder, useBackgroundService, type Conn, type NavItem } from '@ro/core';
+import { I18nProvider, PairingScreen, SessionProvider, Shell, Splash, SkeletonCards, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useStockAlerts, useRawStockAlerts, useToast, SettingsScreen, navIcon, sound, notifyOrder, useBackgroundService, type Conn, type NavItem } from '@ro/core';
 import { OrdersScreen } from './screens/OrdersScreen';
 import { NewOrderScreen } from './screens/NewOrderScreen';
 import { MenuScreen } from './screens/MenuScreen';
 import { StationsScreen } from './screens/StationsScreen';
 import { StockScreen } from './screens/StockScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
+import { SetupGuide } from './screens/SetupGuide';
 
-export const APP_VERSION = '1.6.0';
+export const APP_VERSION = '1.7.0';
 export default function App() {
   const s = useSettings();
   return <I18nProvider lang={s.lang}><ThemeApplier /><ToastProvider><SessionProvider appVersion={APP_VERSION}><Gate /></SessionProvider></ToastProvider></I18nProvider>;
 }
 function Gate() {
   const { loading, error, device, reload } = useSession();
-  if (loading) return <Spinner />;
+  if (loading) return <Splash />;
   if (error && error !== 'config') return <ErrorBox message={error} onRetry={reload} />;
   if (!device) return <PairingScreen role="cashier" onDone={reload} />;
   return <Main />;
@@ -35,7 +36,7 @@ function Main() {
     if (prevComplete.current) for (const id of now) if (!prevComplete.current.has(id)) { const ord = o.data.orders.find(z => z.id === id)!; toast(`#${ord.number} — ${t('order.complete')}`, 'ok'); sound.newOrder(); if (document.visibilityState !== 'visible') notifyOrder(t('notif.done'), `#${ord.number}`); }
     prevComplete.current = now;
   }, [o.data?.orders]); // eslint-disable-line
-  if ((c.loading || o.loading) && !c.data) return <Spinner />;
+  if ((c.loading || o.loading) && !c.data) return <Splash />;
   const active = o.data?.orders.length ?? 0;
   const nav: NavItem[] = [
       { id: 'orders', icon: <ClipboardList {...navIcon} />, label: t('nav.orders'), badge: active, group: t('nav.grp.serve'), pin: true }, { id: 'new', icon: <PlusCircle {...navIcon} />, label: t('nav.newOrder'), group: t('nav.grp.serve'), pin: true },
@@ -44,7 +45,8 @@ function Main() {
       { id: 'settings', icon: <Settings {...navIcon} />, label: t('nav.settings'), group: t('nav.settings') }];
   return <Shell title={c.cat.restaurant?.name ?? t('app.cashier')} active={tab} onNav={setTab} conn={conn}
     nav={nav}>
-    {tab === 'orders' && o.data && <OrdersScreen c={c} data={o.data} />}
+    {tab === 'orders' && !o.data && <SkeletonCards n={3} />}
+    {tab === 'orders' && o.data && <div className="space-y-3"><SetupGuide c={c} orders={o.data.orders} onGo={setTab} /><OrdersScreen c={c} data={o.data} /></div>}
     {tab === 'new' && <NewOrderScreen c={c} orders={o.data?.orders ?? []} onSent={() => setTab('orders')} />}
     {tab === 'menu' && <MenuScreen c={c} />}
     {tab === 'stations' && <StationsScreen c={c} />}

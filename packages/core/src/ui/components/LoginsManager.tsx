@@ -31,7 +31,7 @@ export function LoginsManager({ stations }: { stations: Station[] }) {
       {role === 'kitchen' && <Field label={t('login.station')}><select className="input !w-48" value={station} onChange={e => setStation(e.target.value)}><option value="">{t('login.newStation')}</option>{stations.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>}
       <button className="btn-primary" disabled={busy || user.trim().length < 3 || pass.length < 6} onClick={add}><Plus size={18} strokeWidth={1.75} />{t('login.add')}</button>
     </div>
-    {rows.length === 0 ? <div className="text-sm text-ocean-ink2">{t('login.none')}</div> : <div className="space-y-1">{rows.map(r => <div key={r.id} className="flex items-center justify-between rounded-xl p-2" style={{ background: 'rgba(255,255,255,.55)' }}>
+    {rows.length === 0 ? <div className="text-sm text-ocean-ink2">{t('login.none')}</div> : <div className="space-y-1">{rows.map(r => <div key={r.id} className="flex items-center justify-between rounded-xl p-2 surface">
       <span><b>{r.username}</b> · {roleLabel(r.role)}{r.station_id ? ` · ${stations.find(s => s.id === r.station_id)?.name ?? ''}` : ''}</span>
       <button className="btn-ghost !min-h-[36px] !px-2.5" aria-label="delete" onClick={() => { if (confirm(`${r.username}?`)) api.deleteLogin(r.id).then(load).catch((e: any) => toast(e.message, 'warn')); }}><Trash2 size={18} strokeWidth={1.75} /></button></div>)}</div>}
   </Card>;

@@ -1,4 +1,4 @@
-# RestoOcean Casier · versiunea 1.6.0
+# RestoOcean Casier · versiunea 1.7.0
 
 Fișier: `RestoOcean-Casier.apk` · ID pachet: `com.restoocean.casier`
 
@@ -7,7 +7,10 @@ Fișier: `RestoOcean-Casier.apk` · ID pachet: `com.restoocean.casier`
 
 Aplicația casierului: iei comenzi pe masă, preparatele ajung automat la stația potrivită (sau o alegi manual), urmărești progresul în timp real, gestionezi meniul, stocul și conectezi tablete noi prin cod QR sau nume și parolă.
 
-### Ce e nou în 1.6.0
+### Ce e nou în 1.7.0
+- Aspect premium: temă întunecată (sau automată, seara), ecran de pornire cu siglă, animații fine, culori de stare identice peste tot și bară de progres pe fiecare comandă
+- Ghid la prima pornire: 4 pași spre prima comandă (preparate, tabletă de bucătărie, prima comandă)
+- Vibrație scurtă la trimiterea comenzii, la „Marchează servită” și la + / − (se oprește din Setări › Sunete)
 - Bara de jos: îți alegi ordinea butoanelor și ce intră în bară (Setări › Bara de jos, pe telefon)
 - Comenzi fără poze: apare doar denumirea preparatului
 - Stoc reparat: + și − răspund imediat, apăsările rapide se adună, cantitatea se poate scrie de mână; un singur meniu pe telefon
@@ -28,7 +31,10 @@ Aplicația casierului: iei comenzi pe masă, preparatele ajung automat la stați
 
 Aplikácia pre pokladňu: zadávate objednávky podľa stola, jedlá idú automaticky na správnu stanicu (alebo ju vyberiete ručne), sledujete postup v reálnom čase, spravujete menu a zásoby a pripájate nové tablety cez QR kód alebo meno a heslo.
 
-### Čo je nové v 1.6.0
+### Čo je nové v 1.7.0
+- Prémiový vzhľad: tmavý motív (aj automatický večer), úvodná obrazovka s logom, jemné animácie, jednotné farby stavov a ukazovateľ priebehu pri každej objednávke
+- Sprievodca pri prvom spustení: 4 kroky k prvej objednávke (jedlá, kuchynský tablet, prvá objednávka)
+- Krátke vibrácie pri odoslaní objednávky, „Označiť ako podanú“ a + / − (vypnúť v Nastavenia › Zvuky)
 - Spodná lišta: zvolíte poradie tlačidiel a čo bude v lište (Nastavenia › Spodná lišta, na telefóne)
 - Objednávky bez fotiek: zobrazuje sa len názov jedla
 - Zásoby opravené: + a − reagujú okamžite, rýchle stlačenia sa sčítajú, množstvo možno zadať ručne; jedno menu na telefóne
@@ -49,7 +55,10 @@ Aplikácia pre pokladňu: zadávate objednávky podľa stola, jedlá idú automa
 
 收银员应用:按桌号下单,菜品自动送到对应工位(也可手动选择),实时查看进度,管理菜单和库存,并可通过二维码或用户名密码连接新平板。
 
-### 新增内容 · 1.6.0
+### 新增内容 · 1.7.0
+- 高级外观:深色主题(含傍晚自动切换)、带标志的启动画面、细腻动画、统一的状态颜色,每个订单都有进度条
+- 首次使用向导:4 步到第一份订单(菜品、厨房平板、发送订单)
+- 发送订单、标记已上菜以及 + / − 时短暂振动(可在 设置 › 声音 中关闭)
 - 底部栏:可自定义按钮顺序和内容(手机上:设置 › 底部栏)
 - 订单不再显示照片:只显示菜品名称
 - 库存已修复:+ 和 − 即时响应,快速点击会累加,可手动输入数量;手机上只保留一个菜单

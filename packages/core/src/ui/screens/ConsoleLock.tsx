@@ -21,7 +21,7 @@ export function ConsoleLock({ children }: { children: ReactNode }) {
     {first && <div className="text-center text-ocean-ink2">{t('con.passFirst')}</div>}
     <Field label={t('con.pass')}><input className="input" type="password" autoFocus value={p1} onChange={e => { setP1(e.target.value); setErr(''); }} onKeyDown={e => e.key === 'Enter' && !first && submit()} /></Field>
     {first && <Field label={t('con.passRepeat')}><input className="input" type="password" value={p2} onChange={e => { setP2(e.target.value); setErr(''); }} onKeyDown={e => e.key === 'Enter' && submit()} /></Field>}
-    {err && <div className="text-sm font-medium" style={{ color: '#9D174D' }}>{err}</div>}
+    {err && <div className="text-sm font-medium text-bad">{err}</div>}
     <button className="btn-primary w-full" onClick={submit}>{first ? t('common.save') : t('con.passOpen')}</button>
   </Card></div>;
 }
@@ -40,6 +40,6 @@ export function ConsolePassSection() {
     <Field label={t('con.passNew')}><input className="input max-w-xs" type="password" value={n1} onChange={e => setN1(e.target.value)} /></Field>
     <Field label={t('con.passRepeat')}><input className="input max-w-xs" type="password" value={n2} onChange={e => setN2(e.target.value)} /></Field>
     <div><button className="btn-primary" disabled={!cur || !n1} onClick={save}>{t('common.save')}</button></div>
-    {msg && <div className="text-sm font-medium" style={msg.ok ? undefined : { color: '#9D174D' }}>{msg.text}</div>}
+    {msg && <div className={`text-sm font-medium ${msg.ok ? '' : 'text-bad'}`}>{msg.text}</div>}
   </>;
 }

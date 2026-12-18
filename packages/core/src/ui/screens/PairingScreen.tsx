@@ -65,6 +65,6 @@ export function PairingScreen({ role, onDone }: { role: 'kitchen' | 'cashier' | 
         <button className="btn-soft w-full" disabled={busy || code.length < 6} onClick={() => claim(code)}>{t('pair.connect')}</button>
       </>}
       {busy && <Spinner />}
-      {err && <div className="rounded-xl p-3 text-center text-sm font-medium" style={{ background: 'rgba(245,196,81,.28)', color: '#7A5A0B' }}>{err}</div>}
+      {err && <div className="banner-warn rounded-xl p-3 text-center text-sm font-medium">{err}</div>}
     </Card></div>;
 }

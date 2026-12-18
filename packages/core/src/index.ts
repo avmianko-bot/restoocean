@@ -9,6 +9,7 @@ export { useLive, type Conn } from './services/supabase/realtime';
 export * from './services/settings';
 export { sound, playTone } from './services/sound';
 export { TONES } from './services/tones';
+export { haptic } from './services/haptics';
 export { notifyOrder, requestAllPermissions, useBackgroundService, startBackground, stopBackground } from './services/background';
 export * from './services/backup';
 export * from './services/updater';

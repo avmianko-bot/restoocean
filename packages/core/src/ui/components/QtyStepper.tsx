@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import { useToast } from './ui';
+import { haptic } from '../../services/haptics';
 
 /**
  * Câmp de cantitate cu − / + care răspunde imediat (valoare afișată optimist), iar apăsările rapide se adună
@@ -21,7 +22,7 @@ export function QtyStepper({ value, onDelta, onSet, big, decimals }: {
     try { await f(); } catch (e: any) { setLoc(null); toast(e?.message ?? String(e), 'warn'); }
     finally { pending.current--; settle(); }
   };
-  const bump = (d: number) => { const next = Math.max(0, +(shown + d).toFixed(3)); if (next !== shown) run(next, () => onDelta(next - shown)); };
+  const bump = (d: number) => { haptic.tap(); const next = Math.max(0, +(shown + d).toFixed(3)); if (next !== shown) run(next, () => onDelta(next - shown)); };
   const commit = () => {
     if (txt === null) return; const q = Math.max(0, Number(txt.replace(',', '.')) || 0); setTxt(null);
     if (q !== shown) run(q, () => onSet ? onSet(q) : onDelta(q - shown));

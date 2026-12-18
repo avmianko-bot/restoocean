@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChefHat, Package, Settings, TrendingUp } from 'lucide-react';
-import { I18nProvider, PairingScreen, SessionProvider, Shell, Spinner, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useStockAlerts, useRawStockAlerts, rawForStation, useToast, SettingsScreen, navIcon, sound, notifyOrder, useBackgroundService, type Conn, type NavItem } from '@ro/core';
+import { I18nProvider, PairingScreen, SessionProvider, Shell, Splash, SkeletonCards, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useStockAlerts, useRawStockAlerts, rawForStation, useToast, SettingsScreen, navIcon, sound, notifyOrder, useBackgroundService, type Conn, type NavItem } from '@ro/core';
 import { OrdersScreen } from './screens/OrdersScreen';
 import { StockScreen } from './screens/StockScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
 
-export const APP_VERSION = '1.6.0';
+export const APP_VERSION = '1.7.0';
 
 export default function App() {
   const s = useSettings();
@@ -13,7 +13,7 @@ export default function App() {
 }
 function Gate() {
   const { loading, error, device, reload } = useSession(); const { t } = useI18n();
-  if (loading) return <Spinner />;
+  if (loading) return <Splash />;
   if (error && error !== 'config') return <ErrorBox message={error} onRetry={reload} />;
   if (!device) return <PairingScreen role="kitchen" onDone={reload} />;
   if (device.role !== 'kitchen' || !device.station_id) return <ErrorBox message={t('pair.bad')} onRetry={reload} />;
@@ -36,11 +36,12 @@ function Main() {
   }, [o.data]); // eslint-disable-line
   useStockAlerts(c.cat.stock.filter(x => myMenu.some(m => m.id === x.menu_item_id)), c.cat.menu, lang, toast, t);
   useRawStockAlerts(rawForStation(c.cat.stockItems, c.cat.itemStock, c.cat.menu, device!.station_id), lang, toast, t);
-  if ((c.loading || o.loading) && !c.data) return <Spinner />;
+  if ((c.loading || o.loading) && !c.data) return <Splash />;
   const pending = o.data ? new Set(o.data.items.filter(i => i.station_id === device!.station_id && i.status === 'pending').map(i => i.order_id)).size : 0;
   const nav: NavItem[] = [{ id: 'orders', pin: true, icon: <ChefHat {...navIcon} />, label: t('nav.orders'), badge: pending }, { id: 'stock', pin: true, icon: <Package {...navIcon} />, label: t('nav.stock') }, { id: 'history', pin: true, icon: <TrendingUp {...navIcon} />, label: t('nav.history') }, { id: 'settings', pin: true, icon: <Settings {...navIcon} />, label: t('nav.settings') }];
   return <Shell title={station?.name ?? t('app.kitchen')} active={tab} onNav={setTab} conn={conn}
     nav={nav}>
+    {tab === 'orders' && !o.data && <SkeletonCards n={3} />}
     {tab === 'orders' && o.data && <OrdersScreen device={device!} station={station} c={c} data={o.data} />}
     {tab === 'stock' && <StockScreen stationId={device!.station_id!} c={c} />}
     {tab === 'history' && <HistoryScreen stationId={device!.station_id!} c={c} />}

@@ -1,4 +1,5 @@
-/** Preset Tailwind comun (Ocean Glass). */
+/** Preset Tailwind comun (Ocean Glass). Culorile „ocean" vin din variabile CSS, ca să existe și tema întunecată. */
+const v = n => `rgb(var(--${n}) / <alpha-value>)`;
 module.exports = {
-  theme: { extend: { colors: { ocean: { 50: '#E8F6FB', 100: '#D8EFF8', 200: '#BFE3F2', 500: '#0EA5E9', 600: '#0284C7', 700: '#075985', ink: '#0C2740', ink2: '#2B547E' } } } },
+  theme: { extend: { colors: { ocean: { 50: v('o50'), 100: v('o100'), 200: v('o200'), 500: v('o500'), 600: v('o600'), 700: v('o700'), ink: 'var(--ink)', ink2: 'var(--ink2)' } } } },
 };

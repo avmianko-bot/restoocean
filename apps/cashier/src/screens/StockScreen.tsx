@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Icon, QtyStepper, NamesForm, Modal, Segmented, Field, api, Card, Photo, pick, rawLevel, stockLevel, useI18n, useToast, Toggle, type Names, type StockItem, type useCatalog } from '@ro/core';
+import { Icon, QtyStepper, NamesForm, Modal, Segmented, Field, api, Card, EmptyState, Photo, pick, rawLevel, stockLevel, useI18n, useToast, Toggle, type Names, type StockItem, type useCatalog } from '@ro/core';
 import { Plus, Trash2, Pencil } from 'lucide-react';
 type Cat = ReturnType<typeof useCatalog>;
 type Tab = 'dishes' | 'raw';
@@ -26,6 +26,7 @@ const match = (names: Names | undefined, q: string, lang: string) => !q.trim() |
 function Dishes({ c, q, bad }: { c: Cat; q: string; bad: boolean }) {
   const { t, lang } = useI18n(); const toast = useToast(); const rid = c.cat.restaurant!.id;
   const run = (f: Promise<void>) => f.catch(e => toast(e.message, 'warn'));
+  if (!c.cat.menu.length) return <EmptyState icon={<Icon n="menu" size={38} />} title={t('empty.noDishes')} hint={t('empty.noDishesHint')} />;
   return <>{c.cat.menu.map(m => { const s = c.cat.stock.find(x => x.menu_item_id === m.id); if (!s || !match(m.names, q, lang)) return null; const lvl = stockLevel(s); if (bad && lvl === 'ok') return null;
     return <Card key={m.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 p-2"><Photo path={m.photo_path} className="h-12 w-12 rounded-xl" />
       <div className="min-w-0 flex-1"><div className="font-bold">{pick(m.names, lang)}</div><span className={`chip ${lvl === 'ok' ? 'chip-ok' : 'chip-warn'}`}>{lvl === 'out' ? t('stock.out') : lvl === 'low' ? t('stock.low') : <Icon n="check" />}</span></div>
@@ -42,7 +43,7 @@ function Raw({ c, q, bad }: { c: Cat; q: string; bad: boolean }) {
   return <>
     <div className="flex flex-wrap items-center justify-between gap-2"><div className="text-sm text-ocean-ink2">{t('stock.rawHint')}</div>
       <button className="btn-primary" onClick={() => setEdit({ names: { ro: '', sk: '', 'zh-CN': '' }, unit: 'porții', qty: 0, low_threshold: 5 })}><Plus size={18} /> {t('stock.addRaw')}</button></div>
-    {!c.cat.stockItems.length && <Card className="p-6 text-center text-ocean-ink2">{t('stock.noRaw')}</Card>}
+    {!c.cat.stockItems.length && <EmptyState icon={<Icon n="box" size={38} />} title={t('common.none')} hint={t('stock.noRaw')} />}
     {c.cat.stockItems.filter(it => match(it.names, q, lang) && (!bad || rawLevel(it) !== 'ok')).map(it => { const lvl = rawLevel(it); const used = c.cat.itemStock.filter(l => l.stock_item_id === it.id).map(l => pick(c.menuById.get(l.menu_item_id)?.names, lang)).filter(Boolean);
       return <Card key={it.id} className="flex flex-wrap items-center gap-4 p-3">
         <div className="min-w-0 flex-1"><div className="font-bold">{pick(it.names, lang)} <span className="font-normal text-ocean-ink2">· {it.unit}</span></div>
@@ -76,7 +77,7 @@ function RawEditor({ c, item, onClose }: { c: Cat; item: Partial<StockItem>; onC
         <Field label={t('stock.qty')}><input className="input !w-28" type="number" min={0} step="any" value={qty} onChange={e => setQty(+e.target.value)} /></Field>
         <Field label={t('stock.threshold')}><input className="input !w-28" type="number" min={0} step="any" value={thr} onChange={e => setThr(+e.target.value)} /></Field></div>
       <div><div className="label">{t('stock.usedIn')}</div>
-        <div className="grid gap-2" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(260px,1fr))' }}>{c.cat.menu.map(m => <label key={m.id} className="flex items-center justify-between gap-2 rounded-xl p-2" style={{ background: 'rgba(255,255,255,.6)' }}>
+        <div className="grid gap-2" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(260px,1fr))' }}>{c.cat.menu.map(m => <label key={m.id} className="flex items-center justify-between gap-2 rounded-xl p-2 surface">
           <span className="truncate font-semibold">{pick(m.names, lang)}</span>
           <input className="input !w-20" type="number" min={0} step="any" placeholder="0" value={links[m.id] ?? ''} onChange={e => setLinks({ ...links, [m.id]: +e.target.value })} /></label>)}</div></div>
       <div className="flex justify-between">{item.id ? <button className="btn-danger" onClick={del}><Trash2 size={18} /> {t('common.delete')}</button> : <span />}

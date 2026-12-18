@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Icon, useIsPhone, api, Card, OrderItemLine, Timer, pick, sound, stationQueue, timerValue, useI18n, useNow, useSettings, useToast, type Device, type OrdersData, type Station, type useCatalog } from '@ro/core';
+import { Icon, useIsPhone, api, Card, EmptyState, OrderItemLine, Progress, Timer, haptic, pick, sound, stationQueue, timerValue, useI18n, useNow, useSettings, useToast, type Device, type OrdersData, type Station, type useCatalog } from '@ro/core';
 
 type Cat = ReturnType<typeof useCatalog>;
 export function OrdersScreen({ device, station, c, data }: { device: Device; station?: Station; c: Cat; data: OrdersData }) {
@@ -20,25 +20,26 @@ export function OrdersScreen({ device, station, c, data }: { device: Device; sta
     }
   }, [now]); // eslint-disable-line
 
-  async function done(ids: string[], v: boolean) { try { await Promise.all(ids.map(id => api.setItemDone(id, v))); if (v) sound.done(); } catch (e: any) { toast(e.message, 'warn'); } }
-  if (!visible.length) return <div className="flex h-full items-center justify-center"><Card className="p-10 text-center text-xl text-ocean-ink2"><Icon n="waves" /> {t('order.noOrders')}</Card></div>;
+  async function done(ids: string[], v: boolean) { if (v) haptic.success(); else haptic.tap(); try { await Promise.all(ids.map(id => api.setItemDone(id, v))); if (v) sound.done(); } catch (e: any) { toast(e.message, 'warn'); } }
+  if (!visible.length) return <div className="flex h-full items-center justify-center"><EmptyState icon={<Icon n="waves" size={38} />} title={t('order.noOrders')} hint={t('order.noOrdersKitchen')} /></div>;
   const cols = phone ? 1 : visible.length <= 1 ? 1 : visible.length <= 4 ? 2 : 3;
   return <div className="flex h-full flex-col gap-2">
     {waiting > 0 && <div className="chip chip-warn self-start">+{waiting} {t('order.waiting')}</div>}
     <div className="min-h-0 flex-1 overflow-auto"><div className="grid gap-3" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0,1fr))`, alignItems: 'start' }}>
-      {visible.map(({ order, items }) => {
+      {visible.map(({ order, items }, idx) => {
         const others = data.items.filter(i => i.order_id === order.id && i.station_id !== device.station_id);
         const byStation = new Map<string | null, typeof others>(); others.forEach(i => byStation.set(i.station_id, [...(byStation.get(i.station_id) ?? []), i]));
         const allMineDone = items.every(i => i.status === 'done');
         const pendingIds = items.filter(i => i.status === 'pending').map(i => i.id);
-        const mins = Math.max(0, Math.floor((now - +new Date(order.created_at)) / 60000)); const isNew = now - +new Date(order.created_at) < 90000; const anyOver = items.some(i => i.status === 'pending' && timerValue(i, now).overdue); const late = anyOver || mins >= 20, warn = mins >= 10;
-        return <Card key={order.id} className={`flex flex-col gap-2 p-3 ${late ? 'ring-2 ring-pink-300' : isNew ? 'ring-2 ring-teal-300' : ''}`}>
+        const mins = Math.max(0, Math.floor((now - +new Date(order.created_at)) / 60000)); const isNew = now - +new Date(order.created_at) < 90000; const anyOver = items.some(i => i.status === 'pending' && timerValue(i, now).overdue); const late = anyOver || mins >= 20, warn = mins >= 10; const doneMine = items.length - pendingIds.length;
+        return <Card key={order.id} style={{ animationDelay: `${Math.min(idx, 6) * 45}ms` }} className={`card-in flex flex-col gap-2 p-3 ${late ? 'st-late' : isNew ? 'st-new' : ''}`}>
           <div className="flex items-start justify-between gap-2"><div className="flex items-center gap-2"><div className="text-5xl font-extrabold text-ocean-700">#{order.number}</div>{isNew && <span className="chip chip-ok animate-pulse !font-extrabold">{t('order.new')}</span>}</div>
             <div className="text-right text-ocean-ink2">{order.table_label && <div className="text-xl font-bold">{t('order.table')} {order.table_label}</div>}
-              <div className="text-sm">{new Date(order.created_at).toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit', hour12: false })} · <b className={late ? 'text-pink-700' : warn ? 'text-amber-700' : 'text-teal-700'}>{mins} min</b></div></div></div>
-          <div className="space-y-2">{items.map(i => <div key={i.id} className={`rounded-xl p-2 ${i.status === 'done' ? 'opacity-50' : ''}`} style={{ background: 'rgba(255,255,255,.55)' }}>
+              <div className="text-sm">{new Date(order.created_at).toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit', hour12: false })} · <b className={late ? 'text-bad' : warn ? 'text-warnc' : 'text-good'}>{mins} min</b></div></div></div>
+          {items.length > 1 && <div className="flex items-center gap-2"><div className="flex-1"><Progress value={doneMine} max={items.length} tone={allMineDone ? 'ok' : late ? 'late' : warn ? 'warn' : undefined} /></div><span className="text-xs font-bold text-ocean-ink2">{doneMine}/{items.length}</span></div>}
+          <div className="space-y-2">{items.map(i => <div key={i.id} className={`rounded-xl p-2 ${i.status === 'done' ? 'opacity-50' : ''} surface`}>
             <OrderItemLine oi={i} lk={c} lang={lang} showIngredients={s.showIngredients} asList={s.ingredientsAs === 'list'} right={<div className="flex shrink-0 items-center gap-2"><Timer item={i} now={now} big /><button className={i.status === 'done' ? 'btn-ghost !min-h-[44px] !px-3' : 'btn-ok !min-h-[44px] !px-4'} aria-label="done" onClick={() => done([i.id], i.status !== 'done')}><Icon n={i.status === 'done' ? 'undo' : 'check'} /></button></div>} /></div>)}</div>
-          {byStation.size > 0 && <div className="rounded-xl p-2 text-sm" style={{ background: 'rgba(14,165,233,.08)' }}>
+          {byStation.size > 0 && <div className="rounded-xl p-2 text-sm" style={{ background: 'var(--info-box)' }}>
             <div className="mb-1 font-semibold text-ocean-ink2">{t('order.others')}</div>
             {[...byStation].map(([sid, list]) => <div key={sid ?? 'x'} className="flex items-center justify-between gap-2"><span className="truncate"><b>{c.cat.stations.find(x => x.id === sid)?.name ?? '—'}:</b> {list.map(i => pick(c.menuById.get(i.menu_item_id)?.names, lang)).join(', ')}</span>
               <span className={`chip ${list.every(i => i.status === 'done') ? 'chip-ok' : 'chip-warn'}`}>{list.every(i => i.status === 'done') ? <><Icon n="check" /> {t('order.done')}</> : t('order.working')}</span></div>)}</div>}

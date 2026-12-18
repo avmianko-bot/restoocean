@@ -15,6 +15,9 @@ export const APP_INFO: Record<AppKind, AppInfo> = {
       'zh-CN': '收银员应用:按桌号下单,菜品自动送到对应工位(也可手动选择),实时查看进度,管理菜单和库存,并可通过二维码或用户名密码连接新平板。',
     },
     whatsNew: [
+      { ro: 'Aspect premium: temă întunecată (sau automată, seara), ecran de pornire cu siglă, animații fine, culori de stare identice peste tot și bară de progres pe fiecare comandă', sk: 'Prémiový vzhľad: tmavý motív (aj automatický večer), úvodná obrazovka s logom, jemné animácie, jednotné farby stavov a ukazovateľ priebehu pri každej objednávke', 'zh-CN': '高级外观:深色主题(含傍晚自动切换)、带标志的启动画面、细腻动画、统一的状态颜色,每个订单都有进度条' },
+      { ro: 'Ghid la prima pornire: 4 pași spre prima comandă (preparate, tabletă de bucătărie, prima comandă)', sk: 'Sprievodca pri prvom spustení: 4 kroky k prvej objednávke (jedlá, kuchynský tablet, prvá objednávka)', 'zh-CN': '首次使用向导:4 步到第一份订单(菜品、厨房平板、发送订单)' },
+      { ro: 'Vibrație scurtă la trimiterea comenzii, la „Marchează servită” și la + / − (se oprește din Setări › Sunete)', sk: 'Krátke vibrácie pri odoslaní objednávky, „Označiť ako podanú“ a + / − (vypnúť v Nastavenia › Zvuky)', 'zh-CN': '发送订单、标记已上菜以及 + / − 时短暂振动(可在 设置 › 声音 中关闭)' },
       { ro: 'Bara de jos: îți alegi ordinea butoanelor și ce intră în bară (Setări › Bara de jos, pe telefon)', sk: 'Spodná lišta: zvolíte poradie tlačidiel a čo bude v lište (Nastavenia › Spodná lišta, na telefóne)', 'zh-CN': '底部栏:可自定义按钮顺序和内容(手机上:设置 › 底部栏)' },
       { ro: 'Comenzi fără poze: apare doar denumirea preparatului', sk: 'Objednávky bez fotiek: zobrazuje sa len názov jedla', 'zh-CN': '订单不再显示照片:只显示菜品名称' },
       { ro: 'Stoc reparat: + și − răspund imediat, apăsările rapide se adună, cantitatea se poate scrie de mână; un singur meniu pe telefon', sk: 'Zásoby opravené: + a − reagujú okamžite, rýchle stlačenia sa sčítajú, množstvo možno zadať ručne; jedno menu na telefóne', 'zh-CN': '库存已修复:+ 和 − 即时响应,快速点击会累加,可手动输入数量;手机上只保留一个菜单' },
@@ -40,6 +43,8 @@ export const APP_INFO: Record<AppKind, AppInfo> = {
       'zh-CN': '厨房应用:平板上只显示本工位的订单(含“不要/加料”和计时),可标记完成,查看库存和历史。支持罗马尼亚语、斯洛伐克语和中文。',
     },
     whatsNew: [
+      { ro: 'Aspect premium: temă întunecată (sau automată, seara), ecran de pornire cu siglă, carduri care apar fin, culori de stare unice și bară de progres pe preparatele comenzii', sk: 'Prémiový vzhľad: tmavý motív (aj automatický večer), úvodná obrazovka s logom, jemne sa objavujúce karty, jednotné farby stavov a ukazovateľ priebehu jedál v objednávke', 'zh-CN': '高级外观:深色主题(含傍晚自动切换)、带标志的启动画面、卡片柔和出现、统一的状态颜色,订单菜品带进度条' },
+      { ro: 'Vibrație scurtă la „Gata” și „Gata toate” (se oprește din Setări › Sunete)', sk: 'Krátke vibrácie pri „Hotovo“ a „Všetko hotové“ (vypnúť v Nastavenia › Zvuky)', 'zh-CN': '点击“完成”和“全部完成”时短暂振动(可在 设置 › 声音 中关闭)' },
       { ro: 'Bara de jos: îți alegi ordinea butoanelor și ce intră în bară (Setări › Bara de jos, pe telefon)', sk: 'Spodná lišta: zvolíte poradie tlačidiel a čo bude v lište (Nastavenia › Spodná lišta, na telefóne)', 'zh-CN': '底部栏:可自定义按钮顺序和内容(手机上:设置 › 底部栏)' },
       { ro: 'Comenzi fără poze: apare doar denumirea preparatului', sk: 'Objednávky bez fotiek: zobrazuje sa len názov jedla', 'zh-CN': '订单不再显示照片:只显示菜品名称' },
       { ro: 'Stoc reparat: + și − răspund imediat, apăsările rapide se adună, cantitatea se poate scrie de mână; un singur meniu pe telefon', sk: 'Zásoby opravené: + a − reagujú okamžite, rýchle stlačenia sa sčítajú, množstvo možno zadať ručne; jedno menu na telefóne', 'zh-CN': '库存已修复:+ 和 − 即时响应,快速点击会累加,可手动输入数量;手机上只保留一个菜单' },
@@ -65,6 +70,7 @@ export const APP_INFO: Record<AppKind, AppInfo> = {
       'zh-CN': '电脑端管理应用:当日概览、菜单、工位与库存阈值、平板备份、向应用推送 ZIP 更新,以及平板账号(用户名和密码)。',
     },
     whatsNew: [
+      { ro: 'Aspect premium: temă întunecată (sau automată, seara), ecran de pornire cu siglă fără licărire albă, titlu pe un singur rând și slidere în stilul aplicației', sk: 'Prémiový vzhľad: tmavý motív (aj automatický večer), úvodná obrazovka s logom bez bieleho zablikania, názov na jednom riadku a posuvníky v štýle aplikácie', 'zh-CN': '高级外观:深色主题(含傍晚自动切换)、启动时无白屏闪烁的标志画面、标题单行显示、统一风格的滑块' },
       { ro: 'Parolă de consolă: o setezi la prima intrare, o ceri la pornire și o poți schimba din Setări › Securitate; fără nume de utilizator și fără creare de restaurant', sk: 'Heslo konzoly: nastavíte pri prvom vstupe, vyžiada sa pri spustení a zmeníte ho v Nastavenia › Zabezpečenie; bez používateľského mena a bez vytvárania reštaurácie', 'zh-CN': '控制台密码:首次进入时设置,每次启动时输入,可在 设置 › 安全 中修改;无需用户名,也无需创建餐厅' },
       { ro: 'Setări noi: listă cu iconiță, titlu și descriere, iar pe telefon se deschide pe rând', sk: 'Nové nastavenia: zoznam s ikonou, názvom a popisom, na telefóne sa otvára po jednom', 'zh-CN': '全新设置页:图标、标题和说明列表,手机上逐级打开' },
       { ro: 'Stoc complet: adaugi materii prime (supe, paste, rață…) cu cantitate, iar la „Gata” se scad automat; toate preparatele din meniu apar în stoc', sk: 'Kompletné zásoby: pridáte suroviny (polievky, cestoviny, kačica…) s množstvom, pri „Hotovo” sa automaticky odpočítajú; všetky jedlá z menu sú v zásobách', 'zh-CN': '完整库存:添加原料(汤、意面、鸭等)及数量,点“完成”自动扣减;菜单中所有菜品都出现在库存中' },

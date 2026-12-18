@@ -1,5 +1,5 @@
 import { ChevronDown, Menu, UtensilsCrossed, Waves, X } from 'lucide-react';
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { useI18n } from '../../i18n';
 import { photoUrl } from '../../services/supabase/storage';
 import type { Conn } from '../../services/supabase/realtime';
@@ -7,9 +7,12 @@ import { settings, useSettings } from '../../services/settings';
 import { fontFamilyFor } from '../../i18n';
 import { useIsPhone } from '../../services/device';
 
-/** Aplică setările de afișaj (font, blur, scalare) pe document. */
+/** Tema: luminoasă, întunecată sau automată (întunecat seara, între 19:00 și 07:00). */
+export function isDarkNow(theme: 'light' | 'dark' | 'auto', d = new Date()) { return theme === 'dark' || (theme === 'auto' && (d.getHours() >= 19 || d.getHours() < 7)); }
+
+/** Aplică setările de afișaj (font, blur, scalare, temă) pe document. */
 export function ThemeApplier() {
-  const s = useSettings();
+  const s = useSettings(); const [tick, setTick] = useState(0);
   useEffect(() => {
     const r = document.documentElement;
     r.style.setProperty('--blur', `${s.blur}px`); r.style.setProperty('--fs', String(s.fontScale));
@@ -17,7 +20,34 @@ export function ThemeApplier() {
     document.body.classList.toggle('font-readable', s.fontStyle === 'readable');
     document.body.classList.toggle('no-blur', s.blur < 2);
   }, [s.blur, s.fontScale, s.fontStyle, s.lang]);
+  useEffect(() => { if (s.theme !== 'auto') return; const i = setInterval(() => setTick(x => x + 1), 60000); return () => clearInterval(i); }, [s.theme]);
+  useEffect(() => { document.documentElement.classList.toggle('dark', isDarkNow(s.theme)); }, [s.theme, tick]);
   return null;
+}
+
+/** Ecran de pornire cu sigla animată. */
+export function Splash({ label }: { label?: string }) {
+  const { t } = useI18n();
+  return <div className="flex h-full flex-col items-center justify-center gap-5">
+    <div className="flex h-24 w-24 items-center justify-center rounded-3xl text-white" style={{ background: 'linear-gradient(135deg,#38BDF8,#0284C7)', animation: 'splashWave 2.2s ease-in-out infinite', boxShadow: '0 18px 50px rgba(14,165,233,.45)' }}><Waves size={52} strokeWidth={1.6} /></div>
+    <div className="text-center"><div className="text-2xl font-extrabold tracking-tight">RestoOcean</div><div className="text-ocean-ink2">{label ?? t('common.loading')}</div></div>
+    <div className="relative h-1.5 w-40 overflow-hidden rounded-full" style={{ background: 'var(--soft-bg)' }}><div className="absolute inset-y-0 left-0 w-1/3 rounded-full" style={{ background: 'linear-gradient(90deg,#38BDF8,#0284C7)', animation: 'splashBar 1.3s ease-in-out infinite' }} /></div>
+  </div>;
+}
+/** Bloc care „sclipește" cât se încarcă datele. */
+export function Skeleton({ className = '' }: { className?: string }) { return <div className={`skeleton ${className}`} />; }
+export function SkeletonCards({ n = 3, h = 'h-44' }: { n?: number; h?: string }) {
+  return <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(280px,1fr))' }}>{Array.from({ length: n }, (_, i) => <Skeleton key={i} className={h} />)}</div>;
+}
+/** Ecran gol cu pictogramă, titlu și îndrumare. */
+export function EmptyState({ icon, title, hint, children }: { icon: ReactNode; title: string; hint?: string; children?: ReactNode }) {
+  return <div className="card-in mx-auto flex max-w-sm flex-col items-center gap-3 p-8 text-center"><div className="empty-ico">{icon}</div><div className="h2">{title}</div>{hint && <div className="text-ocean-ink2">{hint}</div>}{children}</div>;
+}
+/** Bară de progres (ex. 2 din 3 stații). */
+const PROGRESS_TONE = { ok: 'progress-ok', warn: 'progress-warn', late: 'progress-late' } as const; // nume întregi, ca Tailwind să nu le elimine
+export function Progress({ value, max, tone }: { value: number; max: number; tone?: 'ok' | 'warn' | 'late' }) {
+  const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0;
+  return <div className={`progress ${tone ? PROGRESS_TONE[tone] : ''}`} role="progressbar" aria-valuenow={value} aria-valuemax={max}><i style={{ width: `${pct}%` }} /></div>;
 }
 
 export function Spinner({ label }: { label?: string }) {
@@ -31,9 +61,9 @@ export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () =
 export function ConnBanner({ conn }: { conn: Conn }) {
   const { t } = useI18n();
   if (conn === 'online') return null;
-  return <div className="toast-in mx-3 mt-2 rounded-xl px-3 py-2 text-center text-sm font-medium" style={{ background: 'rgba(245,196,81,.28)', color: '#7A5A0B' }}>{t('common.offline')}</div>;
+  return <div className="toast-in banner-warn mx-3 mt-2 rounded-xl px-3 py-2 text-center text-sm font-medium">{t('common.offline')}</div>;
 }
-export function Card({ children, className = '' }: { children: ReactNode; className?: string }) { return <div className={`glass ${className}`}>{children}</div>; }
+export function Card({ children, className = '', style }: { children: ReactNode; className?: string; style?: CSSProperties }) { return <div className={`glass ${className}`} style={style}>{children}</div>; }
 export function Field({ label, children }: { label: string; children: ReactNode }) { return <label className="block"><span className="label">{label}</span>{children}</label>; }
 export function Toggle({ checked, onChange, label, hint }: { checked: boolean; onChange: (v: boolean) => void; label: string; hint?: string }) {
   return <button type="button" onClick={() => onChange(!checked)} className="flex w-full items-center justify-between gap-3 rounded-xl px-1 py-2 text-left" style={{ minHeight: 48 }}>
@@ -42,11 +72,11 @@ export function Toggle({ checked, onChange, label, hint }: { checked: boolean; o
   </button>;
 }
 export function Segmented<T extends string>({ value, options, onChange }: { value: T; options: { id: T; label: ReactNode }[]; onChange: (v: T) => void }) {
-  return <div className="inline-flex rounded-xl p-1" style={{ background: 'rgba(14,165,233,.12)' }}>{options.map(o => <button key={o.id} type="button" onClick={() => onChange(o.id)} className={`rounded-lg px-4 py-2 font-semibold ${value === o.id ? 'bg-white text-ocean-700 shadow' : 'text-ocean-ink2'}`} style={{ minHeight: 40 }}>{o.label}</button>)}</div>;
+  return <div className="seg inline-flex max-w-full flex-wrap rounded-xl p-1">{options.map(o => <button key={o.id} type="button" onClick={() => onChange(o.id)} className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2 font-semibold ${value === o.id ? 'seg-on' : 'text-ocean-ink2'}`} style={{ minHeight: 40 }}>{o.label}</button>)}</div>;
 }
 export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
-  return <div className="fixed inset-0 z-40 flex items-center justify-center p-4" style={{ background: 'rgba(12,39,64,.35)' }} onClick={onClose}>
-    <div className={`glass max-h-[92vh] w-full overflow-auto p-5 ${wide ? 'max-w-4xl' : 'max-w-xl'}`} style={{ background: 'rgba(255,255,255,.9)' }} onClick={e => e.stopPropagation()}>
+  return <div className="fixed inset-0 z-40 flex items-center justify-center p-4" style={{ background: 'var(--scrim)' }} onClick={onClose}>
+    <div className={`glass glass-solid toast-in max-h-[92vh] w-full overflow-auto p-5 ${wide ? 'max-w-4xl' : 'max-w-xl'}`} onClick={e => e.stopPropagation()}>
       <div className="mb-4 flex items-center justify-between"><div className="h1">{title}</div><button className="btn-ghost !min-h-[40px] !px-2.5" onClick={onClose} aria-label="close"><X size={20} strokeWidth={1.75} /></button></div>{children}</div></div>;
 }
 
@@ -61,15 +91,15 @@ export function Photo({ path, className = '', alt = '' }: { path: string | null 
 
 // ---- notificări blânde ----
 type Toast = { id: number; text: string; tone: 'info' | 'warn' | 'ok' };
+const TOAST_TONE = { info: 'toast-info', warn: 'toast-warn', ok: 'toast-ok' } as const; // nume întregi, ca Tailwind să nu le elimine
 const ToastCtx = createContext<(text: string, tone?: Toast['tone']) => void>(() => {});
 export const useToast = () => useContext(ToastCtx);
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<Toast[]>([]); const { t } = useI18n();
   const push = useCallback((text: string, tone: Toast['tone'] = 'info') => { setItems(x => [...x, { id: Date.now() + Math.random(), text, tone }].slice(-4)); }, []);
-  const colors = { info: ['rgba(14,165,233,.16)', '#075985'], warn: ['rgba(245,196,81,.32)', '#7A5A0B'], ok: ['rgba(20,184,166,.2)', '#0F766E'] } as const;
   return <ToastCtx.Provider value={push}>{children}
     <div className="pointer-events-none fixed right-3 top-3 z-50 flex w-[min(92vw,380px)] flex-col gap-2">
-      {items.map(i => <div key={i.id} className="glass toast-in pointer-events-auto flex items-center justify-between gap-3 p-3" style={{ background: colors[i.tone][0], color: colors[i.tone][1] }}>
+      {items.map(i => <div key={i.id} className={`glass toast-in ${TOAST_TONE[i.tone]} pointer-events-auto flex items-center justify-between gap-3 p-3`}>
         <span className="font-medium">{i.text}</span><button className="btn-ghost !min-h-[36px] !px-3 !py-1" onClick={() => setItems(x => x.filter(y => y.id !== i.id))}>{t('common.ok')}</button></div>)}
     </div></ToastCtx.Provider>;
 }
@@ -95,7 +125,7 @@ export function Shell({ title, nav, active, onNav, conn, children, footer }: { t
   useEffect(() => { if (!phone) setDrawer(false); }, [phone]);
   const status = <div className="mt-2 flex items-center gap-2 px-2 text-sm text-ocean-ink2"><span className={`h-2.5 w-2.5 rounded-full ${conn === 'online' ? 'bg-teal-500' : 'bg-amber-400'}`} />{conn === 'online' ? t('common.online') : t('common.offline').replace('…', '')}</div>;
   const menu = <>
-    <div className="flex items-center gap-2.5 px-2 py-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ocean-500 text-white"><Waves {...NAV_ICON} /></span><div className="h2 min-w-0 flex-1 leading-tight">{title}</div>
+    <div className="flex items-center gap-2.5 px-2 py-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ocean-500 text-white"><Waves {...NAV_ICON} /></span><div className="h2 min-w-0 flex-1 truncate !text-base leading-tight">{title}</div>
       {phone && <button className="btn-ghost !min-h-[40px] !px-2.5" aria-label="close" onClick={() => setDrawer(false)}><X size={20} strokeWidth={1.75} /></button>}</div>
     <nav className="flex flex-1 flex-col gap-1 overflow-auto">{nav.map((n, idx) => {
       const childActive = !!n.children?.some(c => c.id === active); const on = active === n.id; const exp = isOpen(n);
@@ -121,9 +151,9 @@ export function Shell({ title, nav, active, onNav, conn, children, footer }: { t
       <div className={`min-w-0 flex-1 truncate font-bold ${hasBar ? 'px-2' : ''}`}>{cur?.label ?? title}{hasBar && <span className="ml-2 text-sm font-medium text-ocean-ink2">· {title}</span>}</div>
       <span className={`mr-2 h-2.5 w-2.5 shrink-0 rounded-full ${conn === 'online' ? 'bg-teal-500' : 'bg-amber-400'}`} />
     </header>
-    {drawer && <div className="fixed inset-0 z-40" style={{ background: 'rgba(12,39,64,.35)' }} onClick={() => setDrawer(false)}>
-      <aside className="glass toast-in m-2 flex h-[calc(100%-1rem)] w-[min(86vw,320px)] flex-col p-3" style={{ background: 'rgba(255,255,255,.94)' }} onClick={e => e.stopPropagation()}>{menu}</aside></div>}
-    <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"><ConnBanner conn={conn} /><div className="min-h-0 flex-1 overflow-auto p-2">{children}</div></main>
+    {drawer && <div className="fixed inset-0 z-40" style={{ background: 'var(--scrim)' }} onClick={() => setDrawer(false)}>
+      <aside className="glass glass-solid toast-in m-2 flex h-[calc(100%-1rem)] w-[min(86vw,320px)] flex-col p-3" onClick={e => e.stopPropagation()}>{menu}</aside></div>}
+    <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"><ConnBanner conn={conn} /><div key={active} className="page-in min-h-0 flex-1 overflow-auto p-2">{children}</div></main>
     {hasBar && <div className="tabbar glass m-2 mt-0 flex shrink-0 items-stretch justify-around gap-1 p-1">
       {barItems.map(n => <button key={n.id} onClick={() => go(n.id)} className={`tab-btn ${active === n.id ? 'tab-btn-on' : ''}`}><span className="relative">{n.icon}{!!n.badge && <span className="absolute -right-3 -top-2 rounded-full bg-ocean-500 px-1.5 text-[11px] font-bold leading-4 text-white">{n.badge}</span>}</span><span className="truncate">{n.label}</span></button>)}
       {hasMore && <button onClick={() => setDrawer(true)} className="tab-btn"><Menu size={22} strokeWidth={1.75} /><span>{t('nav.more')}</span></button>}
@@ -131,7 +161,7 @@ export function Shell({ title, nav, active, onNav, conn, children, footer }: { t
   </div>;
   return <div className="flex h-full">
     <aside className="glass m-3 mr-0 flex w-64 shrink-0 flex-col p-3">{menu}</aside>
-    <main className="flex min-w-0 flex-1 flex-col overflow-hidden"><ConnBanner conn={conn} /><div className="min-h-0 flex-1 overflow-auto p-3">{children}</div></main>
+    <main className="flex min-w-0 flex-1 flex-col overflow-hidden"><ConnBanner conn={conn} /><div key={active} className="page-in min-h-0 flex-1 overflow-auto p-3">{children}</div></main>
   </div>;
 }
 export { settings };

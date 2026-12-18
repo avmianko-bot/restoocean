@@ -1,5 +1,12 @@
 # Istoric versiuni
 
+## 1.7.0 (2026-12-18)
+- Aspect premium în toate cele trei aplicații: temă întunecată (Setări › Afișaj › Temă: Luminoasă / Întunecată / Automată — automată înseamnă întunecat între 19:00 și 07:00), ecran de pornire cu siglă (fără licărire albă), schelete de încărcare, ecrane goale cu pictogramă și îndrumare.
+- Culori de stare identice peste tot (nou / în lucru / întârziat / gata) și bară de progres pe fiecare comandă („2 din 3 stații gata” în Casier, preparate gata în Bucătărie); cardurile apar cu animație fină, tranziții între ecrane.
+- Vibrație scurtă la „Gata”, la trimiterea comenzii și la + / − (Android; se oprește din Setări › Sunete).
+- Casier: ghid la prima pornire cu 4 pași (preparate, tabletă de bucătărie, prima comandă), care dispare singur când totul e făcut sau poate fi ascuns.
+- Detalii: slidere în stilul aplicației, titlul Consolei pe un singur rând, butonul „Anulează comanda” lizibil în ambele teme.
+
 ## 1.6.0 (2026-12-18)
 - Casier și Bucătărie (telefon): ordinea butoanelor din bara de jos se poate schimba, iar în Setări › Bara de jos alegi și ce butoane intră în bară (maximum 4; restul rămân în „Mai mult”). Alegerea se păstrează pe dispozitiv.
 

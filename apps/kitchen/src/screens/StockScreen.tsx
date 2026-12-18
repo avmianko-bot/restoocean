@@ -1,4 +1,4 @@
-import { Icon, QtyStepper, api, Card, Photo, pick, rawForStation, rawLevel, stockLevel, useI18n, type useCatalog } from '@ro/core';
+import { Icon, QtyStepper, api, Card, EmptyState, Photo, pick, rawForStation, rawLevel, stockLevel, useI18n, type useCatalog } from '@ro/core';
 type Cat = ReturnType<typeof useCatalog>;
 export function StockScreen({ stationId, c }: { stationId: string; c: Cat }) {
   const { t, lang } = useI18n();
@@ -7,7 +7,7 @@ export function StockScreen({ stationId, c }: { stationId: string; c: Cat }) {
   const lvls = [...rows.map(m => { const x = c.cat.stock.find(z => z.menu_item_id === m.id); return x ? stockLevel(x) : 'ok'; }), ...raw.map(rawLevel)]; const nLow = lvls.filter(x => x === 'low').length, nOut = lvls.filter(x => x === 'out').length;
   const chip = (lvl: string) => <span className={`chip ${lvl === 'ok' ? 'chip-ok' : 'chip-warn'}`}>{lvl === 'out' ? t('stock.out') : lvl === 'low' ? t('stock.low') : <Icon n="check" />}</span>;
   return <div className="space-y-3"><div className="flex flex-wrap items-center justify-between gap-2"><div className="h1">{t('nav.stock')}</div><div className="flex gap-2"><span className="chip chip-warn">{t('stock.low')}: {nLow}</span><span className="chip chip-warn">{t('stock.out')}: {nOut}</span></div></div>
-    {rows.length === 0 && <Card className="p-6 text-center">{t('common.none')}</Card>}
+    {rows.length === 0 && <EmptyState icon={<Icon n="box" size={38} />} title={t('common.none')} hint={t('empty.stockKitchen')} />}
     {rows.map(m => { const s = c.cat.stock.find(x => x.menu_item_id === m.id); const lvl = s ? stockLevel(s) : 'ok';
       return <Card key={m.id} className="flex items-center gap-4 p-3">
         <Photo path={m.photo_path} className="h-16 w-16 rounded-xl" />

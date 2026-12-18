@@ -4,12 +4,12 @@ import type { Lang } from '../domain/types';
 export interface AppSettings {
   lang: Lang; fontScale: number; fontStyle: 'modern' | 'readable'; blur: number; keepAwake: boolean;
   showIngredients: boolean; ingredientsAs: 'tags' | 'list';
-  soundOn: boolean; volume: number; soundNew: boolean; soundAlert: boolean; bgNotify: boolean; consoleHash: string | null; /** ids butoanelor din bara de jos (telefon), în ordine; null = implicit */ navBar: string[] | null; ringtone: string;
+  soundOn: boolean; volume: number; soundNew: boolean; soundAlert: boolean; bgNotify: boolean; consoleHash: string | null; /** ids butoanelor din bara de jos (telefon), în ordine; null = implicit */ navBar: string[] | null; theme: 'light' | 'dark' | 'auto'; haptics: boolean; guideHidden: boolean; ringtone: string;
   pinEnabled: boolean; pinHash: string | null; updateMode: 'manual' | 'auto';
 }
 export const DEFAULTS: AppSettings = {
   lang: 'ro', fontScale: 1, fontStyle: 'modern', blur: 14, keepAwake: true, showIngredients: false, ingredientsAs: 'tags',
-  soundOn: true, volume: 0.5, soundNew: true, soundAlert: true, bgNotify: true, consoleHash: null, navBar: null, ringtone: 'bell', pinEnabled: false, pinHash: null, updateMode: 'manual',
+  soundOn: true, volume: 0.5, soundNew: true, soundAlert: true, bgNotify: true, consoleHash: null, navBar: null, theme: 'light', haptics: true, guideHidden: false, ringtone: 'bell', pinEnabled: false, pinHash: null, updateMode: 'manual',
 };
 const KEY = 'restoocean-settings';
 let state: AppSettings = (() => { try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { ...DEFAULTS }; } })();
