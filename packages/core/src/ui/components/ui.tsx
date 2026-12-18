@@ -1,4 +1,5 @@
 import { ChevronDown, Menu, UtensilsCrossed, Waves, X } from 'lucide-react';
+import { Capacitor } from '@capacitor/core';
 import { createContext, useCallback, useContext, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { useI18n } from '../../i18n';
 import { photoUrl } from '../../services/supabase/storage';
@@ -22,6 +23,8 @@ export function ThemeApplier() {
   }, [s.blur, s.fontScale, s.fontStyle, s.lang]);
   useEffect(() => { if (s.theme !== 'auto') return; const i = setInterval(() => setTick(x => x + 1), 60000); return () => clearInterval(i); }, [s.theme]);
   useEffect(() => { document.documentElement.classList.toggle('dark', isDarkNow(s.theme)); }, [s.theme, tick]);
+  // pe calculator (Windows .exe) fără sticlă transparentă și fără tranziții; pe Android (APK) rămân
+  useEffect(() => { document.documentElement.classList.toggle('desktop', !Capacitor.isNativePlatform()); }, []);
   return null;
 }
 

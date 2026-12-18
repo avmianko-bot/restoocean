@@ -12,15 +12,15 @@
   --info-box: rgba(14,165,233,.08); --scrim: rgba(12,39,64,.35); --thumb-bd: #0EA5E9;
   color-scheme: light;
 }
-.dark {
-  --ink: #E8F4FB; --ink2: #9EC4DD;
-  --o50: 10 31 50; --o100: 14 42 66; --o200: 34 74 106; --o500: 14 165 233; --o600: 2 132 199; --o700: 125 211 252;
-  --bg1: #06111E; --bg2: #0A1D31; --bg3: #07192A;
-  --glass: rgba(15,36,58,.68); --glass-solid: rgba(13,32,52,.97); --glass-border: rgba(56,189,248,.20); --shadow: 0 8px 30px rgba(0,0,0,.40);
-  --surface: rgba(255,255,255,.055); --field: rgba(255,255,255,.07); --hover: rgba(255,255,255,.09);
-  --soft-bg: rgba(56,189,248,.16); --soft-fg: #7DD3FC; --seg-on: rgba(56,189,248,.28);
+.dark { /* negru mat: gri neutru, fără nuanță albastră; accentul (butoane active, cifre) rămâne albastru Ocean */
+  --ink: #F2F2F3; --ink2: #A6A6AD;
+  --o50: 22 22 24; --o100: 30 30 33; --o200: 54 54 59; --o500: 14 165 233; --o600: 2 132 199; --o700: 125 211 252;
+  --bg1: #060607; --bg2: #09090B; --bg3: #060607;
+  --glass: rgba(30,30,34,.62); --glass-solid: rgba(19,19,21,.98); --glass-border: rgba(255,255,255,.10); --shadow: 0 8px 30px rgba(0,0,0,.55);
+  --surface: rgba(255,255,255,.05); --field: rgba(255,255,255,.07); --hover: rgba(255,255,255,.08);
+  --soft-bg: rgba(255,255,255,.08); --soft-fg: #E4E4E7; --seg-on: rgba(255,255,255,.16);
   --warn-bg: rgba(245,196,81,.18); --warn-fg: #F6D77A; --ok-bg: rgba(45,212,191,.16); --ok-fg: #5EEAD4; --bad-bg: rgba(244,114,182,.16); --bad-fg: #F9A8D4;
-  --info-box: rgba(56,189,248,.10); --scrim: rgba(0,0,0,.55); --thumb-bd: #38BDF8;
+  --info-box: rgba(255,255,255,.06); --scrim: rgba(0,0,0,.62); --thumb-bd: #38BDF8;
   color-scheme: dark;
 }
 html, body, #root { height: 100%; }
@@ -85,6 +85,8 @@ body { margin: 0; color: var(--ink); font-size: calc(16px * var(--fs)); -webkit-
 }
 /* culorile de „chip" din ferestre, în tema întunecată */
 .dark .bg-white\/70, .dark .bg-white\/50 { background-color: rgba(255,255,255,.08); }
+.dark .input { border-color: rgba(255,255,255,.14); } .dark .input:focus { border-color: #38BDF8; }
+.dark ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.2); } .dark .empty-ico { box-shadow: 0 0 0 10px rgba(255,255,255,.04); }
 .dark .bg-teal-100 { background-color: rgba(45,212,191,.16); } .dark .text-teal-900, .dark .text-teal-700 { color: #99F6E4; } .dark .border-teal-300 { border-color: rgba(45,212,191,.45); }
 .dark .bg-pink-100 { background-color: rgba(244,114,182,.18); } .dark .text-pink-900, .dark .text-pink-800, .dark .text-pink-700 { color: #FBCFE8; } .dark .border-pink-300 { border-color: rgba(244,114,182,.45); }
 .dark .text-amber-700 { color: #FCD34D; }
@@ -105,4 +107,12 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
 .card-in { animation: cardIn .3s ease-out both; }
 .page-in { animation: pageIn .22s ease-out both; }
 .st-new.card-in { animation: cardIn .3s ease-out both, newPulse 1.8s ease-in-out .3s 4; }
+/* ===== Pe calculator (Windows .exe; clasa .desktop pe <html>): fără tranziții între ecrane; în tema întunecată: negru mat, plat, fără transparență și blur.
+   Pe telefon/tabletă (APK) rămân efectul transparent (sticlă) și tranzițiile. ===== */
+.desktop .page-in, .desktop .card-in { animation: none; }
+.desktop .st-new.card-in { animation: newPulse 1.8s ease-in-out 4; }
+.dark.desktop { --glass: #131315; --glass-solid: #131315; --glass-border: rgba(255,255,255,.09); --shadow: 0 0 0 0 transparent; --bg1: #080809; --bg2: #080809; --bg3: #080809; }
+.dark.desktop .glass { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.dark.desktop .btn-primary, .dark.desktop .nav-item-on, .dark.desktop .nav-item-on:hover, .dark.desktop .tab-btn-on, .dark.desktop .set-card-on, .dark.desktop .set-card-on:hover { background: #0284C7; box-shadow: none; }
+.dark.desktop .btn-ok { background: #0D9488; }
 @media (prefers-reduced-motion: reduce) { .toast-in, .card-in, .page-in, .st-new, .skeleton { animation: none !important; } .btn, .tab-btn { transition: none; } }

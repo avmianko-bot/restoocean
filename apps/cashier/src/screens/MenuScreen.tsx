@@ -55,7 +55,7 @@ function ItemEditor({ c, init, onClose }: { c: Cat; init: Partial<MenuItem>; onC
         <Toggle checked={m.active ?? true} onChange={v => setM({ ...m, active: v })} label={t('menu.active')} /></div>
       <div className="space-y-3"><div className="label">{t('menu.photo')}</div>
         {preview ? <img src={preview} className="h-44 w-full rounded-xl object-cover" /> : <Photo path={m.photo_path} className="h-44 w-full rounded-xl" />}
-        <div className="flex gap-2"><button className="btn-soft flex-1" onClick={() => pickPhoto('camera')}><Icon n="camera" /> {t('menu.takePhoto')}</button><button className="btn-soft flex-1" onClick={() => pickPhoto('gallery')}><Icon n="image" /> {t('menu.pickPhoto')}</button></div>
+        <div className="flex gap-2">{Capacitor.isNativePlatform() && <button className="btn-soft flex-1" onClick={() => pickPhoto('camera')}><Icon n="camera" /> {t('menu.takePhoto')}</button>}<button className="btn-soft flex-1" onClick={() => pickPhoto('gallery')}><Icon n="image" /> {t('menu.pickPhoto')}</button></div>
         <div className="label">{t('menu.ingredients')}</div>
         <div className="max-h-56 space-y-2 overflow-auto">{[...byGroup].map(([g, list]) => <div key={g ?? 'n'}><div className="text-xs font-bold uppercase text-ocean-ink2">{g ? pick(c.groupById.get(g)?.names, lang) : '—'}</div>
           <div className="flex flex-wrap gap-2">{list.map(i => <button key={i.id} onClick={() => setIngs(ings.includes(i.id) ? ings.filter(x => x !== i.id) : [...ings, i.id])} className={`rounded-full border px-3 py-1.5 font-semibold ${ings.includes(i.id) ? 'border-teal-300 bg-teal-100 text-teal-900' : 'border-ocean-200 bg-white/70'}`}>{pick(i.names, lang)}</button>)}</div></div>)}

@@ -5,7 +5,7 @@ import { OrdersScreen } from './screens/OrdersScreen';
 import { StockScreen } from './screens/StockScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
 
-export const APP_VERSION = '1.7.0';
+export const APP_VERSION = '1.7.1';
 
 export default function App() {
   const s = useSettings();

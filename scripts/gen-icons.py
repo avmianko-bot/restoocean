@@ -1,4 +1,4 @@
-"""Generează iconițele aplicațiilor (Android mipmap + .ico Windows). Rulează: python3 scripts/gen-icons.py
+"""Generează iconițele aplicațiilor (Android mipmap + .ico Windows pentru Casier și Consolă). Rulează: python3 scripts/gen-icons.py
 Rezultatul se comite în apps/<app>/icons/ ; build-ul Android îl copiază cu scripts/apply-icons.mjs."""
 import os
 from PIL import Image, ImageDraw, ImageFilter
@@ -104,8 +104,8 @@ for app, (fn, c1, c2) in APPS.items():
     os.makedirs(f'{base}/res/values', exist_ok=True)
     open(f'{base}/res/values/ic_launcher_background.xml', 'w').write(f'<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#{c1[0]:02X}{c1[1]:02X}{c1[2]:02X}</color>\n</resources>\n')
     sq.save(f'{base}/icon-1024.png')
-    if app == 'console':
-        os.makedirs('apps/console/build', exist_ok=True)
-        sq.save('apps/console/build/icon.ico', sizes=[(256, 256), (128, 128), (64, 64), (48, 48), (32, 32), (16, 16)])
-        sq.resize((512, 512), Image.LANCZOS).save('apps/console/build/icon.png')
+    if app in ('console', 'cashier'):  # aplicațiile care au și versiune Windows (.exe)
+        os.makedirs(f'apps/{app}/build', exist_ok=True)
+        sq.save(f'apps/{app}/build/icon.ico', sizes=[(256, 256), (128, 128), (64, 64), (48, 48), (32, 32), (16, 16)])
+        sq.resize((512, 512), Image.LANCZOS).save(f'apps/{app}/build/icon.png')
 print('ok')

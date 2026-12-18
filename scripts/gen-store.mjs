@@ -18,6 +18,6 @@ for (const app of ['cashier', 'kitchen', 'console']) {
     }
     res.push(l);
   }
-  writeFileSync(f, res.join('\n').replace(/(# RestoOcean [^·]*· versiunea )[\d.]+/, `$1${ver}`));
+  writeFileSync(f, res.join('\n').replace(/(# RestoOcean [^·]*· versiunea )[\d.]+/, `$1${ver}`).replace(/(-Setup-)[\d.]+(\.exe)/g, `$1${ver}$2`));
 }
 console.log('✔ fișe magazin actualizate');

@@ -39,7 +39,11 @@ export async function stopBackground(): Promise<void> {
 let nid = 1000;
 /** Notificare de sistem (sunet + ecran aprins) — folosită la comandă nouă. */
 export async function notifyOrder(title: string, body: string): Promise<void> {
-  if (!native() || !settings.get().bgNotify) return;
+  if (!native()) { // pe calculator (Windows): notificare de sistem când fereastra e minimizată; sunetul îl redă aplicația
+    try { if (typeof Notification !== 'undefined' && Notification.permission === 'granted') new Notification(title, { body, silent: true }); } catch { /* indisponibil */ }
+    return;
+  }
+  if (!settings.get().bgNotify) return;
   try { await LocalNotifications.schedule({ notifications: [{ id: ++nid % 2000000000, title, body, channelId: chOrders(settings.get().ringtone), smallIcon: SMALL }] }); } catch { /* fără permisiune */ }
 }
 /** Pornește/oprește serviciul în funcție de setarea „Notificări cu ecranul stins". */

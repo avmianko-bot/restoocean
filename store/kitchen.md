@@ -1,4 +1,4 @@
-# RestoOcean Bucătărie · versiunea 1.7.0
+# RestoOcean Bucătărie · versiunea 1.7.1
 
 Fișier: `RestoOcean-Bucatarie.apk` · ID pachet: `com.restoocean.bucatarie`
 
@@ -7,7 +7,8 @@ Fișier: `RestoOcean-Bucatarie.apk` · ID pachet: `com.restoocean.bucatarie`
 
 Aplicația bucătăriei: vezi pe tabletă doar comenzile stației tale, cu fără/extra și cronometru, marchezi preparatele „gata", urmărești stocul și istoricul. Funcționează în română, slovacă și chineză.
 
-### Ce e nou în 1.7.0
+### Ce e nou în 1.7.1
+- Temă neagră mată (implicită), cu efectul transparent și tranzițiile între ecrane
 - Aspect premium: temă întunecată (sau automată, seara), ecran de pornire cu siglă, carduri care apar fin, culori de stare unice și bară de progres pe preparatele comenzii
 - Vibrație scurtă la „Gata” și „Gata toate” (se oprește din Setări › Sunete)
 - Bara de jos: îți alegi ordinea butoanelor și ce intră în bară (Setări › Bara de jos, pe telefon)
@@ -30,7 +31,8 @@ Aplicația bucătăriei: vezi pe tabletă doar comenzile stației tale, cu făr�
 
 Aplikácia pre kuchyňu: na tablete vidíte len objednávky svojej stanice s „bez/extra" a časovačom, označujete jedlá ako hotové, sledujete zásoby a históriu. Funguje v rumunčine, slovenčine a čínštine.
 
-### Čo je nové v 1.7.0
+### Čo je nové v 1.7.1
+- Matná čierna téma (predvolená) s priehľadným efektom a prechodmi medzi obrazovkami
 - Prémiový vzhľad: tmavý motív (aj automatický večer), úvodná obrazovka s logom, jemne sa objavujúce karty, jednotné farby stavov a ukazovateľ priebehu jedál v objednávke
 - Krátke vibrácie pri „Hotovo“ a „Všetko hotové“ (vypnúť v Nastavenia › Zvuky)
 - Spodná lišta: zvolíte poradie tlačidiel a čo bude v lište (Nastavenia › Spodná lišta, na telefóne)
@@ -53,7 +55,8 @@ Aplikácia pre kuchyňu: na tablete vidíte len objednávky svojej stanice s „
 
 厨房应用:平板上只显示本工位的订单(含“不要/加料”和计时),可标记完成,查看库存和历史。支持罗马尼亚语、斯洛伐克语和中文。
 
-### 新增内容 · 1.7.0
+### 新增内容 · 1.7.1
+- 哑光黑主题(默认),保留透明效果和界面切换过渡
 - 高级外观:深色主题(含傍晚自动切换)、带标志的启动画面、卡片柔和出现、统一的状态颜色,订单菜品带进度条
 - 点击“完成”和“全部完成”时短暂振动(可在 设置 › 声音 中关闭)
 - 底部栏:可自定义按钮顺序和内容(手机上:设置 › 底部栏)

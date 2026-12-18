@@ -22,6 +22,20 @@ jobs:
           path: apps/console/release/RestoOcean-Consola-Setup-*.exe
           if-no-files-found: error
 
+  cashier-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run exe:cashier
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RestoOcean-Casier-exe
+          path: apps/cashier/release/RestoOcean-Casier-Setup-*.exe
+          if-no-files-found: error
+
   android-apk:
     runs-on: ubuntu-latest
     strategy:

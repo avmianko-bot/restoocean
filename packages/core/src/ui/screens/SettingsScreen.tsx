@@ -35,7 +35,7 @@ export function settingsNavChildren(t: (k: string) => string): { id: string; lab
   return [{ id: 'settings:display', label: t('set.display'), icon: <MonitorSmartphone {...IC} /> }, { id: 'settings:sound', label: t('set.sound'), icon: <Bell {...IC} /> },
     { id: 'settings:security', label: t('set.security'), icon: <Lock {...IC} /> }, { id: 'settings:backup', label: t('set.backup'), icon: <DatabaseBackup {...IC} /> },
     { id: 'settings:connection', label: t('set.connection'), icon: <Link2 {...IC} /> }, { id: 'settings:updates', label: t('set.updates'), icon: <ArrowUpCircle {...IC} /> },
-    { id: 'settings:about', label: t('set.about'), icon: <Info {...IC} /> }];
+    { id: 'settings:about', label: t('set.about'), icon: <Info {...IC} /> }].filter(c => Capacitor.isNativePlatform() || c.id !== 'settings:updates'); // actualizarea APK există doar pe Android; pe Windows se instalează noul Setup
 }
 /** Setări pe categorii: Afișaj, Sunete, Securitate, Backup, Conexiune & Stație, Actualizări. */
 export function SettingsScreen(p: SettingsProps) {
@@ -61,12 +61,12 @@ function Inner({ kind, device, appVersion, conn, backupData, onRePair, section, 
       {cat === 'display' && <>
         <div className="h1">{t('set.display')}</div>
         <Field label={t('set.language')}><Segmented<Lang> value={lang} options={LANGS} onChange={l => { settings.set({ lang: l }); api.touchDevice(device.id, { lang: l }).catch(() => {}); }} /></Field>
-        <Field label={t('set.theme')}><Segmented<'light' | 'dark' | 'auto'> value={s.theme} options={[{ id: 'light', label: <><Sun {...IC} /> {t('set.themeLight')}</> }, { id: 'dark', label: <><Moon {...IC} /> {t('set.themeDark')}</> }, { id: 'auto', label: <><SunMoon {...IC} /> {t('set.themeAuto')}</> }]} onChange={v => settings.set({ theme: v })} /></Field>
+        <Field label={t('set.theme')}><Segmented<'light' | 'dark' | 'auto'> value={s.theme} options={[{ id: 'light', label: <><Sun {...IC} /> {t('set.themeLight')}</> }, { id: 'dark', label: <><Moon {...IC} /> {t('set.themeDark')}</> }, { id: 'auto', label: <><SunMoon {...IC} /> {t('set.themeAuto')}</> }]} onChange={v => settings.set({ theme: v, themeSet: true })} /></Field>
         {s.theme === 'auto' && <div className="-mt-2 text-sm text-ocean-ink2">{t('set.themeAutoHint')}</div>}
         <Field label={`${t('set.fontSize')}: ${Math.round(s.fontScale * 100)}%`}><input type="range" min={0.85} max={1.5} step={0.05} value={s.fontScale} onChange={e => settings.set({ fontScale: +e.target.value })} className="w-full" /></Field>
         <Field label={t('set.fontStyle')}><Segmented value={s.fontStyle} options={[{ id: 'modern', label: t('set.fontModern') }, { id: 'readable', label: t('set.fontReadable') }]} onChange={v => settings.set({ fontStyle: v })} /></Field>
         <Field label={`${t('set.blur')}: ${s.blur}px`}><input type="range" min={0} max={28} step={1} value={s.blur} onChange={e => settings.set({ blur: +e.target.value })} className="w-full" /></Field>
-        <Toggle checked={s.keepAwake} onChange={v => settings.set({ keepAwake: v })} label={t('set.keepAwake')} />
+        {Capacitor.isNativePlatform() && <Toggle checked={s.keepAwake} onChange={v => settings.set({ keepAwake: v })} label={t('set.keepAwake')} />}
         {kind === 'kitchen' && <>
           <Toggle checked={s.showIngredients} onChange={v => settings.set({ showIngredients: v })} label={t('set.showIngredients')} />
           {s.showIngredients && <Field label={t('set.ingredientsAs')}><Segmented value={s.ingredientsAs} options={[{ id: 'tags', label: t('set.tags') }, { id: 'list', label: t('set.list') }]} onChange={v => settings.set({ ingredientsAs: v })} /></Field>}
@@ -78,9 +78,10 @@ function Inner({ kind, device, appVersion, conn, backupData, onRePair, section, 
         <Field label={`${t('set.volume')}: ${Math.round(s.volume * 100)}%`}><input type="range" min={0} max={1} step={0.05} value={s.volume} onChange={e => settings.set({ volume: +e.target.value })} className="w-full" /></Field>
         <Toggle checked={s.soundNew} onChange={v => settings.set({ soundNew: v })} label={t('set.soundNew')} />
         <Toggle checked={s.soundAlert} onChange={v => settings.set({ soundAlert: v })} label={t('set.soundAlert')} />
-        <Toggle checked={s.haptics} onChange={v => { settings.set({ haptics: v }); if (v) haptic.success(); }} label={t('set.haptics')} />
-        <Toggle checked={s.bgNotify} onChange={v => settings.set({ bgNotify: v })} label={t('set.bgNotify')} />
-        <div className="text-sm text-ocean-ink2">{t('set.bgNotifyHint')}</div>
+        {Capacitor.isNativePlatform() && <>
+          <Toggle checked={s.haptics} onChange={v => { settings.set({ haptics: v }); if (v) haptic.success(); }} label={t('set.haptics')} />
+          <Toggle checked={s.bgNotify} onChange={v => settings.set({ bgNotify: v })} label={t('set.bgNotify')} />
+          <div className="text-sm text-ocean-ink2">{t('set.bgNotifyHint')}</div></>}
         <Field label={t('set.ringtone')}><div className="grid gap-2 sm:grid-cols-2">{TONES.map(x => <button key={x.id} className={`flex items-center justify-between rounded-xl border px-3 py-2 text-left ${s.ringtone === x.id ? 'border-ocean-500 bg-ocean-50 font-semibold' : 'border-ocean-200'}`} onClick={() => { settings.set({ ringtone: x.id }); sound.playTone(x.id); }}><span>{t(`tone.${x.id}`)}</span>{s.ringtone === x.id && <Icon n="check" />}</button>)}</div></Field>
         <button className="btn-soft" onClick={sound.test}><Bell {...IC} /> Test</button>
       </>}

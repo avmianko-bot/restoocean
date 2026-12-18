@@ -1,5 +1,9 @@
 # Istoric versiuni
 
+## 1.7.1 (2026-12-18)
+- Casier ca program Windows: `RestoOcean-Casier-Setup-1.7.1.exe` (instalator NSIS, aplicație nativă Electron în fereastră proprie, fără Edge), construit în Actions alături de Consolă și cele două APK-uri. Pe calculator nu apar setările doar pentru Android (Actualizări APK, vibrație, ecran activ, notificări cu ecranul stins); când o comandă e gata și fereastra e minimizată, Windows afișează o notificare.
+- Temă neagră mată, implicită în toate aplicațiile (negru neutru, fără nuanță albastră; tema luminoasă și cea automată rămân în Setări › Afișaj). Pe telefon și tabletă (APK) rămân efectul transparent (sticlă) și tranzițiile între ecrane; pe calculator (.exe) tema neagră e plată, fără transparență, fără blur și fără tranziții.
+
 ## 1.7.0 (2026-12-18)
 - Aspect premium în toate cele trei aplicații: temă întunecată (Setări › Afișaj › Temă: Luminoasă / Întunecată / Automată — automată înseamnă întunecat între 19:00 și 07:00), ecran de pornire cu siglă (fără licărire albă), schelete de încărcare, ecrane goale cu pictogramă și îndrumare.
 - Culori de stare identice peste tot (nou / în lucru / întârziat / gata) și bară de progres pe fiecare comandă („2 din 3 stații gata” în Casier, preparate gata în Bucătărie); cardurile apar cu animație fină, tranziții între ecrane.

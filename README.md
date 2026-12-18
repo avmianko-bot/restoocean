@@ -1,7 +1,7 @@
 # RestoOcean — Casier · Bucătărie · Consolă PC (Supabase)
 
 Monorepo: `packages/core` (domain, i18n ro/sk/zh-CN, services/supabase, tema Ocean Glass, Setări, împerechere) +
-`apps/cashier` (APK), `apps/kitchen` (APK), `apps/console` (Electron `.exe`, fereastră nativă, fără Edge).
+`apps/cashier` (APK și Electron `.exe`), `apps/kitchen` (APK), `apps/console` (Electron `.exe`); programele Windows rulează în fereastră nativă, fără Edge.
 
 Backend-ul (20 tabele `ro_`, funcții, RLS, Realtime, bucket-uri `ro-media` și `ro-releases`) este deja aplicat în proiectul Supabase.
 URL-ul și cheia publică sunt deja în `apps/*/.env` (cheia „publishable” este publică prin design; securitatea e în RLS).
@@ -22,6 +22,7 @@ npm run typecheck
 ## 2. Rulare locală (dezvoltare)
 ```
 npm run dev:console     # fereastra Electron nativă
+npm run dev:cashier:desktop  # Casier în fereastra Electron nativă
 npm run dev:cashier     # în browser, doar pentru test (http://localhost:5171)
 npm run dev:kitchen     # http://localhost:5172
 ```
@@ -29,8 +30,9 @@ npm run dev:kitchen     # http://localhost:5172
 ## 3. Construire installer `.exe` (Windows)
 ```
 npm run exe:console
+npm run exe:cashier
 ```
-Rezultat: `apps/console/release/RestoOcean-Consola-Setup-1.0.0.exe` (NSIS, aplicație desktop nativă Electron).
+Rezultat: `apps/console/release/RestoOcean-Consola-Setup-<versiune>.exe` și `apps/cashier/release/RestoOcean-Casier-Setup-<versiune>.exe` (NSIS, aplicații desktop native Electron). Noul Setup se instalează peste cel vechi.
 
 ## 4. Construire cele două `.apk`
 ```
