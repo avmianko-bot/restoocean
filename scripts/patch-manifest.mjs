@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 const f = 'android/app/src/main/AndroidManifest.xml';
 let x = readFileSync(f, 'utf8');
-for (const p of ['REQUEST_INSTALL_PACKAGES', 'CAMERA', 'POST_NOTIFICATIONS', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_SPECIAL_USE', 'WAKE_LOCK', 'USE_FULL_SCREEN_INTENT', 'VIBRATE', 'RECEIVE_BOOT_COMPLETED']) {
+for (const p of ['REQUEST_INSTALL_PACKAGES', 'CAMERA', 'ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'POST_NOTIFICATIONS', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_SPECIAL_USE', 'WAKE_LOCK', 'USE_FULL_SCREEN_INTENT', 'VIBRATE', 'RECEIVE_BOOT_COMPLETED']) {
   if (!x.includes(`android.permission.${p}`)) x = x.replace('</manifest>', `    <uses-permission android:name="android.permission.${p}"/>\n</manifest>`);
 }
 // Serviciul activ (ține aplicația conectată cât ecranul e stins) + ecranul se aprinde la notificare

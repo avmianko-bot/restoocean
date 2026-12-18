@@ -1,18 +1,28 @@
 import { useEffect } from 'react';
 import { Capacitor } from '@capacitor/core';
+import { Camera } from '@capacitor/camera';
+import { Geolocation } from '@capacitor/geolocation';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { ForegroundService, Importance } from '@capawesome-team/capacitor-android-foreground-service';
 import { settings, useSettings } from './settings';
 
 const CH_ORDERS = 'ro_orders', CH_SERVICE = 'ro_service', SMALL = 'ic_stat_ro';
 const native = () => Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
-let started = false;
+let started = false, asked: Promise<void> | null = null;
+
+/** Cere o singură dată (la pornire) permisiunile: cameră, notificări, locație. Dacă sunt deja acordate, nu apare nimic. */
+export function requestAllPermissions(): Promise<void> {
+  if (!Capacitor.isNativePlatform()) return Promise.resolve();
+  return asked ??= (async () => {
+    for (const f of [() => LocalNotifications.requestPermissions(), () => Camera.requestPermissions({ permissions: ['camera'] }), () => Geolocation.requestPermissions()]) { try { await f(); } catch { /* refuzat sau indisponibil */ } }
+  })();
+}
 
 /** Pornește serviciul activ (notificare permanentă mică) care ține aplicația conectată cât ecranul e stins. */
 export async function startBackground(title: string, body: string): Promise<void> {
   if (!native() || started) return;
   try {
-    await LocalNotifications.requestPermissions();
+    await requestAllPermissions();
     await LocalNotifications.createChannel({ id: CH_ORDERS, name: 'Comenzi noi', description: 'Sună și aprinde ecranul la comandă nouă', importance: 5, visibility: 1, vibration: true, lights: true });
     await ForegroundService.requestPermissions();
     await ForegroundService.createNotificationChannel({ id: CH_SERVICE, name: 'Aplicația rulează', description: 'Ține conexiunea activă cât ecranul e stins', importance: Importance.Low });
@@ -34,5 +44,5 @@ export async function notifyOrder(title: string, body: string): Promise<void> {
 /** Pornește/oprește serviciul în funcție de setarea „Notificări cu ecranul stins". */
 export function useBackgroundService(title: string, body: string) {
   const s = useSettings();
-  useEffect(() => { if (s.bgNotify) startBackground(title, body); else stopBackground(); }, [s.bgNotify, title, body]);
+  useEffect(() => { requestAllPermissions(); if (s.bgNotify) startBackground(title, body); else stopBackground(); }, [s.bgNotify, title, body]);
 }

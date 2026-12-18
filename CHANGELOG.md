@@ -2,6 +2,7 @@
 
 ## 1.4.0 (2026-12-18)
 - Casier și Bucătărie: notificări cu ecranul stins. Serviciu activ în fundal (notificare mică permanentă); la comandă nouă sună și aprinde ecranul cu textul „Comandă nouă”. Se poate opri din Setări › Sunete.
+- La prima pornire aplicațiile cer toate permisiunile: cameră, notificări și locație.
 - Ecranul se poate aprinde și peste ecranul de blocare.
 
 ## 1.3.0 (2026-12-18)

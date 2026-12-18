@@ -21,7 +21,8 @@
     "@capacitor-community/keep-awake": "^9.0.0",
     "@capawesome-team/capacitor-file-opener": "^9.0.0",
     "@capacitor/local-notifications": "^9.0.0",
-    "@capawesome-team/capacitor-android-foreground-service": "^9.0.0"
+    "@capawesome-team/capacitor-android-foreground-service": "^9.0.0",
+    "@capacitor/geolocation": "^9.0.0"
   },
   "devDependencies": {
     "typescript": "^5.5.4",
