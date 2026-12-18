@@ -1,6 +1,6 @@
 import { Send, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Icon, api, Card, Field, Modal, Photo, Segmented, nextOrderNumber, useIsPhone, pick, dishLevel, useI18n, useSession, useToast, type NewOrderLine, type Order, type useCatalog, type MenuItem } from '@ro/core';
+import { Icon, api, Card, Field, Modal, Segmented, nextOrderNumber, useIsPhone, pick, dishLevel, useI18n, useSession, useToast, type NewOrderLine, type Order, type useCatalog, type MenuItem } from '@ro/core';
 type Cat = ReturnType<typeof useCatalog>;
 interface Line extends NewOrderLine { key: number }
 export function NewOrderScreen({ c, orders, onSent }: { c: Cat; orders: Order[]; onSent: () => void }) {
@@ -28,11 +28,11 @@ export function NewOrderScreen({ c, orders, onSent }: { c: Cat; orders: Order[];
     <div className={`min-w-0 flex-1 flex-col gap-2 ${phone && pane !== 'menu' ? 'hidden' : 'flex'}`}>
       <div className="flex flex-wrap gap-2"><button className={catFilter === 'all' ? 'btn-primary' : 'btn-ghost'} onClick={() => setCatFilter('all')}>{t('common.all')}</button>
         {c.cat.categories.map(k => <button key={k.id} className={catFilter === k.id ? 'btn-primary' : 'btn-ghost'} onClick={() => setCatFilter(k.id)}>{pick(k.names, lang)}</button>)}</div>
-      <div className="grid flex-1 content-start gap-3 overflow-auto" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(180px,1fr))' }}>
+      <div className="grid flex-1 content-start gap-2 overflow-auto" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(170px,1fr))' }}>
         {items.map(m => { const s = c.cat.stock.find(x => x.menu_item_id === m.id); const lvl = dishLevel(m.id, c.cat.stock, c.cat.stockItems, c.cat.itemStock);
-          return <button key={m.id} className="glass overflow-hidden text-left transition active:scale-[.98]" onClick={() => setEdit(m)}>
-            <Photo path={m.photo_path} className="h-28 w-full" /><div className="p-2"><div className="font-bold">{pick(m.names, lang)}</div>
-              {lvl !== 'ok' && <span className="chip chip-warn mt-1">{lvl === 'out' ? t('stock.out') : `${t('stock.low')}${s ? `: ${s.qty}` : ''}`}</span>}</div></button>; })}
+          return <button key={m.id} className="glass flex min-h-[84px] flex-col items-start justify-center gap-1 p-3 text-left transition active:scale-[.98]" onClick={() => setEdit(m)}>
+            <div className="text-lg font-bold leading-tight">{pick(m.names, lang)}</div>
+            {lvl !== 'ok' && <span className="chip chip-warn">{lvl === 'out' ? t('stock.out') : `${t('stock.low')}${s ? `: ${s.qty}` : ''}`}</span>}</button>; })}
         {!items.length && <Card className="col-span-full p-6 text-center">{t('common.none')}</Card>}
       </div></div>
     <Card className={`min-h-0 flex-1 flex-col gap-3 p-4 md:w-96 md:flex-none md:shrink-0 ${phone && pane !== 'cart' ? 'hidden' : 'flex'}`}>
@@ -62,7 +62,6 @@ function ItemModal({ m, c, onClose, onAdd }: { m: MenuItem; c: Cat; onClose: () 
   const chip = (on: boolean, danger = false) => `rounded-full border px-3 py-2 font-semibold ${on ? (danger ? 'bg-pink-100 text-pink-900 border-pink-300 line-through' : 'bg-teal-100 text-teal-900 border-teal-300') : 'bg-white/70 border-ocean-200'}`;
   return <Modal title={pick(m.names, lang)} onClose={onClose}>
     <div className="space-y-4">
-      <Photo path={m.photo_path} className="h-40 w-full rounded-xl" />
       <div className="flex items-center gap-3"><b>{t('common.qty')}</b><button className="btn-ghost" onClick={() => setQty(Math.max(1, qty - 1))}>−</button><span className="w-8 text-center text-2xl font-bold">{qty}</span><button className="btn-primary" onClick={() => setQty(qty + 1)}>+</button></div>
       {groups.length > 0 && <div><div className="label">{t('order.without')} (grupe)</div><div className="flex flex-wrap gap-2">{groups.map(g => <button key={g} className={chip(rmG.includes(g), true)} onClick={() => tog(rmG, setRmG, g)}>{pick(c.groupById.get(g)?.names, lang)}</button>)}</div></div>}
       {ings.length > 0 && <div><div className="label">{t('order.without')}</div><div className="flex flex-wrap gap-2">{ings.map(i => <button key={i.id} className={chip(rmI.includes(i.id), true)} onClick={() => tog(rmI, setRmI, i.id)}>{pick(i.names, lang)}</button>)}</div></div>}

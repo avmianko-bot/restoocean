@@ -1,5 +1,9 @@
 # Istoric versiuni
 
+## 1.5.2 (2026-12-18)
+- Comenzi fără poze: în Bucătărie și în Comandă nouă (Casier) apare doar denumirea preparatului. Pozele rămân doar în „Meniu & poze”, în Stoc și în Consolă. Setarea „Afișează pozele” a fost scoasă.
+- Bucătărie: cronometrul și bifa „gata” stau pe același rând cu numele preparatului.
+
 ## 1.5.1 (2026-12-18)
 - Stoc: butoanele + / − răspund imediat, iar apăsările rapide se adună corect (ajustare atomică pe server); cantitatea se poate scrie de mână și se salvează la Enter sau la ieșirea din câmp. Valabil în Casier și Bucătărie, la preparate și la materii prime.
 - Bucătărie și Casier pe telefon: un singur meniu (bara de jos), fără butonul cu trei linii din bara de sus.

@@ -64,7 +64,6 @@ function Inner({ kind, device, appVersion, conn, backupData, onRePair, section }
         {kind === 'kitchen' && <>
           <Toggle checked={s.showIngredients} onChange={v => settings.set({ showIngredients: v })} label={t('set.showIngredients')} />
           {s.showIngredients && <Field label={t('set.ingredientsAs')}><Segmented value={s.ingredientsAs} options={[{ id: 'tags', label: t('set.tags') }, { id: 'list', label: t('set.list') }]} onChange={v => settings.set({ ingredientsAs: v })} /></Field>}
-          <Toggle checked={s.showPhotos} onChange={v => settings.set({ showPhotos: v })} label={t('set.showPhotos')} />
         </>}
       </>}
       {cat === 'sound' && <>
