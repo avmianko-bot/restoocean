@@ -1,5 +1,9 @@
 # Istoric versiuni
 
+## 1.4.2 (2026-12-18)
+- Alegi soneria pentru comandă nouă din 6 variante (Clopoțel, Alarmă, Sirenă, Gong, Bip-bip, Clasic), cu ascultare la apăsare; se aplică și notificării cu ecranul stins.
+- Sonerii mai puternice la comandă nouă și la alerte (în aplicație și în notificarea de sistem).
+
 ## 1.4.1 (2026-12-18)
 - Consolă: parolă de consolă setată la prima intrare (cerută la pornire, schimbabilă din Setări › Securitate). Fără nume de utilizator și fără creare de restaurant; conectarea se face cu cod de la Casier.
 

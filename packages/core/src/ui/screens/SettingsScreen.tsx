@@ -1,3 +1,5 @@
+import { Icon } from '../components/Icon';
+import { TONES } from '../../services/tones';
 import { ConsolePassSection } from './ConsoleLock';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ArrowUpCircle, ChevronLeft, Bell, CheckCircle2, DatabaseBackup, Download, Info, Link2, Lock, MonitorSmartphone, RefreshCw, RotateCcw, Search, Send, Sparkles } from 'lucide-react';
@@ -73,6 +75,7 @@ function Inner({ kind, device, appVersion, conn, backupData, onRePair, section }
         <Toggle checked={s.soundAlert} onChange={v => settings.set({ soundAlert: v })} label={t('set.soundAlert')} />
         <Toggle checked={s.bgNotify} onChange={v => settings.set({ bgNotify: v })} label={t('set.bgNotify')} />
         <div className="text-sm text-ocean-ink2">{t('set.bgNotifyHint')}</div>
+        <Field label={t('set.ringtone')}><div className="grid gap-2 sm:grid-cols-2">{TONES.map(x => <button key={x.id} className={`flex items-center justify-between rounded-xl border px-3 py-2 text-left ${s.ringtone === x.id ? 'border-ocean-500 bg-ocean-50 font-semibold' : 'border-ocean-200'}`} onClick={() => { settings.set({ ringtone: x.id }); sound.playTone(x.id); }}><span>{t(`tone.${x.id}`)}</span>{s.ringtone === x.id && <Icon n="check" />}</button>)}</div></Field>
         <button className="btn-soft" onClick={sound.test}><Bell {...IC} /> Test</button>
       </>}
       {cat === 'security' && (kind === 'console' ? <ConsolePassSection /> : <PinSection />)}

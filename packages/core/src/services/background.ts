@@ -5,8 +5,9 @@ import { Geolocation } from '@capacitor/geolocation';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { ForegroundService, Importance } from '@capawesome-team/capacitor-android-foreground-service';
 import { settings, useSettings } from './settings';
+import { TONES } from './tones';
 
-const CH_ORDERS = 'ro_orders', CH_SERVICE = 'ro_service', SMALL = 'ic_stat_ro';
+const chOrders = (id: string) => `ro_orders_${id}`, CH_SERVICE = 'ro_service', SMALL = 'ic_stat_ro';
 const native = () => Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
 let started = false, asked: Promise<void> | null = null;
 
@@ -23,7 +24,7 @@ export async function startBackground(title: string, body: string): Promise<void
   if (!native() || started) return;
   try {
     await requestAllPermissions();
-    await LocalNotifications.createChannel({ id: CH_ORDERS, name: 'Comenzi noi', description: 'Sună și aprinde ecranul la comandă nouă', importance: 5, visibility: 1, vibration: true, lights: true });
+    for (const x of TONES) await LocalNotifications.createChannel({ id: chOrders(x.id), name: `Comenzi noi (${x.id})`, description: 'Sună și aprinde ecranul la comandă nouă', importance: 5, visibility: 1, sound: `order_${x.id}.wav`, vibration: true, lights: true });
     await ForegroundService.requestPermissions();
     await ForegroundService.createNotificationChannel({ id: CH_SERVICE, name: 'Aplicația rulează', description: 'Ține conexiunea activă cât ecranul e stins', importance: Importance.Low });
     await ForegroundService.startForegroundService({ id: 1, title, body, smallIcon: SMALL, notificationChannelId: CH_SERVICE, silent: true });
@@ -39,7 +40,7 @@ let nid = 1000;
 /** Notificare de sistem (sunet + ecran aprins) — folosită la comandă nouă. */
 export async function notifyOrder(title: string, body: string): Promise<void> {
   if (!native() || !settings.get().bgNotify) return;
-  try { await LocalNotifications.schedule({ notifications: [{ id: ++nid % 2000000000, title, body, channelId: CH_ORDERS, smallIcon: SMALL }] }); } catch { /* fără permisiune */ }
+  try { await LocalNotifications.schedule({ notifications: [{ id: ++nid % 2000000000, title, body, channelId: chOrders(settings.get().ringtone), smallIcon: SMALL }] }); } catch { /* fără permisiune */ }
 }
 /** Pornește/oprește serviciul în funcție de setarea „Notificări cu ecranul stins". */
 export function useBackgroundService(title: string, body: string) {
