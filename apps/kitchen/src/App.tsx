@@ -5,7 +5,7 @@ import { OrdersScreen } from './screens/OrdersScreen';
 import { StockScreen } from './screens/StockScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
 
-export const APP_VERSION = '1.5.0';
+export const APP_VERSION = '1.5.1';
 
 export default function App() {
   const s = useSettings();
@@ -39,7 +39,7 @@ function Main() {
   if ((c.loading || o.loading) && !c.data) return <Spinner />;
   const pending = o.data ? new Set(o.data.items.filter(i => i.station_id === device!.station_id && i.status === 'pending').map(i => i.order_id)).size : 0;
   return <Shell title={station?.name ?? t('app.kitchen')} active={tab} onNav={setTab} conn={conn}
-    nav={[{ id: 'orders', pin: true, icon: <ChefHat {...navIcon} />, label: t('nav.orders'), badge: pending }, { id: 'stock', pin: true, icon: <Package {...navIcon} />, label: t('nav.stock') }, { id: 'history', pin: true, icon: <TrendingUp {...navIcon} />, label: t('nav.history') }, { id: 'settings', icon: <Settings {...navIcon} />, label: t('nav.settings') }]}>
+    nav={[{ id: 'orders', pin: true, icon: <ChefHat {...navIcon} />, label: t('nav.orders'), badge: pending }, { id: 'stock', pin: true, icon: <Package {...navIcon} />, label: t('nav.stock') }, { id: 'history', pin: true, icon: <TrendingUp {...navIcon} />, label: t('nav.history') }, { id: 'settings', pin: true, icon: <Settings {...navIcon} />, label: t('nav.settings') }]}>
     {tab === 'orders' && o.data && <OrdersScreen device={device!} station={station} c={c} data={o.data} />}
     {tab === 'stock' && <StockScreen stationId={device!.station_id!} c={c} />}
     {tab === 'history' && <HistoryScreen stationId={device!.station_id!} c={c} />}

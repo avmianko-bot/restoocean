@@ -17,6 +17,7 @@ export * from './services/alerts';
 export { SessionProvider, useSession } from './services/session';
 export * from './ui/components/ui';
 export * from './ui/components/OrderParts';
+export { QtyStepper } from './ui/components/QtyStepper';
 export { NamesForm } from './ui/components/NamesForm';
 export { PairingScreen, QrCode } from './ui/screens/PairingScreen';
 export { SettingsScreen, settingsNavChildren } from './ui/screens/SettingsScreen';

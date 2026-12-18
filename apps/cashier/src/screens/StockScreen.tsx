@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Icon, NamesForm, Modal, Segmented, Field, api, Card, Photo, pick, rawLevel, stockLevel, useI18n, useToast, Toggle, type Names, type StockItem, type useCatalog } from '@ro/core';
-import { Minus, Plus, Trash2, Pencil } from 'lucide-react';
+import { Icon, QtyStepper, NamesForm, Modal, Segmented, Field, api, Card, Photo, pick, rawLevel, stockLevel, useI18n, useToast, Toggle, type Names, type StockItem, type useCatalog } from '@ro/core';
+import { Plus, Trash2, Pencil } from 'lucide-react';
 type Cat = ReturnType<typeof useCatalog>;
 type Tab = 'dishes' | 'raw';
 
@@ -31,9 +31,7 @@ function Dishes({ c, q, bad }: { c: Cat; q: string; bad: boolean }) {
       <div className="min-w-0 flex-1"><div className="font-bold">{pick(m.names, lang)}</div><span className={`chip ${lvl === 'ok' ? 'chip-ok' : 'chip-warn'}`}>{lvl === 'out' ? t('stock.out') : lvl === 'low' ? t('stock.low') : <Icon n="check" />}</span></div>
       <div className="w-44"><Toggle checked={s.tracked} onChange={v => run(api.patchStock(m.id, { tracked: v }))} label={t('stock.tracked')} /></div>
       <label className="flex items-center gap-2 text-sm">{t('stock.threshold')}<input className="input !min-h-[40px] !w-20" type="number" min={0} value={s.low_threshold} onChange={e => run(api.patchStock(m.id, { low_threshold: +e.target.value }))} /></label>
-      <div className="flex items-center gap-2"><button className="btn-ghost" onClick={() => run(api.adjustStock(m.id, Math.max(0, s.qty - 1), -1, rid))}><Minus size={18} /></button>
-        <input className="input !w-20 text-center text-xl font-extrabold" type="number" min={0} value={s.qty} onChange={e => { const q = Math.max(0, +e.target.value || 0); run(api.adjustStock(m.id, q, q - s.qty, rid)); }} />
-        <button className="btn-primary" onClick={() => run(api.adjustStock(m.id, s.qty + 1, 1, rid))}><Plus size={18} /></button></div>
+      <QtyStepper value={s.qty} onDelta={d => api.stockAdd(m.id, d).then(c.refetch)} onSet={q => api.stockSet(m.id, q).then(c.refetch)} />
     </Card>; })}</>;
 }
 
@@ -50,9 +48,7 @@ function Raw({ c, q, bad }: { c: Cat; q: string; bad: boolean }) {
         <div className="min-w-0 flex-1"><div className="font-bold">{pick(it.names, lang)} <span className="font-normal text-ocean-ink2">· {it.unit}</span></div>
           <div className="flex flex-wrap items-center gap-2"><span className={`chip ${lvl === 'ok' ? 'chip-ok' : 'chip-warn'}`}>{lvl === 'out' ? t('stock.out') : lvl === 'low' ? t('stock.low') : <Icon n="check" />}</span>
             {used.length > 0 && <span className="text-sm text-ocean-ink2">{used.join(', ')}</span>}</div></div>
-        <div className="flex items-center gap-2"><button className="btn-ghost" onClick={() => run(api.adjustStockItem(it.id, it.qty - 1))}><Minus size={18} /></button>
-          <input className="input !w-24 text-center text-xl font-extrabold" type="number" min={0} step="any" value={it.qty} onChange={e => run(api.adjustStockItem(it.id, +e.target.value || 0))} />
-          <button className="btn-primary" onClick={() => run(api.adjustStockItem(it.id, it.qty + 1))}><Plus size={18} /></button></div>
+        <QtyStepper decimals value={Number(it.qty)} onDelta={d => api.stockItemAdd(it.id, d).then(c.refetch)} onSet={q => api.adjustStockItem(it.id, q).then(c.refetch)} />
         <button className="btn-soft" onClick={() => setEdit(it)} aria-label="edit"><Pencil size={18} /></button>
       </Card>; })}
     {edit && <RawEditor c={c} item={edit} onClose={() => setEdit(null)} />}

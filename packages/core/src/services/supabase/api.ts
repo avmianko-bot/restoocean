@@ -52,6 +52,10 @@ export const api = {
     ok(await supabase.from('ro_stock').update({ qty, updated_at: new Date().toISOString() }).eq('menu_item_id', menu_item_id));
     ok(await supabase.from('ro_stock_events').insert({ restaurant_id, menu_item_id, delta, reason: 'manual' }));
   },
+  /** Ajustare atomică (apăsări rapide pe +/− se adună). Returnează noua cantitate. */
+  async stockAdd(menu_item_id: string, delta: number): Promise<number> { return Number(ok(await supabase.rpc('ro_stock_add', { p_menu: menu_item_id, p_delta: delta }))); },
+  async stockSet(menu_item_id: string, qty: number): Promise<number> { return Number(ok(await supabase.rpc('ro_stock_set', { p_menu: menu_item_id, p_qty: Math.round(qty) }))); },
+  async stockItemAdd(id: string, delta: number): Promise<number> { return Number(ok(await supabase.rpc('ro_stock_item_add', { p_id: id, p_delta: delta }))); },
   async patchStock(menu_item_id: string, patch: Partial<StockRow>) { ok(await supabase.from('ro_stock').update(patch).eq('menu_item_id', menu_item_id)); },
   /** Se asigură că fiecare preparat din meniu are rând în stoc (preparatele vechi sau create din alte părți nu aveau). */
   async ensureStockRows(menuIds: string[], restaurant_id: string) { if (menuIds.length) ok(await supabase.from('ro_stock').upsert(menuIds.map(menu_item_id => ({ menu_item_id, restaurant_id })), { onConflict: 'menu_item_id', ignoreDuplicates: true })); },

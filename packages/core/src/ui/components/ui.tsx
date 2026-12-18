@@ -112,19 +112,20 @@ export function Shell({ title, nav, active, onNav, conn, children, footer }: { t
       </div>; })}</nav>
     {status}{footer}
   </>;
+  const hasBar = nav.some(n => n.pin); const hasMore = nav.some(n => !n.pin);
   const cur = nav.flatMap(n => [n, ...(n.children ?? [])]).find(n => n.id === active);
   if (phone) return <div className="flex h-full flex-col">
     <header className="glass m-2 mb-0 flex shrink-0 items-center gap-2 px-2 py-1.5">
-      <button className="btn-ghost !min-h-[44px] !px-3" aria-label="menu" onClick={() => setDrawer(true)}><Menu size={22} strokeWidth={1.75} /></button>
-      <div className="min-w-0 flex-1 truncate font-bold">{cur?.label ?? title}</div>
+      {!hasBar && <button className="btn-ghost !min-h-[44px] !px-3" aria-label="menu" onClick={() => setDrawer(true)}><Menu size={22} strokeWidth={1.75} /></button>}
+      <div className={`min-w-0 flex-1 truncate font-bold ${hasBar ? 'px-2' : ''}`}>{cur?.label ?? title}{hasBar && <span className="ml-2 text-sm font-medium text-ocean-ink2">· {title}</span>}</div>
       <span className={`mr-2 h-2.5 w-2.5 shrink-0 rounded-full ${conn === 'online' ? 'bg-teal-500' : 'bg-amber-400'}`} />
     </header>
     {drawer && <div className="fixed inset-0 z-40" style={{ background: 'rgba(12,39,64,.35)' }} onClick={() => setDrawer(false)}>
       <aside className="glass toast-in m-2 flex h-[calc(100%-1rem)] w-[min(86vw,320px)] flex-col p-3" style={{ background: 'rgba(255,255,255,.94)' }} onClick={e => e.stopPropagation()}>{menu}</aside></div>}
     <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"><ConnBanner conn={conn} /><div className="min-h-0 flex-1 overflow-auto p-2">{children}</div></main>
-    {nav.some(n => n.pin) && <div className="tabbar glass m-2 mt-0 flex shrink-0 items-stretch justify-around gap-1 p-1">
+    {hasBar && <div className="tabbar glass m-2 mt-0 flex shrink-0 items-stretch justify-around gap-1 p-1">
       {nav.filter(n => n.pin).map(n => <button key={n.id} onClick={() => go(n.id)} className={`tab-btn ${active === n.id ? 'tab-btn-on' : ''}`}><span className="relative">{n.icon}{!!n.badge && <span className="absolute -right-3 -top-2 rounded-full bg-ocean-500 px-1.5 text-[11px] font-bold leading-4 text-white">{n.badge}</span>}</span><span className="truncate">{n.label}</span></button>)}
-      <button onClick={() => setDrawer(true)} className="tab-btn"><Menu size={22} strokeWidth={1.75} /><span>{t('nav.more')}</span></button>
+      {hasMore && <button onClick={() => setDrawer(true)} className="tab-btn"><Menu size={22} strokeWidth={1.75} /><span>{t('nav.more')}</span></button>}
     </div>}
   </div>;
   return <div className="flex h-full">
