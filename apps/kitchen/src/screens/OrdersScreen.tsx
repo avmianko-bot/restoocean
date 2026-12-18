@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react';
-import { Icon, api, Card, OrderItemLine, Timer, pick, sound, stationQueue, timerValue, useI18n, useNow, useSettings, useToast, type Device, type OrdersData, type Station, type useCatalog } from '@ro/core';
+import { Icon, useIsPhone, api, Card, OrderItemLine, Timer, pick, sound, stationQueue, timerValue, useI18n, useNow, useSettings, useToast, type Device, type OrdersData, type Station, type useCatalog } from '@ro/core';
 
 type Cat = ReturnType<typeof useCatalog>;
 export function OrdersScreen({ device, station, c, data }: { device: Device; station?: Station; c: Cat; data: OrdersData }) {
-  const { t, lang } = useI18n(); const s = useSettings(); const now = useNow(); const toast = useToast();
+  const { t, lang } = useI18n(); const s = useSettings(); const now = useNow(); const toast = useToast(); const phone = useIsPhone();
   const max = station?.max_visible_orders ?? 9;
   const { visible, waiting } = stationQueue(data.orders, data.items, device.station_id!, max);
   const seen = useRef<Set<string> | null>(null); const alerted = useRef<Set<string>>(new Set());
@@ -22,7 +22,7 @@ export function OrdersScreen({ device, station, c, data }: { device: Device; sta
 
   async function done(ids: string[], v: boolean) { try { await Promise.all(ids.map(id => api.setItemDone(id, v))); if (v) sound.done(); } catch (e: any) { toast(e.message, 'warn'); } }
   if (!visible.length) return <div className="flex h-full items-center justify-center"><Card className="p-10 text-center text-xl text-ocean-ink2"><Icon n="waves" /> {t('order.noOrders')}</Card></div>;
-  const cols = visible.length <= 1 ? 1 : visible.length <= 4 ? 2 : 3;
+  const cols = phone ? 1 : visible.length <= 1 ? 1 : visible.length <= 4 ? 2 : 3;
   return <div className="flex h-full flex-col gap-2">
     {waiting > 0 && <div className="chip chip-warn self-start">+{waiting} {t('order.waiting')}</div>}
     <div className="grid min-h-0 flex-1 gap-3 overflow-auto" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0,1fr))`, gridAutoRows: 'minmax(min-content, 1fr)' }}>

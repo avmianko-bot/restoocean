@@ -1,6 +1,7 @@
 @tailwind base; @tailwind components; @tailwind utilities;
 :root { --blur: 14px; --fs: 1; --ink: #0C2740; --ink2: #2B547E; --sea: #0EA5E9; }
 html, body, #root { height: 100%; }
+#root { box-sizing: border-box; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 body { margin: 0; color: var(--ink); font-size: calc(16px * var(--fs)); -webkit-font-smoothing: antialiased;
   background: linear-gradient(135deg, #E8F6FB 0%, #D8EFF8 50%, #E5F4FA 100%); background-attachment: fixed; overflow: hidden; }
 .font-readable { letter-spacing: .01em; line-height: 1.5; font-weight: 500; }

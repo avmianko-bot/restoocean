@@ -1,10 +1,11 @@
-import { ChevronDown, UtensilsCrossed, Waves, X } from 'lucide-react';
+import { ChevronDown, Menu, UtensilsCrossed, Waves, X } from 'lucide-react';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { useI18n } from '../../i18n';
 import { photoUrl } from '../../services/supabase/storage';
 import type { Conn } from '../../services/supabase/realtime';
 import { settings, useSettings } from '../../services/settings';
 import { fontFamilyFor } from '../../i18n';
+import { useIsPhone } from '../../services/device';
 
 /** Aplică setările de afișaj (font, blur, scalare) pe document. */
 export function ThemeApplier() {
@@ -78,36 +79,51 @@ export interface NavItem { id: string; label: string; icon: ReactNode; badge?: n
 const NAV_ICON = { size: 20, strokeWidth: 1.75 } as const;
 export const navIcon = NAV_ICON;
 
-/** Layout cu meniu lateral pliabil (categorii + subcategorii) și conținut. */
+/** Layout adaptiv: pe tabletă/PC meniu lateral fix; pe telefon bară sus + meniu care se deschide peste ecran. */
 export function Shell({ title, nav, active, onNav, conn, children, footer }: { title: string; nav: NavItem[]; active: string; onNav: (id: string) => void; conn: Conn; children: ReactNode; footer?: ReactNode }) {
-  const { t } = useI18n(); useSettings();
-  const [open, setOpen] = useState<Record<string, boolean>>({});
+  const { t } = useI18n(); useSettings(); const phone = useIsPhone();
+  const [open, setOpen] = useState<Record<string, boolean>>({}); const [drawer, setDrawer] = useState(false);
   const isOpen = (n: NavItem) => open[n.id] ?? false;
+  const go = (id: string) => { onNav(id); if (phone) setDrawer(false); };
   const press = (n: NavItem) => {
-    if (!n.children) { onNav(n.id); return; }
+    if (!n.children) { go(n.id); return; }
     const willOpen = !isOpen(n);
     setOpen(o => ({ ...o, [n.id]: willOpen }));
     if (willOpen && !n.children.some(c => c.id === active)) onNav(n.children[0].id);
   };
   useEffect(() => { const p = nav.find(n => n.children?.some(c => c.id === active)); if (p) setOpen(o => (o[p.id] ? o : { ...o, [p.id]: true })); }, [active]); // eslint-disable-line
+  useEffect(() => { if (!phone) setDrawer(false); }, [phone]);
+  const status = <div className="mt-2 flex items-center gap-2 px-2 text-sm text-ocean-ink2"><span className={`h-2.5 w-2.5 rounded-full ${conn === 'online' ? 'bg-teal-500' : 'bg-amber-400'}`} />{conn === 'online' ? t('common.online') : t('common.offline').replace('…', '')}</div>;
+  const menu = <>
+    <div className="flex items-center gap-2.5 px-2 py-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ocean-500 text-white"><Waves {...NAV_ICON} /></span><div className="h2 min-w-0 flex-1 leading-tight">{title}</div>
+      {phone && <button className="btn-ghost !min-h-[40px] !px-2.5" aria-label="close" onClick={() => setDrawer(false)}><X size={20} strokeWidth={1.75} /></button>}</div>
+    <nav className="flex flex-1 flex-col gap-1 overflow-auto">{nav.map(n => {
+      const childActive = !!n.children?.some(c => c.id === active); const on = active === n.id; const exp = isOpen(n);
+      return <div key={n.id}>
+        <button onClick={() => press(n)} aria-expanded={n.children ? exp : undefined} className={`nav-item ${on ? 'nav-item-on' : childActive ? 'nav-item-parent' : ''}`}>
+          <span className="nav-ico">{n.icon}</span><span className="flex-1 truncate">{n.label}</span>
+          {!!n.badge && <span className={`rounded-full px-2 text-sm ${on ? 'bg-white/30' : 'bg-ocean-500 text-white'}`}>{n.badge}</span>}
+          {n.children && <ChevronDown size={16} strokeWidth={2} className={`transition-transform duration-200 ${exp ? 'rotate-180' : ''}`} />}
+        </button>
+        {n.children && <div className={`nav-sub ${exp ? 'nav-sub-open' : ''}`}><div className="overflow-hidden"><div className="ml-5 mt-1 flex flex-col gap-0.5 border-l border-ocean-200 pl-2">
+          {n.children.map(c => <button key={c.id} onClick={() => go(c.id)} tabIndex={exp ? 0 : -1} className={`nav-item nav-item-sub ${active === c.id ? 'nav-item-on' : ''}`}><span className="nav-ico">{c.icon}</span><span className="flex-1 truncate">{c.label}</span></button>)}
+        </div></div></div>}
+      </div>; })}</nav>
+    {status}{footer}
+  </>;
+  const cur = nav.flatMap(n => [n, ...(n.children ?? [])]).find(n => n.id === active);
+  if (phone) return <div className="flex h-full flex-col">
+    <header className="glass m-2 mb-0 flex shrink-0 items-center gap-2 px-2 py-1.5">
+      <button className="btn-ghost !min-h-[44px] !px-3" aria-label="menu" onClick={() => setDrawer(true)}><Menu size={22} strokeWidth={1.75} /></button>
+      <div className="min-w-0 flex-1 truncate font-bold">{cur?.label ?? title}</div>
+      <span className={`mr-2 h-2.5 w-2.5 shrink-0 rounded-full ${conn === 'online' ? 'bg-teal-500' : 'bg-amber-400'}`} />
+    </header>
+    {drawer && <div className="fixed inset-0 z-40" style={{ background: 'rgba(12,39,64,.35)' }} onClick={() => setDrawer(false)}>
+      <aside className="glass toast-in m-2 flex h-[calc(100%-1rem)] w-[min(86vw,320px)] flex-col p-3" style={{ background: 'rgba(255,255,255,.94)' }} onClick={e => e.stopPropagation()}>{menu}</aside></div>}
+    <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"><ConnBanner conn={conn} /><div className="min-h-0 flex-1 overflow-auto p-2">{children}</div></main>
+  </div>;
   return <div className="flex h-full">
-    <aside className="glass m-3 mr-0 flex w-64 shrink-0 flex-col p-3">
-      <div className="flex items-center gap-2.5 px-2 py-3"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-ocean-500 text-white"><Waves {...NAV_ICON} /></span><div className="h2 leading-tight">{title}</div></div>
-      <nav className="flex flex-1 flex-col gap-1 overflow-auto">{nav.map(n => {
-        const childActive = !!n.children?.some(c => c.id === active); const on = active === n.id; const exp = isOpen(n);
-        return <div key={n.id}>
-          <button onClick={() => press(n)} aria-expanded={n.children ? exp : undefined} className={`nav-item ${on ? 'nav-item-on' : childActive ? 'nav-item-parent' : ''}`}>
-            <span className="nav-ico">{n.icon}</span><span className="flex-1 truncate">{n.label}</span>
-            {!!n.badge && <span className={`rounded-full px-2 text-sm ${on ? 'bg-white/30' : 'bg-ocean-500 text-white'}`}>{n.badge}</span>}
-            {n.children && <ChevronDown size={16} strokeWidth={2} className={`transition-transform duration-200 ${exp ? 'rotate-180' : ''}`} />}
-          </button>
-          {n.children && <div className={`nav-sub ${exp ? 'nav-sub-open' : ''}`}><div className="overflow-hidden"><div className="ml-5 mt-1 flex flex-col gap-0.5 border-l border-ocean-200 pl-2">
-            {n.children.map(c => <button key={c.id} onClick={() => onNav(c.id)} tabIndex={exp ? 0 : -1} className={`nav-item nav-item-sub ${active === c.id ? 'nav-item-on' : ''}`}><span className="nav-ico">{c.icon}</span><span className="flex-1 truncate">{c.label}</span></button>)}
-          </div></div></div>}
-        </div>; })}</nav>
-      <div className="mt-2 flex items-center gap-2 px-2 text-sm text-ocean-ink2"><span className={`h-2.5 w-2.5 rounded-full ${conn === 'online' ? 'bg-teal-500' : 'bg-amber-400'}`} />{conn === 'online' ? t('common.online') : t('common.offline').replace('…', '')}</div>
-      {footer}
-    </aside>
+    <aside className="glass m-3 mr-0 flex w-64 shrink-0 flex-col p-3">{menu}</aside>
     <main className="flex min-w-0 flex-1 flex-col overflow-hidden"><ConnBanner conn={conn} /><div className="min-h-0 flex-1 overflow-auto p-3">{children}</div></main>
   </div>;
 }

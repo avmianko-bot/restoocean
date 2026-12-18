@@ -1,6 +1,6 @@
 import { Send, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Icon, api, Card, Field, Modal, Photo, Segmented, nextOrderNumber, pick, stockLevel, useI18n, useSession, useToast, type NewOrderLine, type Order, type useCatalog, type MenuItem } from '@ro/core';
+import { Icon, api, Card, Field, Modal, Photo, Segmented, nextOrderNumber, useIsPhone, pick, stockLevel, useI18n, useSession, useToast, type NewOrderLine, type Order, type useCatalog, type MenuItem } from '@ro/core';
 type Cat = ReturnType<typeof useCatalog>;
 interface Line extends NewOrderLine { key: number }
 export function NewOrderScreen({ c, orders, onSent }: { c: Cat; orders: Order[]; onSent: () => void }) {
@@ -12,7 +12,7 @@ export function NewOrderScreen({ c, orders, onSent }: { c: Cat; orders: Order[];
   const [num, setNum] = useState<number | null>(null); const number = num ?? auto;
   const [table, setTable] = useState('');
   const [lines, setLines] = useState<Line[]>([]); const [edit, setEdit] = useState<MenuItem | null>(null); const [busy, setBusy] = useState(false);
-  const [catFilter, setCatFilter] = useState<string>('all');
+  const [catFilter, setCatFilter] = useState<string>('all'); const phone = useIsPhone(); const [pane, setPane] = useState<'menu' | 'cart'>('menu');
   const items = useMemo(() => c.cat.menu.filter(m => m.active && (catFilter === 'all' || m.category_id === catFilter)), [c.cat.menu, catFilter]);
 
   async function send() {
@@ -22,8 +22,10 @@ export function NewOrderScreen({ c, orders, onSent }: { c: Cat; orders: Order[];
     catch (e: any) { toast(/duplicate|unique/i.test(e.message) ? t('order.number.busy') : e.message, 'warn'); } finally { setBusy(false); }
   }
   void device;
-  return <div className="flex h-full gap-3">
-    <div className="flex min-w-0 flex-1 flex-col gap-2">
+  const count = lines.reduce((a, l) => a + l.qty, 0);
+  return <div className="flex h-full flex-col gap-2 md:flex-row md:gap-3">
+    {phone && <Segmented value={pane} options={[{ id: 'menu', label: t('nav.menu') }, { id: 'cart', label: <>{t('order.number')} #{number ?? '—'}{count > 0 && <span className="ml-1.5 rounded-full bg-ocean-500 px-2 text-sm text-white">{count}</span>}</> }]} onChange={setPane} />}
+    <div className={`min-w-0 flex-1 flex-col gap-2 ${phone && pane !== 'menu' ? 'hidden' : 'flex'}`}>
       <div className="flex flex-wrap gap-2"><button className={catFilter === 'all' ? 'btn-primary' : 'btn-ghost'} onClick={() => setCatFilter('all')}>{t('common.all')}</button>
         {c.cat.categories.map(k => <button key={k.id} className={catFilter === k.id ? 'btn-primary' : 'btn-ghost'} onClick={() => setCatFilter(k.id)}>{pick(k.names, lang)}</button>)}</div>
       <div className="grid flex-1 content-start gap-3 overflow-auto" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(180px,1fr))' }}>
@@ -33,7 +35,7 @@ export function NewOrderScreen({ c, orders, onSent }: { c: Cat; orders: Order[];
               {lvl !== 'ok' && <span className="chip chip-warn mt-1">{lvl === 'out' ? t('stock.out') : `${t('stock.low')}: ${s!.qty}`}</span>}</div></button>; })}
         {!items.length && <Card className="col-span-full p-6 text-center">{t('common.none')}</Card>}
       </div></div>
-    <Card className="flex w-96 shrink-0 flex-col gap-3 p-4">
+    <Card className={`min-h-0 flex-1 flex-col gap-3 p-4 md:w-96 md:flex-none md:shrink-0 ${phone && pane !== 'cart' ? 'hidden' : 'flex'}`}>
       <div className="flex items-center justify-between"><div className="h1">{t('order.number')} #{number ?? '—'}</div>
         <select className="input !w-24" value={number ?? ''} onChange={e => setNum(+e.target.value)}>{Array.from({ length: max }, (_, i) => i + 1).map(n => <option key={n} value={n} disabled={used.includes(n)}>{n}{used.includes(n) ? ' ×' : ''}</option>)}</select></div>
       {!number && <div className="chip chip-warn">{t('order.allBusy')}</div>}

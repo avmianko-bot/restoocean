@@ -1,5 +1,9 @@
 # Istoric versiuni
 
+## 1.2.0 (2026-12-18)
+- Toate aplicațiile se adaptează automat: format telefon pe telefon (meniu în sertar, Comandă nouă pe două file, bucătărie pe o coloană), format tabletă pe tabletă.
+- Iconițe în stil Apple.
+
 ## 1.1.0 (2026-12-18)
 - Toate aplicațiile: meniuri pliabile (categorii și subcategorii), iconițe monocrome în stil linie, bare în stil Ocean Glass, secțiune Setări › Despre cu versiune și „Ce e nou".
 - Iconiță proprie pentru fiecare aplicație (Casier, Bucătărie, Consolă).

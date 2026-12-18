@@ -22,3 +22,4 @@ export { PinGate } from './ui/screens/PinGate';
 export { LoginsManager } from './ui/components/LoginsManager';
 export { Icon, type IconName } from './ui/components/Icon';
 export * from './changelog';
+export { useIsPhone } from './services/device';
