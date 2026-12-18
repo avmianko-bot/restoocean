@@ -43,6 +43,7 @@ jobs:
           npm run build
           npx cap add android
           node ../../scripts/patch-manifest.mjs
+          node ../../scripts/apply-icons.mjs
           npx cap sync android
       - name: Build APK
         working-directory: apps/${{ matrix.app }}

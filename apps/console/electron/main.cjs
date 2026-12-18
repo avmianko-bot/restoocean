@@ -4,7 +4,7 @@ const path = require('node:path');
 
 function createWindow() {
   const win = new BrowserWindow({
-    width: 1440, height: 900, minWidth: 1100, minHeight: 700, title: 'RestoOcean Consola', backgroundColor: '#E8F6FB', autoHideMenuBar: true,
+    width: 1440, height: 900, minWidth: 1100, minHeight: 700, title: 'RestoOcean Consola', backgroundColor: '#E8F6FB', autoHideMenuBar: true, icon: path.join(__dirname, '..', 'build', 'icon.png'),
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false },
   });
   Menu.setApplicationMenu(null);

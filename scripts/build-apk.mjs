@@ -8,6 +8,7 @@ import path from 'node:path';
 const [app, name] = process.argv.slice(2);
 const dir = path.resolve(process.cwd());
 if (!existsSync(path.join(dir, 'android'))) { console.log('Adaug platforma Android…'); execSync('npx cap add android && npx cap sync android', { cwd: dir, stdio: 'inherit' }); }
+execSync('node ../../scripts/apply-icons.mjs', { cwd: dir, stdio: 'inherit' });
 const win = process.platform === 'win32';
 const gradle = win ? 'gradlew.bat' : './gradlew';
 const out = path.resolve(dir, '../../release'); mkdirSync(out, { recursive: true });
