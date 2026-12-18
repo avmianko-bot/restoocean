@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { api, Card, Field, Modal, QrCode, Toggle, useI18n, useToast, type Station, type useCatalog } from '@ro/core';
+import { api, LoginsManager, Card, Field, Modal, QrCode, Toggle, useI18n, useToast, type Station, type useCatalog } from '@ro/core';
 type Cat = ReturnType<typeof useCatalog>;
 /** Control tablete: cod QR de împerechere, redenumire stații, ce preparate merg pe fiecare stație, comenzi vizibile. */
 export function StationsScreen({ c }: { c: Cat }) {
@@ -13,6 +13,7 @@ export function StationsScreen({ c }: { c: Cat }) {
         <div className="text-sm text-ocean-ink2">{c.cat.menu.filter(m => m.station_id === s.id).length} {t('nav.menu')} · {s.max_visible_orders} {t('nav.orders')}</div>
         {devs.map(d => { const on = Date.now() - +new Date(d.last_seen) < 120000; return <div key={d.id} className="flex items-center justify-between rounded-xl p-2" style={{ background: 'rgba(255,255,255,.55)' }}><span>{d.name ?? d.id.slice(0, 6)} · {d.lang} · v{d.app_version ?? '?'}</span><span className={`chip ${on ? 'chip-ok' : 'chip-warn'}`}>{on ? t('dev.online') : t('dev.offline')}</span></div>; })}
         <button className="btn-ghost w-full" onClick={() => newCode(s.id)}>📱 {t('pair.newCode')}</button></Card>; })}</div>
+    <LoginsManager stations={c.cat.stations} />
     {code && <Modal title={t('pair.newCode')} onClose={() => setCode(null)}><div className="flex flex-col items-center gap-3"><QrCode value={code} size={260} /><div className="font-mono text-2xl font-bold tracking-widest">{code}</div><div className="text-sm text-ocean-ink2">{t('pair.expires')}</div></div></Modal>}
     {edit && <StationEditor c={c} s={edit} onClose={() => setEdit(null)} assign={assign} />}
   </div>;

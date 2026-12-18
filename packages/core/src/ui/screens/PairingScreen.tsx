@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { BarcodeScanner } from '@capacitor-mlkit/barcode-scanning';
+import { Camera, Waves } from 'lucide-react';
 import QRCode from 'qrcode';
 import { api } from '../../services/supabase/api';
 import { configured } from '../../services/supabase/client';
@@ -20,13 +21,17 @@ export function QrCode({ value, size = 220 }: { value: string; size?: number }) 
 export function PairingScreen({ role, onDone }: { role: 'kitchen' | 'cashier' | 'admin'; onDone: () => void }) {
   const { t } = useI18n(); const s = useSettings();
   const [code, setCode] = useState(''); const [name, setName] = useState(''); const [rest, setRest] = useState('');
-  const [mode, setMode] = useState<'create' | 'code'>(role === 'kitchen' ? 'code' : 'create');
+  const [mode, setMode] = useState<'create' | 'code' | 'login'>(role === 'kitchen' ? 'code' : 'create'); const [user, setUser] = useState(''); const [pass, setPass] = useState('');
   const [busy, setBusy] = useState(false); const [err, setErr] = useState<string | null>(null);
   const platform = Capacitor.getPlatform();
 
   async function claim(c: string) {
     setBusy(true); setErr(null);
     try { await api.claimPairing(c, name || null, s.lang, platform); onDone(); } catch { setErr(t('pair.bad')); } finally { setBusy(false); }
+  }
+  async function signIn() {
+    setBusy(true); setErr(null);
+    try { await api.login(user, pass, s.lang, platform); onDone(); } catch { setErr(t('pair.loginBad')); } finally { setBusy(false); }
   }
   async function scan() {
     setErr(null);
@@ -42,15 +47,19 @@ export function PairingScreen({ role, onDone }: { role: 'kitchen' | 'cashier' | 
   if (!configured) return <div className="flex h-full items-center justify-center p-6"><Card className="p-6">{t('pair.config')}</Card></div>;
   return <div className="flex h-full items-center justify-center p-4">
     <Card className="w-full max-w-lg space-y-4 p-6">
-      <div className="h1">🌊 {t('pair.title')}</div>
+      <div className="h1"><span className="inline-flex items-center gap-2"><Waves size={26} strokeWidth={1.75} /> {t('pair.title')}</span></div>
       <Field label={t('set.language')}><Segmented<Lang> value={s.lang} options={LANGS} onChange={l => settings.set({ lang: l })} /></Field>
-      {role !== 'kitchen' && <Segmented value={mode} options={[{ id: 'create', label: t('pair.createRestaurant') }, { id: 'code', label: t('pair.haveCode') }]} onChange={setMode} />}
-      {mode === 'create' && role !== 'kitchen' ? <>
+      <Segmented value={mode} options={[...(role !== 'kitchen' ? [{ id: 'create' as const, label: t('pair.createRestaurant') }] : []), { id: 'code' as const, label: t('pair.haveCode') }, { id: 'login' as const, label: t('pair.login') }]} onChange={setMode} />
+      {mode === 'login' ? <>
+        <Field label={t('pair.username')}><input className="input" autoCapitalize="none" autoComplete="username" value={user} onChange={e => setUser(e.target.value)} /></Field>
+        <Field label={t('pair.password')}><input className="input" type="password" autoComplete="current-password" value={pass} onChange={e => setPass(e.target.value)} onKeyDown={e => e.key === 'Enter' && user && pass && signIn()} /></Field>
+        <button className="btn-primary w-full" disabled={busy || !user.trim() || !pass} onClick={signIn}>{t('pair.signIn')}</button>
+      </> : mode === 'create' && role !== 'kitchen' ? <>
         <Field label={t('pair.restaurantName')}><input className="input" value={rest} onChange={e => setRest(e.target.value)} /></Field>
         <button className="btn-primary w-full" disabled={busy || !rest.trim()} onClick={create}>{t('pair.createRestaurant')}</button>
       </> : <>
         {role === 'kitchen' && <Field label={t('pair.stationName')}><input className="input" value={name} onChange={e => setName(e.target.value)} /></Field>}
-        {Capacitor.isNativePlatform() && <button className="btn-primary w-full" disabled={busy} onClick={scan}>📷 {t('pair.scan')}</button>}
+        {Capacitor.isNativePlatform() && <button className="btn-primary w-full" disabled={busy} onClick={scan}><Camera size={18} strokeWidth={1.75} /> {t('pair.scan')}</button>}
         <Field label={t('pair.manual')}><input className="input uppercase tracking-widest" placeholder="OCEAN-XXXX-XXXX" value={code} onChange={e => setCode(e.target.value)} /></Field>
         <button className="btn-soft w-full" disabled={busy || code.length < 6} onClick={() => claim(code)}>{t('pair.connect')}</button>
       </>}
