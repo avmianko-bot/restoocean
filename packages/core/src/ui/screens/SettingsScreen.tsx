@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { ArrowUpCircle, Bell, CheckCircle2, DatabaseBackup, Download, Info, Link2, Lock, MonitorSmartphone, RefreshCw, RotateCcw, Search, Send, Sparkles } from 'lucide-react';
+import { ArrowUpCircle, ChevronLeft, Bell, CheckCircle2, DatabaseBackup, Download, Info, Link2, Lock, MonitorSmartphone, RefreshCw, RotateCcw, Search, Send, Sparkles } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { KeepAwake } from '@capacitor-community/keep-awake';
 import { api } from '../../services/supabase/api';
@@ -10,6 +10,7 @@ import { sound } from '../../services/sound';
 import { createLocalBackup, lastLocalBackup, sendLocalBackup } from '../../services/backup';
 import { downloadUpdate, findUpdate, installUpdate } from '../../services/updater';
 import { useI18n } from '../../i18n';
+import { useIsPhone } from '../../services/device';
 import { APP_INFO } from '../../changelog';
 import { Card, Field, Segmented, Toggle, useToast } from '../components/ui';
 import { PinGate } from './PinGate';
@@ -36,13 +37,20 @@ export function SettingsScreen(p: SettingsProps) {
 }
 function Inner({ kind, device, appVersion, conn, backupData, onRePair, section }: SettingsProps) {
   const { t, lang } = useI18n(); const s = useSettings(); const toast = useToast();
-  const [cat0, setCat] = useState<Cat>('display'); const cat = section ?? cat0;
+  const phone = useIsPhone(); const [cat0, setCat] = useState<Cat | null>(null); const cat: Cat | null = section ?? cat0 ?? (phone ? null : 'display');
   const cats: { id: Cat; icon: ReactNode; label: string }[] = settingsNavChildren(t).map(c => ({ ...c, id: c.id.split(':')[1] as Cat }));
   useEffect(() => { if (Capacitor.isNativePlatform()) (s.keepAwake ? KeepAwake.keepAwake() : KeepAwake.allowSleep()).catch(() => {}); }, [s.keepAwake]);
 
+  const list = <Card className="flex w-full shrink-0 flex-col gap-1.5 overflow-auto p-4 md:w-80">
+    <div className="h1">{t('nav.settings')}</div><div className="mb-2 text-ocean-ink2">{t('set.pick')}</div>
+    {cats.map(c => <button key={c.id} onClick={() => setCat(c.id)} className={`set-card ${cat === c.id ? 'set-card-on' : ''}`}><span className="set-ico">{c.icon}</span>
+      <span className="min-w-0 flex-1"><span className="block font-bold">{c.label}</span><span className="block text-sm opacity-75">{t(`set.sub.${c.id}`)}</span></span></button>)}
+  </Card>;
+  if (!cat) return <div className="flex h-full min-h-0">{list}</div>;
   return <div className="flex h-full min-h-0 gap-3">
-    {!section && <Card className="w-56 shrink-0 space-y-1 p-2">{cats.map(c => <button key={c.id} onClick={() => setCat(c.id)} className={`nav-item ${cat === c.id ? 'nav-item-on' : ''}`}><span className="nav-ico">{c.icon}</span>{c.label}</button>)}</Card>}
+    {!section && !phone && list}
     <Card className="min-w-0 flex-1 space-y-4 overflow-auto p-5">
+      {phone && !section && <button className="btn-ghost !min-h-[40px]" onClick={() => setCat(null)}><ChevronLeft size={18} strokeWidth={1.75} /> {t('nav.settings')}</button>}
       {cat === 'display' && <>
         <div className="h1">{t('set.display')}</div>
         <Field label={t('set.language')}><Segmented<Lang> value={lang} options={LANGS} onChange={l => { settings.set({ lang: l }); api.touchDevice(device.id, { lang: l }).catch(() => {}); }} /></Field>

@@ -1,6 +1,7 @@
 # Istoric versiuni
 
 ## 1.3.0 (2026-12-18)
+- Setări în stil nou: listă „Alege ce vrei să schimbi” cu iconiță, titlu și descriere; pe telefon se deschide pe rând, cu buton înapoi.
 - Stoc: materii prime (supe, paste, rață…) cu cantitate și prag, scădere automată la „Gata”, toate preparatele din meniu apar în stoc.
 - Alertă de stoc scăzut sau epuizat pe stația care face preparatul (și la Casier).
 

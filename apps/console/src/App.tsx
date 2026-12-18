@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowUpCircle, DatabaseBackup, LayoutDashboard, MonitorCog, Settings, UtensilsCrossed } from 'lucide-react';
-import { I18nProvider, PairingScreen, SessionProvider, Shell, Spinner, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useStockAlerts, useRawStockAlerts, useToast, SettingsScreen, settingsNavChildren, navIcon, type Conn } from '@ro/core';
+import { I18nProvider, PairingScreen, SessionProvider, Shell, Spinner, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useStockAlerts, useRawStockAlerts, useToast, SettingsScreen, navIcon, type Conn } from '@ro/core';
 import { Dashboard } from './screens/Dashboard';
 import { MenuView } from './screens/MenuView';
 import { StationsAdmin } from './screens/StationsAdmin';
@@ -26,12 +26,12 @@ function Main() {
   useRawStockAlerts(c.cat.stockItems, lang, toast, t);
   if (c.loading && !c.data) return <Spinner />;
   return <Shell title={t('app.console')} active={tab} onNav={setTab} conn={conn}
-    nav={[{ id: 'dash', icon: <LayoutDashboard {...navIcon} />, label: t('nav.dashboard') }, { id: 'menu', icon: <UtensilsCrossed {...navIcon} />, label: t('nav.menu') }, { id: 'stations', icon: <MonitorCog {...navIcon} />, label: t('con.stationsThresholds') }, { id: 'backups', icon: <DatabaseBackup {...navIcon} />, label: t('nav.backups') }, { id: 'updates', icon: <ArrowUpCircle {...navIcon} />, label: t('nav.updates') }, { id: 'settings', icon: <Settings {...navIcon} />, label: t('nav.settings'), children: settingsNavChildren(t) }]}>
+    nav={[{ id: 'dash', icon: <LayoutDashboard {...navIcon} />, label: t('nav.dashboard') }, { id: 'menu', icon: <UtensilsCrossed {...navIcon} />, label: t('nav.menu') }, { id: 'stations', icon: <MonitorCog {...navIcon} />, label: t('con.stationsThresholds') }, { id: 'backups', icon: <DatabaseBackup {...navIcon} />, label: t('nav.backups') }, { id: 'updates', icon: <ArrowUpCircle {...navIcon} />, label: t('nav.updates') }, { id: 'settings', icon: <Settings {...navIcon} />, label: t('nav.settings') }]}>
     {tab === 'dash' && <Dashboard c={c} orders={o.data} />}
     {tab === 'menu' && <MenuView c={c} />}
     {tab === 'stations' && <StationsAdmin c={c} />}
     {tab === 'backups' && <Backups c={c} />}
     {tab === 'updates' && <Updates c={c} />}
-    {tab.startsWith('settings') && <SettingsScreen section={(tab.split(':')[1] ?? 'display') as any} kind="console" device={device!} appVersion={APP_VERSION} conn={conn} onRePair={reload} />}
+    {tab.startsWith('settings') && <SettingsScreen kind="console" device={device!} appVersion={APP_VERSION} conn={conn} onRePair={reload} />}
   </Shell>;
 }

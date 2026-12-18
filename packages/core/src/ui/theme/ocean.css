@@ -30,6 +30,12 @@ body { margin: 0; color: var(--ink); font-size: calc(16px * var(--fs)); -webkit-
   .nav-item-sub { min-height: 40px; font-weight: 600; font-size: .95em; }
   .nav-sub { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .22s ease; }
   .nav-sub-open { grid-template-rows: 1fr; }
+  .set-card { @apply flex w-full items-center gap-3.5 rounded-2xl p-3.5 text-left transition-colors; color: var(--ink); }
+  .set-card:hover { background: rgba(255,255,255,.7); }
+  .set-ico { @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-xl; background: rgba(14,165,233,.12); color: #0369A1; }
+  .set-card-on { background: linear-gradient(135deg,#38BDF8,#0284C7); color: #fff; box-shadow: 0 8px 22px rgba(14,165,233,.32); }
+  .set-card-on:hover { background: linear-gradient(135deg,#38BDF8,#0284C7); }
+  .set-card-on .set-ico { background: rgba(255,255,255,.22); color: #fff; }
   .h1 { @apply text-2xl font-bold; color: var(--ink); } .h2 { @apply text-lg font-bold; color: var(--ink); }
 }
 ::-webkit-scrollbar { width: 8px; height: 8px; } ::-webkit-scrollbar-thumb { background: rgba(14,165,233,.3); border-radius: 8px; }

@@ -8,6 +8,7 @@ Fișier: `RestoOcean-Casier.apk` · ID pachet: `com.restoocean.casier`
 Aplicația casierului: iei comenzi pe masă, preparatele ajung automat la stația potrivită (sau o alegi manual), urmărești progresul în timp real, gestionezi meniul, stocul și conectezi tablete noi prin cod QR sau nume și parolă.
 
 ### Ce e nou în 1.3.0
+- Setări noi: listă cu iconiță, titlu și descriere, iar pe telefon se deschide pe rând
 - Stoc complet: adaugi materii prime (supe, paste, rață…) cu cantitate, iar la „Gata” se scad automat; toate preparatele din meniu apar în stoc
 - Alertă de stoc scăzut pentru stația care face preparatul
 - Se adaptează automat: format telefon pe telefon, format tabletă pe tabletă
@@ -23,6 +24,7 @@ Aplicația casierului: iei comenzi pe masă, preparatele ajung automat la stați
 Aplikácia pre pokladňu: zadávate objednávky podľa stola, jedlá idú automaticky na správnu stanicu (alebo ju vyberiete ručne), sledujete postup v reálnom čase, spravujete menu a zásoby a pripájate nové tablety cez QR kód alebo meno a heslo.
 
 ### Ce e nou în 1.3.0
+- Nové nastavenia: zoznam s ikonou, názvom a popisom, na telefóne sa otvára po jednom
 - Kompletné zásoby: pridáte suroviny (polievky, cestoviny, kačica…) s množstvom, pri „Hotovo” sa automaticky odpočítajú; všetky jedlá z menu sú v zásobách
 - Upozornenie na nízke zásoby pre stanicu, ktorá jedlo pripravuje
 - Automatické prispôsobenie: rozloženie pre telefón na telefóne, pre tablet na tablete
@@ -38,6 +40,7 @@ Aplikácia pre pokladňu: zadávate objednávky podľa stola, jedlá idú automa
 收银员应用:按桌号下单,菜品自动送到对应工位(也可手动选择),实时查看进度,管理菜单和库存,并可通过二维码或用户名密码连接新平板。
 
 ### Ce e nou în 1.3.0
+- 全新设置页:图标、标题和说明列表,手机上逐级打开
 - 完整库存:添加原料(汤、意面、鸭等)及数量,点“完成”自动扣减;菜单中所有菜品都出现在库存中
 - 库存不足时提醒负责该菜品的工位
 - 自动适配:手机显示手机布局,平板显示平板布局

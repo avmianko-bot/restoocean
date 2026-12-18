@@ -15,6 +15,7 @@ export const APP_INFO: Record<AppKind, AppInfo> = {
       'zh-CN': '收银员应用:按桌号下单,菜品自动送到对应工位(也可手动选择),实时查看进度,管理菜单和库存,并可通过二维码或用户名密码连接新平板。',
     },
     whatsNew: [
+      { ro: 'Setări noi: listă cu iconiță, titlu și descriere, iar pe telefon se deschide pe rând', sk: 'Nové nastavenia: zoznam s ikonou, názvom a popisom, na telefóne sa otvára po jednom', 'zh-CN': '全新设置页:图标、标题和说明列表,手机上逐级打开' },
       { ro: 'Stoc complet: adaugi materii prime (supe, paste, rață…) cu cantitate, iar la „Gata” se scad automat; toate preparatele din meniu apar în stoc', sk: 'Kompletné zásoby: pridáte suroviny (polievky, cestoviny, kačica…) s množstvom, pri „Hotovo” sa automaticky odpočítajú; všetky jedlá z menu sú v zásobách', 'zh-CN': '完整库存:添加原料(汤、意面、鸭等)及数量,点“完成”自动扣减;菜单中所有菜品都出现在库存中' },
       { ro: 'Alertă de stoc scăzut pentru stația care face preparatul', sk: 'Upozornenie na nízke zásoby pre stanicu, ktorá jedlo pripravuje', 'zh-CN': '库存不足时提醒负责该菜品的工位' },
       { ro: 'Se adaptează automat: format telefon pe telefon, format tabletă pe tabletă', sk: 'Automatické prispôsobenie: rozloženie pre telefón na telefóne, pre tablet na tablete', 'zh-CN': '自动适配:手机显示手机布局,平板显示平板布局' },
@@ -34,6 +35,7 @@ export const APP_INFO: Record<AppKind, AppInfo> = {
       'zh-CN': '厨房应用:平板上只显示本工位的订单(含“不要/加料”和计时),可标记完成,查看库存和历史。支持罗马尼亚语、斯洛伐克语和中文。',
     },
     whatsNew: [
+      { ro: 'Setări noi: listă cu iconiță, titlu și descriere, iar pe telefon se deschide pe rând', sk: 'Nové nastavenia: zoznam s ikonou, názvom a popisom, na telefóne sa otvára po jednom', 'zh-CN': '全新设置页:图标、标题和说明列表,手机上逐级打开' },
       { ro: 'Stoc complet: adaugi materii prime (supe, paste, rață…) cu cantitate, iar la „Gata” se scad automat; toate preparatele din meniu apar în stoc', sk: 'Kompletné zásoby: pridáte suroviny (polievky, cestoviny, kačica…) s množstvom, pri „Hotovo” sa automaticky odpočítajú; všetky jedlá z menu sú v zásobách', 'zh-CN': '完整库存:添加原料(汤、意面、鸭等)及数量,点“完成”自动扣减;菜单中所有菜品都出现在库存中' },
       { ro: 'Alertă de stoc scăzut pentru stația care face preparatul', sk: 'Upozornenie na nízke zásoby pre stanicu, ktorá jedlo pripravuje', 'zh-CN': '库存不足时提醒负责该菜品的工位' },
       { ro: 'Se adaptează automat: format telefon pe telefon, format tabletă pe tabletă', sk: 'Automatické prispôsobenie: rozloženie pre telefón na telefóne, pre tablet na tablete', 'zh-CN': '自动适配:手机显示手机布局,平板显示平板布局' },
@@ -52,6 +54,7 @@ export const APP_INFO: Record<AppKind, AppInfo> = {
       'zh-CN': '电脑端管理应用:当日概览、菜单、工位与库存阈值、平板备份、向应用推送 ZIP 更新,以及平板账号(用户名和密码)。',
     },
     whatsNew: [
+      { ro: 'Setări noi: listă cu iconiță, titlu și descriere, iar pe telefon se deschide pe rând', sk: 'Nové nastavenia: zoznam s ikonou, názvom a popisom, na telefóne sa otvára po jednom', 'zh-CN': '全新设置页:图标、标题和说明列表,手机上逐级打开' },
       { ro: 'Stoc complet: adaugi materii prime (supe, paste, rață…) cu cantitate, iar la „Gata” se scad automat; toate preparatele din meniu apar în stoc', sk: 'Kompletné zásoby: pridáte suroviny (polievky, cestoviny, kačica…) s množstvom, pri „Hotovo” sa automaticky odpočítajú; všetky jedlá z menu sú v zásobách', 'zh-CN': '完整库存:添加原料(汤、意面、鸭等)及数量,点“完成”自动扣减;菜单中所有菜品都出现在库存中' },
       { ro: 'Alertă de stoc scăzut pentru stația care face preparatul', sk: 'Upozornenie na nízke zásoby pre stanicu, ktorá jedlo pripravuje', 'zh-CN': '库存不足时提醒负责该菜品的工位' },
       { ro: 'Se adaptează automat: format telefon pe telefon, format tabletă pe tabletă', sk: 'Automatické prispôsobenie: rozloženie pre telefón na telefóne, pre tablet na tablete', 'zh-CN': '自动适配:手机显示手机布局,平板显示平板布局' },

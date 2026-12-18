@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ClipboardList, MonitorCog, Package, PlusCircle, Settings, TrendingUp, UtensilsCrossed } from 'lucide-react';
-import { I18nProvider, PairingScreen, SessionProvider, Shell, Spinner, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useStockAlerts, useRawStockAlerts, useToast, SettingsScreen, settingsNavChildren, navIcon, sound, type Conn } from '@ro/core';
+import { I18nProvider, PairingScreen, SessionProvider, Shell, Spinner, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useStockAlerts, useRawStockAlerts, useToast, SettingsScreen, navIcon, sound, type Conn } from '@ro/core';
 import { OrdersScreen } from './screens/OrdersScreen';
 import { NewOrderScreen } from './screens/NewOrderScreen';
 import { MenuScreen } from './screens/MenuScreen';
@@ -38,13 +38,13 @@ function Main() {
   const active = o.data?.orders.length ?? 0;
   return <Shell title={c.cat.restaurant?.name ?? t('app.cashier')} active={tab} onNav={setTab} conn={conn}
     nav={[{ id: 'orders', icon: <ClipboardList {...navIcon} />, label: t('nav.orders'), badge: active }, { id: 'new', icon: <PlusCircle {...navIcon} />, label: t('nav.newOrder') }, { id: 'menu', icon: <UtensilsCrossed {...navIcon} />, label: t('nav.menu') },
-      { id: 'stations', icon: <MonitorCog {...navIcon} />, label: t('nav.stations') }, { id: 'stock', icon: <Package {...navIcon} />, label: t('nav.stock') }, { id: 'history', icon: <TrendingUp {...navIcon} />, label: t('nav.history') }, { id: 'settings', icon: <Settings {...navIcon} />, label: t('nav.settings'), children: settingsNavChildren(t) }]}>
+      { id: 'stations', icon: <MonitorCog {...navIcon} />, label: t('nav.stations') }, { id: 'stock', icon: <Package {...navIcon} />, label: t('nav.stock') }, { id: 'history', icon: <TrendingUp {...navIcon} />, label: t('nav.history') }, { id: 'settings', icon: <Settings {...navIcon} />, label: t('nav.settings') }]}>
     {tab === 'orders' && o.data && <OrdersScreen c={c} data={o.data} />}
     {tab === 'new' && <NewOrderScreen c={c} orders={o.data?.orders ?? []} onSent={() => setTab('orders')} />}
     {tab === 'menu' && <MenuScreen c={c} />}
     {tab === 'stations' && <StationsScreen c={c} />}
     {tab === 'stock' && <StockScreen c={c} />}
     {tab === 'history' && <HistoryScreen c={c} />}
-    {tab.startsWith('settings') && <SettingsScreen section={(tab.split(':')[1] ?? 'display') as any} kind="cashier" device={device!} appVersion={APP_VERSION} conn={conn} onRePair={reload} backupData={() => ({ orders: o.data?.orders ?? [], stock: c.cat.stock })} />}
+    {tab.startsWith('settings') && <SettingsScreen kind="cashier" device={device!} appVersion={APP_VERSION} conn={conn} onRePair={reload} backupData={() => ({ orders: o.data?.orders ?? [], stock: c.cat.stock })} />}
   </Shell>;
 }
