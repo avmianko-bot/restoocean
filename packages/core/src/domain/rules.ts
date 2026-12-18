@@ -85,11 +85,11 @@ export function stationQueue(orders: Order[], items: OrderItem[], stationId: str
 export function stationName(stations: Station[], id: string | null): string { return stations.find(s => s.id === id)?.name ?? '—'; }
 
 /** Validare manifest pachet de actualizare (ZIP): { app, version, notes?, apk } */
-export interface UpdateManifest { app: 'kitchen' | 'cashier' | 'console'; version: string; notes?: string; apk?: string; file?: string }
+export interface UpdateManifest { app: 'kitchen'; version: string; notes?: string; apk?: string; file?: string }
 export function parseManifest(raw: unknown): UpdateManifest {
   const m = raw as any;
   if (!m || typeof m !== 'object') throw new Error('manifest.json invalid');
-  if (!['kitchen', 'cashier', 'console'].includes(m.app)) throw new Error('manifest: "app" trebuie să fie kitchen, cashier sau console');
+  if (m.app !== 'kitchen') throw new Error('manifest: "app" trebuie să fie kitchen (doar Bucătăria are APK; Casierul și Consola se actualizează cu noul Setup .exe)');
   if (typeof m.version !== 'string' || !/^\d+\.\d+\.\d+$/.test(m.version)) throw new Error('manifest: "version" trebuie să fie de forma 1.2.3');
   if (!(m.apk || m.file)) throw new Error('manifest: lipsește "apk" (numele fișierului din ZIP)');
   return m as UpdateManifest;

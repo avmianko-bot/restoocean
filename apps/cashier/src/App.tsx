@@ -9,7 +9,7 @@ import { StockScreen } from './screens/StockScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
 import { SetupGuide } from './screens/SetupGuide';
 
-export const APP_VERSION = '1.8.0';
+export const APP_VERSION = '1.8.1';
 export default function App() {
   const s = useSettings();
   return <I18nProvider lang={s.lang}><ThemeApplier /><ToastProvider><SessionProvider appVersion={APP_VERSION}><Gate /></SessionProvider></ToastProvider></I18nProvider>;

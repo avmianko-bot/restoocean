@@ -97,13 +97,15 @@ for app, (fn, c1, c2) in APPS.items():
     g0 = glyph_hi(fn, 0.82)  # în zona sigură a iconiței adaptive
     a0 = g0.split()[3]; shd = Image.new('RGBA', (S, S), (0, 20, 60, 0)); shd.putalpha(a0.point(lambda v: int(v * 0.38)))
     fg = ImageChops.offset(shd, 0, 18).filter(ImageFilter.GaussianBlur(18)); wh = Image.new('RGBA', (S, S), (250, 252, 255, 255)); wh.putalpha(a0); fg.alpha_composite(wh)
-    for dn, (leg, ad) in DENS.items():
+    android = app != 'cashier'  # Casierul nu mai are APK (doar Windows): fără resurse Android
+    for dn, (leg, ad) in (DENS.items() if android else []):
         p = f'{base}/res/mipmap-{dn}'; os.makedirs(p, exist_ok=True)
         sq.resize((leg, leg), Image.LANCZOS).save(f'{p}/ic_launcher.png'); rd.resize((leg, leg), Image.LANCZOS).save(f'{p}/ic_launcher_round.png')
         fg.resize((ad, ad), Image.LANCZOS).save(f'{p}/ic_launcher_foreground.png'); bgi.resize((ad, ad), Image.LANCZOS).save(f'{p}/ic_launcher_background.png')
-    os.makedirs(f'{base}/res/values', exist_ok=True)
-    open(f'{base}/res/values/ic_launcher_background.xml', 'w').write(f'<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#{c1[0]:02X}{c1[1]:02X}{c1[2]:02X}</color>\n</resources>\n')
-    sq.save(f'{base}/icon-1024.png')
+    if android:
+        os.makedirs(f'{base}/res/values', exist_ok=True)
+        open(f'{base}/res/values/ic_launcher_background.xml', 'w').write(f'<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#{c1[0]:02X}{c1[1]:02X}{c1[2]:02X}</color>\n</resources>\n')
+        sq.save(f'{base}/icon-1024.png')
     if app in ('console', 'cashier'):  # aplicațiile care au și versiune Windows (.exe)
         os.makedirs(f'apps/{app}/build', exist_ok=True)
         sq.save(f'apps/{app}/build/icon.ico', sizes=[(256, 256), (128, 128), (64, 64), (48, 48), (32, 32), (16, 16)])

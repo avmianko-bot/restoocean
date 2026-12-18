@@ -1,5 +1,10 @@
 # Istoric versiuni
 
+## 1.8.1 (2026-12-18)
+- **Casier rămâne doar program Windows**: versiunea Android (APK) a Casierului a fost retrasă. Build-ul din Actions produce acum `RestoOcean-Casier-Setup-<versiune>.exe`, `RestoOcean-Consola-Setup-<versiune>.exe` și `RestoOcean-Bucatarie.apk` (Bucătăria rămâne singura aplicație Android). Au dispărut scriptul `apk:cashier`, configurația Capacitor și iconițele Android ale Casierului, capturile de ecran pe telefon ale Casierului; README, fișele din `store/` și textul „Ce e nou” al Casierului au fost curățate de mențiunile despre telefon/tabletă.
+- Consolă › Actualizări (ZIP): se acceptă doar pachete pentru Bucătărie (`"app": "kitchen"`); Casierul și Consola se actualizează instalând noul Setup `.exe` peste cel vechi.
+- Casierele Android deja instalate rămân conectate, dar nu mai primesc versiuni noi.
+
 ## 1.8.0 (2026-12-18)
 - Casier › Comandă nouă: introducere rapidă de la tastatură. Fiecare preparat are un **cod produs** (număr 1–9999, unic); tastezi **nr. comandă (1–30) → cod produs → cantitate → Enter** și linia se adaugă în listă; când lista e gata, **Enter pe codul gol (de două ori)** sau butonul „Trimite în bucătărie” o trimite. Aplicația trece singură la pasul următor când cifrele nu mai pot continua (ex. nr. 7, cod 12 când nu există 120–129), altfel Enter sau Spațiu; Backspace pe câmp gol revine la pasul anterior. Alegerea din butoanele cu preparate rămâne la fel; lista arată ultima linie prima, cu codul și numele pe care îl vede bucătăria.
 - Casier › Meniu: câmpul **Cod produs** (propune următorul cod liber, avertizează dacă e deja folosit). Preparatele existente au primit coduri 1, 2, 3… (se pot schimba). Cardurile din meniu arată codul și numele din limba bucătăriei.

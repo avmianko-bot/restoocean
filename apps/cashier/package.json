@@ -1,7 +1,7 @@
 {
   "name": "@ro/cashier",
-  "version": "1.8.0",
-  "description": "RestoOcean Casier (Android și Windows)",
+  "version": "1.8.1",
+  "description": "RestoOcean Casier (program Windows)",
   "author": "RestoOcean",
   "private": true,
   "type": "module",
@@ -10,9 +10,6 @@
     "dev": "vite",
     "build": "vite build",
     "typecheck": "tsc -p tsconfig.json",
-    "cap:add": "cap add android",
-    "cap:sync": "npm run build && cap sync android",
-    "apk": "npm run cap:sync && node ../../scripts/build-apk.mjs cashier Casier",
     "dev:desktop": "concurrently -k \"vite\" \"wait-on http://localhost:5171 && cross-env ELECTRON_DEV=1 electron .\"",
     "dist": "npm run build && electron-builder --win nsis --x64 --publish never"
   },

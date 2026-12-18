@@ -1,4 +1,4 @@
-# RestoOcean Bucătărie · versiunea 1.8.0
+# RestoOcean Bucătărie · versiunea 1.8.1
 
 Fișier: `RestoOcean-Bucatarie.apk` · ID pachet: `com.restoocean.bucatarie`
 
@@ -7,7 +7,7 @@ Fișier: `RestoOcean-Bucatarie.apk` · ID pachet: `com.restoocean.bucatarie`
 
 Aplicația bucătăriei: vezi pe tabletă doar comenzile stației tale, cu fără/extra și cronometru, marchezi preparatele „gata", urmărești stocul și istoricul. Funcționează în română, slovacă și chineză.
 
-### Ce e nou în 1.8.0
+### Ce e nou în 1.8.1
 - Preparatele apar mereu în limba tabletei (de ex. chineză), tradusă automat din meniul casierului, indiferent în ce limbă lucrează casierul
 - Temă neagră mată (implicită), cu efectul transparent și tranzițiile între ecrane
 - Aspect premium: temă întunecată (sau automată, seara), ecran de pornire cu siglă, carduri care apar fin, culori de stare unice și bară de progres pe preparatele comenzii
@@ -32,7 +32,7 @@ Aplicația bucătăriei: vezi pe tabletă doar comenzile stației tale, cu făr�
 
 Aplikácia pre kuchyňu: na tablete vidíte len objednávky svojej stanice s „bez/extra" a časovačom, označujete jedlá ako hotové, sledujete zásoby a históriu. Funguje v rumunčine, slovenčine a čínštine.
 
-### Čo je nové v 1.8.0
+### Čo je nové v 1.8.1
 - Jedlá sa vždy zobrazujú v jazyku tabletu (napr. po čínsky), automaticky preložené z menu pokladníka, nech pokladník pracuje v akomkoľvek jazyku
 - Matná čierna téma (predvolená) s priehľadným efektom a prechodmi medzi obrazovkami
 - Prémiový vzhľad: tmavý motív (aj automatický večer), úvodná obrazovka s logom, jemne sa objavujúce karty, jednotné farby stavov a ukazovateľ priebehu jedál v objednávke
@@ -57,7 +57,7 @@ Aplikácia pre kuchyňu: na tablete vidíte len objednávky svojej stanice s „
 
 厨房应用:平板上只显示本工位的订单(含“不要/加料”和计时),可标记完成,查看库存和历史。支持罗马尼亚语、斯洛伐克语和中文。
 
-### 新增内容 · 1.8.0
+### 新增内容 · 1.8.1
 - 菜品始终以平板的语言显示(如中文),由收银员的菜单自动翻译,无论收银员使用哪种语言
 - 哑光黑主题(默认),保留透明效果和界面切换过渡
 - 高级外观:深色主题(含傍晚自动切换)、带标志的启动画面、卡片柔和出现、统一的状态颜色,订单菜品带进度条

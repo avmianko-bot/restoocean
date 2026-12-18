@@ -1,6 +1,6 @@
 # Fișe pentru magazinul propriu de aplicații · RestoOcean 1.1.0
 Textele (RO / SK / 中文) sunt în `packages/core/src/changelog.ts` și apar și în aplicație la Setări › Despre.
-Aplicații: `cashier` (APK + .exe Windows), `kitchen` (APK), `console` (.exe).
+Aplicații: `cashier` (.exe Windows), `kitchen` (APK Android), `console` (.exe Windows).
 
 Capturi de ecran (2 / aplicație, 1920x1200, rulate din aplicațiile reale cu date de exemplu): `store/screenshots/<app>-1.png`, `<app>-2.png`.
 

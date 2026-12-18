@@ -42,7 +42,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { app: cashier, name: Casier }
           - { app: kitchen, name: Bucatarie }
     steps:
       - uses: actions/checkout@v4

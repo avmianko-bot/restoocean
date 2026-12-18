@@ -1,5 +1,5 @@
 // Construiește APK-ul și îl copiază în /release/RestoOcean-<Nume>.apk
-// Folosire: din apps/<app>  ->  npm run apk:cashier | npm run apk:kitchen
+// Folosire: din apps/<app>  ->  npm run apk:kitchen   (Casierul și Consola sunt doar programe Windows, fără APK)
 // Dacă există KEYSTORE_FILE + KEYSTORE_PASSWORD (alias "restoocean") -> APK release semnat cu cheia ta (actualizările se instalează peste versiunea veche).
 // Altfel -> APK debug (cheie de debug aleatoare; la actualizare trebuie dezinstalată versiunea veche).
 import { execSync } from 'node:child_process';

@@ -1,7 +1,7 @@
 # RestoOcean — Casier · Bucătărie · Consolă PC (Supabase)
 
 Monorepo: `packages/core` (domain, i18n ro/sk/zh-CN, services/supabase, tema Ocean Glass, Setări, împerechere) +
-`apps/cashier` (APK și Electron `.exe`), `apps/kitchen` (APK), `apps/console` (Electron `.exe`); programele Windows rulează în fereastră nativă, fără Edge.
+`apps/cashier` (Electron `.exe`, doar Windows), `apps/kitchen` (APK Android), `apps/console` (Electron `.exe`); programele Windows rulează în fereastră nativă, fără Edge.
 
 Backend-ul (20 tabele `ro_`, funcții, RLS, Realtime, bucket-uri `ro-media` și `ro-releases`) este deja aplicat în proiectul Supabase.
 URL-ul și cheia publică sunt deja în `apps/*/.env` (cheia „publishable” este publică prin design; securitatea e în RLS).
@@ -11,7 +11,7 @@ URL-ul și cheia publică sunt deja în `apps/*/.env` (cheia „publishable” e
 
 ## 1. Cerințe pe calculatorul tău Windows
 - Node.js 24 LTS sau mai nou (cerut de Capacitor 9), Git opțional
-- Pentru APK: Android Studio (include SDK) + JDK 21; variabila `ANDROID_HOME` setată
+- Pentru APK-ul Bucătăriei: Android Studio (include SDK) + JDK 21; variabila `ANDROID_HOME` setată
 - Pentru `.exe`: nimic în plus (electron-builder descarcă NSIS)
 
 ```
@@ -34,11 +34,11 @@ npm run exe:cashier
 ```
 Rezultat: `apps/console/release/RestoOcean-Consola-Setup-<versiune>.exe` și `apps/cashier/release/RestoOcean-Casier-Setup-<versiune>.exe` (NSIS, aplicații desktop native Electron). Noul Setup se instalează peste cel vechi.
 
-## 4. Construire cele două `.apk`
+## 4. Construire `.apk` (doar Bucătărie)
 ```
-npm run apk:cashier     # -> release/RestoOcean-Casier.apk
 npm run apk:kitchen     # -> release/RestoOcean-Bucatarie.apk
 ```
+**Casierul nu mai are APK**: rulează doar ca program Windows (`RestoOcean-Casier-Setup-<versiune>.exe`, vezi secțiunea 3). Consola la fel.
 Prima rulare adaugă platforma Android (`cap add android`). Pe tabletă: permite „Instalare din surse necunoscute”.
 Pentru `AndroidManifest.xml` adaugă (o singură dată, după `cap add android`): `<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>`
 (necesar ca actualizările APK din Setări → Actualizări să poată porni instalatorul) și `<uses-permission android:name="android.permission.CAMERA"/>`.
@@ -55,7 +55,7 @@ ZIP-ul conține `manifest.json` și `.apk`-ul:
 ```json
 { "app": "kitchen", "version": "1.0.1", "notes": "Ce s-a schimbat", "apk": "RestoOcean-Bucatarie.apk" }
 ```
-(`app` = `kitchen` sau `cashier`.) Tragi ZIP-ul în fereastră → verificare (sha256) → alegi tabletele → „Publică”.
+(`app` = `kitchen`; Casierul și Consola, fiind programe Windows, se actualizează cu noul Setup `.exe`.) Tragi ZIP-ul în fereastră → verificare (sha256) → alegi tabletele → „Publică”.
 Pe tabletă, **Setări → Actualizări**: *Manual* (notificare, instalezi când vrei) sau *Automat* (se descarcă singur; instalarea cere o atingere — cerință Android, în afară de modul kiosk/device owner).
 Înainte de fiecare APK nou: crește `APP_VERSION` în `apps/<app>/src/App.tsx` și `versionCode`/`versionName` în `android/app/build.gradle`.
 
