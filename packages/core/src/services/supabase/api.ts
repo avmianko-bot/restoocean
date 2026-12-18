@@ -1,5 +1,5 @@
 import { supabase } from './client';
-import type { Backup, Category, Device, DeviceSettings, Extra, ExtraItem, Ingredient, IngredientGroup, ItemIngredient, Lang, MenuItem, NewOrderLine, Order, OrderItem, Release, Station, StockRow, UpdateStatus } from '../../domain/types';
+import type { Backup, Category, Device, DeviceSettings, Extra, ExtraItem, Ingredient, IngredientGroup, ItemIngredient, Lang, MenuItem, NewOrderLine, Order, OrderItem, Release, Station, StockItem, ItemStock, StockRow, UpdateStatus } from '../../domain/types';
 
 function ok<T>(r: { data: T | null; error: { message: string } | null }): T { if (r.error) throw new Error(r.error.message); return r.data as T; }
 
@@ -24,6 +24,7 @@ export const api = {
   menu: () => api.list<MenuItem>('ro_menu_items', 'sort'), groups: () => api.list<IngredientGroup>('ro_ingredient_groups'), ingredients: () => api.list<Ingredient>('ro_ingredients'),
   itemIngredients: () => api.list<ItemIngredient>('ro_item_ingredients'), extras: () => api.list<Extra>('ro_extras'), extraItems: () => api.list<ExtraItem>('ro_extra_items'),
   stock: () => api.list<StockRow>('ro_stock'), backups: () => api.list<Backup>('ro_backups', 'created_at'), releases: () => api.list<Release>('ro_releases', 'created_at'),
+  stockItems: () => api.list<StockItem>('ro_stock_items', 'updated_at'), itemStock: () => api.list<ItemStock>('ro_item_stock'),
   updateStatus: () => api.list<UpdateStatus>('ro_update_status'),
   async activeOrders(): Promise<Order[]> { return (ok(await supabase.from('ro_orders').select('*').in('status', ['open', 'complete']).order('created_at')) ?? []) as Order[]; },
   async activeOrderItems(orderIds: string[]): Promise<OrderItem[]> { if (!orderIds.length) return []; return (ok(await supabase.from('ro_order_items').select('*').in('order_id', orderIds)) ?? []) as OrderItem[]; },
@@ -52,6 +53,15 @@ export const api = {
     ok(await supabase.from('ro_stock_events').insert({ restaurant_id, menu_item_id, delta, reason: 'manual' }));
   },
   async patchStock(menu_item_id: string, patch: Partial<StockRow>) { ok(await supabase.from('ro_stock').update(patch).eq('menu_item_id', menu_item_id)); },
+  /** Se asigură că fiecare preparat din meniu are rând în stoc (preparatele vechi sau create din alte părți nu aveau). */
+  async ensureStockRows(menuIds: string[], restaurant_id: string) { if (menuIds.length) ok(await supabase.from('ro_stock').upsert(menuIds.map(menu_item_id => ({ menu_item_id, restaurant_id })), { onConflict: 'menu_item_id', ignoreDuplicates: true })); },
+  async saveStockItem(item: { id?: string; names: StockItem['names']; unit: string; qty: number; low_threshold: number }, links: { menu_item_id: string; qty_per_portion: number }[], restaurant_id: string): Promise<StockItem> {
+    const row = ok(await supabase.from('ro_stock_items').upsert({ ...item, restaurant_id, updated_at: new Date().toISOString() }).select().single()) as StockItem;
+    ok(await supabase.from('ro_item_stock').delete().eq('stock_item_id', row.id));
+    if (links.length) ok(await supabase.from('ro_item_stock').insert(links.map(l => ({ ...l, stock_item_id: row.id }))));
+    return row;
+  },
+  async adjustStockItem(id: string, qty: number) { ok(await supabase.from('ro_stock_items').update({ qty: Math.max(0, qty), updated_at: new Date().toISOString() }).eq('id', id)); },
   async patchStation(id: string, patch: Partial<Station>) { ok(await supabase.from('ro_stations').update(patch).eq('id', id)); },
 
   // ---- backup ----

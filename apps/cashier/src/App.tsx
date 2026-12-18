@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ClipboardList, MonitorCog, Package, PlusCircle, Settings, TrendingUp, UtensilsCrossed } from 'lucide-react';
-import { I18nProvider, PairingScreen, SessionProvider, Shell, Spinner, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useStockAlerts, useToast, SettingsScreen, settingsNavChildren, navIcon, sound, type Conn } from '@ro/core';
+import { I18nProvider, PairingScreen, SessionProvider, Shell, Spinner, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useStockAlerts, useRawStockAlerts, useToast, SettingsScreen, settingsNavChildren, navIcon, sound, type Conn } from '@ro/core';
 import { OrdersScreen } from './screens/OrdersScreen';
 import { NewOrderScreen } from './screens/NewOrderScreen';
 import { MenuScreen } from './screens/MenuScreen';
@@ -8,7 +8,7 @@ import { StationsScreen } from './screens/StationsScreen';
 import { StockScreen } from './screens/StockScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
 
-export const APP_VERSION = '1.2.0';
+export const APP_VERSION = '1.3.0';
 export default function App() {
   const s = useSettings();
   return <I18nProvider lang={s.lang}><ThemeApplier /><ToastProvider><SessionProvider appVersion={APP_VERSION}><Gate /></SessionProvider></ToastProvider></I18nProvider>;
@@ -26,6 +26,7 @@ function Main() {
   const c = useCatalog(); const o = useOrders();
   const conn: Conn = c.conn === 'online' && o.conn === 'online' ? 'online' : 'offline';
   useStockAlerts(c.cat.stock, c.cat.menu, lang, toast, t);
+  useRawStockAlerts(c.cat.stockItems, lang, toast, t);
   const prevComplete = useRef<Set<string> | null>(null);
   useEffect(() => { // notificare blândă când o comandă devine completă (prima încărcare nu notifică)
     if (!o.data) return;

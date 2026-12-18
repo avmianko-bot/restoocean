@@ -15,6 +15,8 @@ export const APP_INFO: Record<AppKind, AppInfo> = {
       'zh-CN': '收银员应用:按桌号下单,菜品自动送到对应工位(也可手动选择),实时查看进度,管理菜单和库存,并可通过二维码或用户名密码连接新平板。',
     },
     whatsNew: [
+      { ro: 'Stoc complet: adaugi materii prime (supe, paste, rață…) cu cantitate, iar la „Gata” se scad automat; toate preparatele din meniu apar în stoc', sk: 'Kompletné zásoby: pridáte suroviny (polievky, cestoviny, kačica…) s množstvom, pri „Hotovo” sa automaticky odpočítajú; všetky jedlá z menu sú v zásobách', 'zh-CN': '完整库存:添加原料(汤、意面、鸭等)及数量,点“完成”自动扣减;菜单中所有菜品都出现在库存中' },
+      { ro: 'Alertă de stoc scăzut pentru stația care face preparatul', sk: 'Upozornenie na nízke zásoby pre stanicu, ktorá jedlo pripravuje', 'zh-CN': '库存不足时提醒负责该菜品的工位' },
       { ro: 'Se adaptează automat: format telefon pe telefon, format tabletă pe tabletă', sk: 'Automatické prispôsobenie: rozloženie pre telefón na telefóne, pre tablet na tablete', 'zh-CN': '自动适配:手机显示手机布局,平板显示平板布局' },
       { ro: 'Meniuri pliabile cu iconițe monocrome, în stil Ocean Glass', sk: 'Skladacie ponuky s monochromatickými ikonami v štýle Ocean Glass', 'zh-CN': '可折叠菜单,单色线条图标,Ocean Glass 风格' },
       { ro: 'Comandă nouă fără ospătar: alegi doar masa', sk: 'Nová objednávka bez čašníka: vyberiete len stôl', 'zh-CN': '新订单不再需要服务员,只需选择桌号' },
@@ -32,6 +34,8 @@ export const APP_INFO: Record<AppKind, AppInfo> = {
       'zh-CN': '厨房应用:平板上只显示本工位的订单(含“不要/加料”和计时),可标记完成,查看库存和历史。支持罗马尼亚语、斯洛伐克语和中文。',
     },
     whatsNew: [
+      { ro: 'Stoc complet: adaugi materii prime (supe, paste, rață…) cu cantitate, iar la „Gata” se scad automat; toate preparatele din meniu apar în stoc', sk: 'Kompletné zásoby: pridáte suroviny (polievky, cestoviny, kačica…) s množstvom, pri „Hotovo” sa automaticky odpočítajú; všetky jedlá z menu sú v zásobách', 'zh-CN': '完整库存:添加原料(汤、意面、鸭等)及数量,点“完成”自动扣减;菜单中所有菜品都出现在库存中' },
+      { ro: 'Alertă de stoc scăzut pentru stația care face preparatul', sk: 'Upozornenie na nízke zásoby pre stanicu, ktorá jedlo pripravuje', 'zh-CN': '库存不足时提醒负责该菜品的工位' },
       { ro: 'Se adaptează automat: format telefon pe telefon, format tabletă pe tabletă', sk: 'Automatické prispôsobenie: rozloženie pre telefón na telefóne, pre tablet na tablete', 'zh-CN': '自动适配:手机显示手机布局,平板显示平板布局' },
       { ro: 'Meniuri pliabile cu iconițe monocrome, în stil Ocean Glass', sk: 'Skladacie ponuky s monochromatickými ikonami v štýle Ocean Glass', 'zh-CN': '可折叠菜单,单色线条图标,Ocean Glass 风格' },
       { ro: 'Conectare cu nume și parolă, pe lângă codul QR', sk: 'Prihlásenie menom a heslom popri QR kóde', 'zh-CN': '除二维码外,支持用户名和密码登录' },
@@ -48,6 +52,8 @@ export const APP_INFO: Record<AppKind, AppInfo> = {
       'zh-CN': '电脑端管理应用:当日概览、菜单、工位与库存阈值、平板备份、向应用推送 ZIP 更新,以及平板账号(用户名和密码)。',
     },
     whatsNew: [
+      { ro: 'Stoc complet: adaugi materii prime (supe, paste, rață…) cu cantitate, iar la „Gata” se scad automat; toate preparatele din meniu apar în stoc', sk: 'Kompletné zásoby: pridáte suroviny (polievky, cestoviny, kačica…) s množstvom, pri „Hotovo” sa automaticky odpočítajú; všetky jedlá z menu sú v zásobách', 'zh-CN': '完整库存:添加原料(汤、意面、鸭等)及数量,点“完成”自动扣减;菜单中所有菜品都出现在库存中' },
+      { ro: 'Alertă de stoc scăzut pentru stația care face preparatul', sk: 'Upozornenie na nízke zásoby pre stanicu, ktorá jedlo pripravuje', 'zh-CN': '库存不足时提醒负责该菜品的工位' },
       { ro: 'Se adaptează automat: format telefon pe telefon, format tabletă pe tabletă', sk: 'Automatické prispôsobenie: rozloženie pre telefón na telefóne, pre tablet na tablete', 'zh-CN': '自动适配:手机显示手机布局,平板显示平板布局' },
       { ro: 'Meniu lateral pliabil: Setări se deschide cu subcategoriile dedesubt', sk: 'Skladacie bočné menu: Nastavenia sa rozbalia s podkategóriami', 'zh-CN': '可折叠侧边栏:设置展开后显示子分类' },
       { ro: 'Iconițe monocrome moderne și bare în stil Ocean Glass', sk: 'Moderné monochromatické ikony a lišty v štýle Ocean Glass', 'zh-CN': '现代单色图标与 Ocean Glass 风格栏' },

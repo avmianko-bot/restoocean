@@ -1,4 +1,4 @@
-import type { Lang, Names, Order, OrderItem, StockRow, Station } from './types';
+import type { ItemStock, Lang, MenuItem, Names, Order, OrderItem, StockItem, StockRow, Station } from './types';
 
 /** Numele în limba cerută, cu rezervă pe ro (niciodată text gol). */
 export function pick(names: Partial<Names> | null | undefined, lang: Lang): string {
@@ -80,4 +80,20 @@ export function isNewer(a: string, b: string | null | undefined): boolean {
   const x = a.split('.').map(Number), y = b.split('.').map(Number);
   for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); }
   return false;
+}
+
+export function rawLevel(s: Pick<StockItem, 'qty' | 'low_threshold'>): StockLevel { return s.qty <= 0 ? 'out' : s.qty <= s.low_threshold ? 'low' : 'ok'; }
+/** Materiile prime folosite de preparatele unei stații (null = toate stațiile). */
+export function rawForStation(items: StockItem[], links: ItemStock[], menu: MenuItem[], stationId: string | null): StockItem[] {
+  if (!stationId) return items;
+  const mine = new Set(menu.filter(m => m.station_id === stationId).map(m => m.id));
+  const ids = new Set(links.filter(l => mine.has(l.menu_item_id)).map(l => l.stock_item_id));
+  return items.filter(i => ids.has(i.id));
+}
+/** Cel mai slab nivel pentru un preparat: stocul lui sau al unei materii prime folosite. */
+export function dishLevel(menuId: string, stock: StockRow[], items: StockItem[], links: ItemStock[]): StockLevel {
+  const rank = { ok: 0, low: 1, out: 2 } as const; let w: StockLevel = 'ok';
+  const s = stock.find(x => x.menu_item_id === menuId); if (s) w = stockLevel(s);
+  for (const l of links) if (l.menu_item_id === menuId) { const it = items.find(i => i.id === l.stock_item_id); if (!it) continue; const lv = it.qty < l.qty_per_portion ? 'out' : rawLevel(it); if (rank[lv] > rank[w]) w = lv; }
+  return w;
 }

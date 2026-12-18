@@ -1,0 +1,4 @@
+-- RestoOcean · stoc materii prime + scădere automată la „Gata" (aplicat în Supabase)
+-- Tabele: ro_stock_items (materii prime: nume 3 limbi, unitate, cantitate, prag), ro_item_stock (preparat -> cât consumă pe porție).
+-- ro_item_done(): la „Gata" scade și materiile prime legate; la „Anulează Gata" le readaugă. Bucătarul poate corecta stocul.
+-- (SQL complet: vezi migrarea „ro_stock_items_raw_materials" din Supabase.)

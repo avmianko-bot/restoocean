@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { ChefHat, Package, Settings, TrendingUp } from 'lucide-react';
-import { I18nProvider, PairingScreen, SessionProvider, Shell, Spinner, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useStockAlerts, useToast, SettingsScreen, settingsNavChildren, navIcon, sound, type Conn } from '@ro/core';
+import { I18nProvider, PairingScreen, SessionProvider, Shell, Spinner, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useStockAlerts, useRawStockAlerts, rawForStation, useToast, SettingsScreen, settingsNavChildren, navIcon, sound, type Conn } from '@ro/core';
 import { OrdersScreen } from './screens/OrdersScreen';
 import { StockScreen } from './screens/StockScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
 
-export const APP_VERSION = '1.2.0';
+export const APP_VERSION = '1.3.0';
 
 export default function App() {
   const s = useSettings();
@@ -27,6 +27,7 @@ function Main() {
   const station = c.cat.stations.find(x => x.id === device!.station_id);
   const myMenu = c.cat.menu.filter(m => m.station_id === device!.station_id);
   useStockAlerts(c.cat.stock.filter(x => myMenu.some(m => m.id === x.menu_item_id)), c.cat.menu, lang, toast, t);
+  useRawStockAlerts(rawForStation(c.cat.stockItems, c.cat.itemStock, c.cat.menu, device!.station_id), lang, toast, t);
   if ((c.loading || o.loading) && !c.data) return <Spinner />;
   const pending = o.data ? new Set(o.data.items.filter(i => i.station_id === device!.station_id && i.status === 'pending').map(i => i.order_id)).size : 0;
   return <Shell title={station?.name ?? t('app.kitchen')} active={tab} onNav={setTab} conn={conn}

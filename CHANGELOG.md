@@ -1,5 +1,9 @@
 # Istoric versiuni
 
+## 1.3.0 (2026-12-18)
+- Stoc: materii prime (supe, paste, rață…) cu cantitate și prag, scădere automată la „Gata”, toate preparatele din meniu apar în stoc.
+- Alertă de stoc scăzut sau epuizat pe stația care face preparatul (și la Casier).
+
 ## 1.2.0 (2026-12-18)
 - Toate aplicațiile se adaptează automat: format telefon pe telefon (meniu în sertar, Comandă nouă pe două file, bucătărie pe o coloană), format tabletă pe tabletă.
 - Iconițe în stil Apple.

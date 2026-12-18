@@ -1,4 +1,4 @@
-# RestoOcean Bucătărie · versiunea 1.2.0
+# RestoOcean Bucătărie · versiunea 1.3.0
 
 Fișier: `RestoOcean-Bucatarie.apk` · ID pachet: `com.restoocean.bucatarie`
 
@@ -7,7 +7,9 @@ Fișier: `RestoOcean-Bucatarie.apk` · ID pachet: `com.restoocean.bucatarie`
 
 Aplicația bucătăriei: vezi pe tabletă doar comenzile stației tale, cu fără/extra și cronometru, marchezi preparatele „gata", urmărești stocul și istoricul. Funcționează în română, slovacă și chineză.
 
-### Ce e nou în 1.2.0
+### Ce e nou în 1.3.0
+- Stoc complet: adaugi materii prime (supe, paste, rață…) cu cantitate, iar la „Gata” se scad automat; toate preparatele din meniu apar în stoc
+- Alertă de stoc scăzut pentru stația care face preparatul
 - Se adaptează automat: format telefon pe telefon, format tabletă pe tabletă
 - Meniuri pliabile cu iconițe monocrome, în stil Ocean Glass
 - Conectare cu nume și parolă, pe lângă codul QR
@@ -19,7 +21,9 @@ Aplicația bucătăriei: vezi pe tabletă doar comenzile stației tale, cu făr�
 
 Aplikácia pre kuchyňu: na tablete vidíte len objednávky svojej stanice s „bez/extra" a časovačom, označujete jedlá ako hotové, sledujete zásoby a históriu. Funguje v rumunčine, slovenčine a čínštine.
 
-### Ce e nou în 1.2.0
+### Ce e nou în 1.3.0
+- Kompletné zásoby: pridáte suroviny (polievky, cestoviny, kačica…) s množstvom, pri „Hotovo” sa automaticky odpočítajú; všetky jedlá z menu sú v zásobách
+- Upozornenie na nízke zásoby pre stanicu, ktorá jedlo pripravuje
 - Automatické prispôsobenie: rozloženie pre telefón na telefóne, pre tablet na tablete
 - Skladacie ponuky s monochromatickými ikonami v štýle Ocean Glass
 - Prihlásenie menom a heslom popri QR kóde
@@ -31,7 +35,9 @@ Aplikácia pre kuchyňu: na tablete vidíte len objednávky svojej stanice s „
 
 厨房应用:平板上只显示本工位的订单(含“不要/加料”和计时),可标记完成,查看库存和历史。支持罗马尼亚语、斯洛伐克语和中文。
 
-### Ce e nou în 1.2.0
+### Ce e nou în 1.3.0
+- 完整库存:添加原料(汤、意面、鸭等)及数量,点“完成”自动扣减;菜单中所有菜品都出现在库存中
+- 库存不足时提醒负责该菜品的工位
 - 自动适配:手机显示手机布局,平板显示平板布局
 - 可折叠菜单,单色线条图标,Ocean Glass 风格
 - 除二维码外,支持用户名和密码登录

@@ -2,21 +2,21 @@ import { useMemo, useEffect, useRef } from 'react';
 import { api } from './supabase/api';
 import { useLive } from './supabase/realtime';
 import { prefetchPhotos } from './supabase/storage';
-import type { Category, Device, Extra, ExtraItem, Ingredient, IngredientGroup, ItemIngredient, MenuItem, Order, OrderItem, Station, StockRow } from '../domain/types';
+import type { Category, Device, Extra, ExtraItem, Ingredient, IngredientGroup, ItemIngredient, MenuItem, Order, OrderItem, Station, StockRow, StockItem, ItemStock } from '../domain/types';
 
 export interface Catalog {
   stations: Station[]; devices: Device[]; categories: Category[]; menu: MenuItem[]; groups: IngredientGroup[]; ingredients: Ingredient[];
-  itemIngredients: ItemIngredient[]; extras: Extra[]; extraItems: ExtraItem[]; stock: StockRow[];
+  itemIngredients: ItemIngredient[]; extras: Extra[]; extraItems: ExtraItem[]; stock: StockRow[]; stockItems: StockItem[]; itemStock: ItemStock[];
   restaurant: { id: string; name: string; order_number_max: number } | null;
 }
-const EMPTY: Catalog = { stations: [], devices: [], categories: [], menu: [], groups: [], ingredients: [], itemIngredients: [], extras: [], extraItems: [], stock: [], restaurant: null };
+const EMPTY: Catalog = { stations: [], devices: [], categories: [], menu: [], groups: [], ingredients: [], itemIngredients: [], extras: [], extraItems: [], stock: [], stockItems: [], itemStock: [], restaurant: null };
 
 /** Meniu, stații, ingrediente, stoc — live. Pozele se pre-descarcă în cache local. */
 export function useCatalog() {
-  const r = useLive<Catalog>(['ro_stations', 'ro_devices', 'ro_categories', 'ro_menu_items', 'ro_ingredient_groups', 'ro_ingredients', 'ro_item_ingredients', 'ro_extras', 'ro_extra_items', 'ro_stock', 'ro_restaurants'], async () => {
-    const [stations, devices, categories, menu, groups, ingredients, itemIngredients, extras, extraItems, stock, restaurant] = await Promise.all([
-      api.stations(), api.devices(), api.categories(), api.menu(), api.groups(), api.ingredients(), api.itemIngredients(), api.extras(), api.extraItems(), api.stock(), api.restaurant()]);
-    return { stations, devices, categories, menu, groups, ingredients, itemIngredients, extras, extraItems, stock, restaurant };
+  const r = useLive<Catalog>(['ro_stations', 'ro_devices', 'ro_categories', 'ro_menu_items', 'ro_ingredient_groups', 'ro_ingredients', 'ro_item_ingredients', 'ro_extras', 'ro_extra_items', 'ro_stock', 'ro_stock_items', 'ro_item_stock', 'ro_restaurants'], async () => {
+    const [stations, devices, categories, menu, groups, ingredients, itemIngredients, extras, extraItems, stock, stockItems, itemStock, restaurant] = await Promise.all([
+      api.stations(), api.devices(), api.categories(), api.menu(), api.groups(), api.ingredients(), api.itemIngredients(), api.extras(), api.extraItems(), api.stock(), api.stockItems(), api.itemStock(), api.restaurant()]);
+    return { stations, devices, categories, menu, groups, ingredients, itemIngredients, extras, extraItems, stock, stockItems, itemStock, restaurant };
   });
   const cat = r.data ?? EMPTY;
   const photos = useRef('');

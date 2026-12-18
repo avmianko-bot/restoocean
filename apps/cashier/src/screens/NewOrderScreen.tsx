@@ -1,6 +1,6 @@
 import { Send, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Icon, api, Card, Field, Modal, Photo, Segmented, nextOrderNumber, useIsPhone, pick, stockLevel, useI18n, useSession, useToast, type NewOrderLine, type Order, type useCatalog, type MenuItem } from '@ro/core';
+import { Icon, api, Card, Field, Modal, Photo, Segmented, nextOrderNumber, useIsPhone, pick, dishLevel, useI18n, useSession, useToast, type NewOrderLine, type Order, type useCatalog, type MenuItem } from '@ro/core';
 type Cat = ReturnType<typeof useCatalog>;
 interface Line extends NewOrderLine { key: number }
 export function NewOrderScreen({ c, orders, onSent }: { c: Cat; orders: Order[]; onSent: () => void }) {
@@ -29,10 +29,10 @@ export function NewOrderScreen({ c, orders, onSent }: { c: Cat; orders: Order[];
       <div className="flex flex-wrap gap-2"><button className={catFilter === 'all' ? 'btn-primary' : 'btn-ghost'} onClick={() => setCatFilter('all')}>{t('common.all')}</button>
         {c.cat.categories.map(k => <button key={k.id} className={catFilter === k.id ? 'btn-primary' : 'btn-ghost'} onClick={() => setCatFilter(k.id)}>{pick(k.names, lang)}</button>)}</div>
       <div className="grid flex-1 content-start gap-3 overflow-auto" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(180px,1fr))' }}>
-        {items.map(m => { const s = c.cat.stock.find(x => x.menu_item_id === m.id); const lvl = s ? stockLevel(s) : 'ok';
+        {items.map(m => { const s = c.cat.stock.find(x => x.menu_item_id === m.id); const lvl = dishLevel(m.id, c.cat.stock, c.cat.stockItems, c.cat.itemStock);
           return <button key={m.id} className="glass overflow-hidden text-left transition active:scale-[.98]" onClick={() => setEdit(m)}>
             <Photo path={m.photo_path} className="h-28 w-full" /><div className="p-2"><div className="font-bold">{pick(m.names, lang)}</div>
-              {lvl !== 'ok' && <span className="chip chip-warn mt-1">{lvl === 'out' ? t('stock.out') : `${t('stock.low')}: ${s!.qty}`}</span>}</div></button>; })}
+              {lvl !== 'ok' && <span className="chip chip-warn mt-1">{lvl === 'out' ? t('stock.out') : `${t('stock.low')}${s ? `: ${s.qty}` : ''}`}</span>}</div></button>; })}
         {!items.length && <Card className="col-span-full p-6 text-center">{t('common.none')}</Card>}
       </div></div>
     <Card className={`min-h-0 flex-1 flex-col gap-3 p-4 md:w-96 md:flex-none md:shrink-0 ${phone && pane !== 'cart' ? 'hidden' : 'flex'}`}>
