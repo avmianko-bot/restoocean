@@ -1,4 +1,4 @@
-# RestoOcean Bucătărie · versiunea 1.5.2
+# RestoOcean Bucătărie · versiunea 1.6.0
 
 Fișier: `RestoOcean-Bucatarie.apk` · ID pachet: `com.restoocean.bucatarie`
 
@@ -7,7 +7,12 @@ Fișier: `RestoOcean-Bucatarie.apk` · ID pachet: `com.restoocean.bucatarie`
 
 Aplicația bucătăriei: vezi pe tabletă doar comenzile stației tale, cu fără/extra și cronometru, marchezi preparatele „gata", urmărești stocul și istoricul. Funcționează în română, slovacă și chineză.
 
-### Ce e nou în 1.5.2
+### Ce e nou în 1.6.0
+- Bara de jos: îți alegi ordinea butoanelor și ce intră în bară (Setări › Bara de jos, pe telefon)
+- Comenzi fără poze: apare doar denumirea preparatului
+- Stoc reparat: + și − răspund imediat, apăsările rapide se adună, cantitatea se poate scrie de mână; un singur meniu pe telefon
+- Redesign: meniu grupat (Servire / Administrare), bară jos pe telefon, comenzi cu filtre și timp scurs, masă aleasă din butoane, stoc compact cu căutare, „Adaugă tabletă” într-un singur loc
+- Bucătărie: comenzi cu etichetă NOU, timp scurs colorat, „Gata” pe fiecare preparat și „Gata toate”
 - Notificări cu ecranul stins: la comandă nouă sună și aprinde ecranul, chiar dacă aplicația e în fundal
 - Setări noi: listă cu iconiță, titlu și descriere, iar pe telefon se deschide pe rând
 - Stoc complet: adaugi materii prime (supe, paste, rață…) cu cantitate, iar la „Gata” se scad automat; toate preparatele din meniu apar în stoc
@@ -23,7 +28,13 @@ Aplicația bucătăriei: vezi pe tabletă doar comenzile stației tale, cu făr�
 
 Aplikácia pre kuchyňu: na tablete vidíte len objednávky svojej stanice s „bez/extra" a časovačom, označujete jedlá ako hotové, sledujete zásoby a históriu. Funguje v rumunčine, slovenčine a čínštine.
 
-### Ce e nou în 1.5.2
+### Čo je nové v 1.6.0
+- Spodná lišta: zvolíte poradie tlačidiel a čo bude v lište (Nastavenia › Spodná lišta, na telefóne)
+- Objednávky bez fotiek: zobrazuje sa len názov jedla
+- Zásoby opravené: + a − reagujú okamžite, rýchle stlačenia sa sčítajú, množstvo možno zadať ručne; jedno menu na telefóne
+- Nový dizajn: zoskupené menu, spodná lišta na telefóne, objednávky s filtrami a uplynulým časom, výber stola tlačidlami, kompaktné zásoby s vyhľadávaním, „Pridať tablet” na jednom mieste
+- Kuchyňa: označenie NOVÁ, farebný uplynulý čas, „Hotovo” pri každom jedle a „Všetko hotové”
+- Upozornenia pri vypnutej obrazovke: pri novej objednávke zvoní a rozsvieti obrazovku, aj keď aplikácia beží na pozadí
 - Nové nastavenia: zoznam s ikonou, názvom a popisom, na telefóne sa otvára po jednom
 - Kompletné zásoby: pridáte suroviny (polievky, cestoviny, kačica…) s množstvom, pri „Hotovo” sa automaticky odpočítajú; všetky jedlá z menu sú v zásobách
 - Upozornenie na nízke zásoby pre stanicu, ktorá jedlo pripravuje
@@ -38,7 +49,13 @@ Aplikácia pre kuchyňu: na tablete vidíte len objednávky svojej stanice s „
 
 厨房应用:平板上只显示本工位的订单(含“不要/加料”和计时),可标记完成,查看库存和历史。支持罗马尼亚语、斯洛伐克语和中文。
 
-### Ce e nou în 1.5.2
+### 新增内容 · 1.6.0
+- 底部栏:可自定义按钮顺序和内容(手机上:设置 › 底部栏)
+- 订单不再显示照片:只显示菜品名称
+- 库存已修复:+ 和 − 即时响应,快速点击会累加,可手动输入数量;手机上只保留一个菜单
+- 全新设计:分组菜单、手机底部导航、带筛选和用时的订单、按钮选桌、紧凑库存与搜索、统一的“添加平板”入口
+- 厨房:新订单标签、彩色用时、每道菜单独“完成”及“全部完成”
+- 息屏通知:有新订单时响铃并点亮屏幕,即使应用在后台
 - 全新设置页:图标、标题和说明列表,手机上逐级打开
 - 完整库存:添加原料(汤、意面、鸭等)及数量,点“完成”自动扣减;菜单中所有菜品都出现在库存中
 - 库存不足时提醒负责该菜品的工位

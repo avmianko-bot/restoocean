@@ -1,5 +1,8 @@
 # Istoric versiuni
 
+## 1.6.0 (2026-12-18)
+- Casier și Bucătărie (telefon): ordinea butoanelor din bara de jos se poate schimba, iar în Setări › Bara de jos alegi și ce butoane intră în bară (maximum 4; restul rămân în „Mai mult”). Alegerea se păstrează pe dispozitiv.
+
 ## 1.5.2 (2026-12-18)
 - Comenzi fără poze: în Bucătărie și în Comandă nouă (Casier) apare doar denumirea preparatului. Pozele rămân doar în „Meniu & poze”, în Stoc și în Consolă. Setarea „Afișează pozele” a fost scoasă.
 - Bucătărie: cronometrul și bifa „gata” stau pe același rând cu numele preparatului.

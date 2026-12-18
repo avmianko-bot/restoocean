@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ClipboardList, MonitorCog, Package, PlusCircle, Settings, TrendingUp, UtensilsCrossed } from 'lucide-react';
-import { I18nProvider, PairingScreen, SessionProvider, Shell, Spinner, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useStockAlerts, useRawStockAlerts, useToast, SettingsScreen, navIcon, sound, notifyOrder, useBackgroundService, type Conn } from '@ro/core';
+import { I18nProvider, PairingScreen, SessionProvider, Shell, Spinner, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useStockAlerts, useRawStockAlerts, useToast, SettingsScreen, navIcon, sound, notifyOrder, useBackgroundService, type Conn, type NavItem } from '@ro/core';
 import { OrdersScreen } from './screens/OrdersScreen';
 import { NewOrderScreen } from './screens/NewOrderScreen';
 import { MenuScreen } from './screens/MenuScreen';
@@ -8,7 +8,7 @@ import { StationsScreen } from './screens/StationsScreen';
 import { StockScreen } from './screens/StockScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
 
-export const APP_VERSION = '1.5.2';
+export const APP_VERSION = '1.6.0';
 export default function App() {
   const s = useSettings();
   return <I18nProvider lang={s.lang}><ThemeApplier /><ToastProvider><SessionProvider appVersion={APP_VERSION}><Gate /></SessionProvider></ToastProvider></I18nProvider>;
@@ -37,18 +37,19 @@ function Main() {
   }, [o.data?.orders]); // eslint-disable-line
   if ((c.loading || o.loading) && !c.data) return <Spinner />;
   const active = o.data?.orders.length ?? 0;
-  return <Shell title={c.cat.restaurant?.name ?? t('app.cashier')} active={tab} onNav={setTab} conn={conn}
-    nav={[
+  const nav: NavItem[] = [
       { id: 'orders', icon: <ClipboardList {...navIcon} />, label: t('nav.orders'), badge: active, group: t('nav.grp.serve'), pin: true }, { id: 'new', icon: <PlusCircle {...navIcon} />, label: t('nav.newOrder'), group: t('nav.grp.serve'), pin: true },
       { id: 'stock', icon: <Package {...navIcon} />, label: t('nav.stock'), group: t('nav.grp.admin'), pin: true }, { id: 'menu', icon: <UtensilsCrossed {...navIcon} />, label: t('nav.menu'), group: t('nav.grp.admin') },
       { id: 'stations', icon: <MonitorCog {...navIcon} />, label: t('nav.stations'), group: t('nav.grp.admin') }, { id: 'history', icon: <TrendingUp {...navIcon} />, label: t('nav.history'), group: t('nav.grp.admin') },
-      { id: 'settings', icon: <Settings {...navIcon} />, label: t('nav.settings'), group: t('nav.settings') }]}>
+      { id: 'settings', icon: <Settings {...navIcon} />, label: t('nav.settings'), group: t('nav.settings') }];
+  return <Shell title={c.cat.restaurant?.name ?? t('app.cashier')} active={tab} onNav={setTab} conn={conn}
+    nav={nav}>
     {tab === 'orders' && o.data && <OrdersScreen c={c} data={o.data} />}
     {tab === 'new' && <NewOrderScreen c={c} orders={o.data?.orders ?? []} onSent={() => setTab('orders')} />}
     {tab === 'menu' && <MenuScreen c={c} />}
     {tab === 'stations' && <StationsScreen c={c} />}
     {tab === 'stock' && <StockScreen c={c} />}
     {tab === 'history' && <HistoryScreen c={c} />}
-    {tab.startsWith('settings') && <SettingsScreen kind="cashier" device={device!} appVersion={APP_VERSION} conn={conn} onRePair={reload} backupData={() => ({ orders: o.data?.orders ?? [], stock: c.cat.stock })} />}
+    {tab.startsWith('settings') && <SettingsScreen kind="cashier" barItems={nav} device={device!} appVersion={APP_VERSION} conn={conn} onRePair={reload} backupData={() => ({ orders: o.data?.orders ?? [], stock: c.cat.stock })} />}
   </Shell>;
 }

@@ -15,6 +15,7 @@ export const APP_INFO: Record<AppKind, AppInfo> = {
       'zh-CN': '收银员应用:按桌号下单,菜品自动送到对应工位(也可手动选择),实时查看进度,管理菜单和库存,并可通过二维码或用户名密码连接新平板。',
     },
     whatsNew: [
+      { ro: 'Bara de jos: îți alegi ordinea butoanelor și ce intră în bară (Setări › Bara de jos, pe telefon)', sk: 'Spodná lišta: zvolíte poradie tlačidiel a čo bude v lište (Nastavenia › Spodná lišta, na telefóne)', 'zh-CN': '底部栏:可自定义按钮顺序和内容(手机上:设置 › 底部栏)' },
       { ro: 'Comenzi fără poze: apare doar denumirea preparatului', sk: 'Objednávky bez fotiek: zobrazuje sa len názov jedla', 'zh-CN': '订单不再显示照片:只显示菜品名称' },
       { ro: 'Stoc reparat: + și − răspund imediat, apăsările rapide se adună, cantitatea se poate scrie de mână; un singur meniu pe telefon', sk: 'Zásoby opravené: + a − reagujú okamžite, rýchle stlačenia sa sčítajú, množstvo možno zadať ručne; jedno menu na telefóne', 'zh-CN': '库存已修复:+ 和 − 即时响应,快速点击会累加,可手动输入数量;手机上只保留一个菜单' },
       { ro: 'Redesign: meniu grupat (Servire / Administrare), bară jos pe telefon, comenzi cu filtre și timp scurs, masă aleasă din butoane, stoc compact cu căutare, „Adaugă tabletă” într-un singur loc', sk: 'Nový dizajn: zoskupené menu, spodná lišta na telefóne, objednávky s filtrami a uplynulým časom, výber stola tlačidlami, kompaktné zásoby s vyhľadávaním, „Pridať tablet” na jednom mieste', 'zh-CN': '全新设计:分组菜单、手机底部导航、带筛选和用时的订单、按钮选桌、紧凑库存与搜索、统一的“添加平板”入口' },
@@ -39,6 +40,7 @@ export const APP_INFO: Record<AppKind, AppInfo> = {
       'zh-CN': '厨房应用:平板上只显示本工位的订单(含“不要/加料”和计时),可标记完成,查看库存和历史。支持罗马尼亚语、斯洛伐克语和中文。',
     },
     whatsNew: [
+      { ro: 'Bara de jos: îți alegi ordinea butoanelor și ce intră în bară (Setări › Bara de jos, pe telefon)', sk: 'Spodná lišta: zvolíte poradie tlačidiel a čo bude v lište (Nastavenia › Spodná lišta, na telefóne)', 'zh-CN': '底部栏:可自定义按钮顺序和内容(手机上:设置 › 底部栏)' },
       { ro: 'Comenzi fără poze: apare doar denumirea preparatului', sk: 'Objednávky bez fotiek: zobrazuje sa len názov jedla', 'zh-CN': '订单不再显示照片:只显示菜品名称' },
       { ro: 'Stoc reparat: + și − răspund imediat, apăsările rapide se adună, cantitatea se poate scrie de mână; un singur meniu pe telefon', sk: 'Zásoby opravené: + a − reagujú okamžite, rýchle stlačenia sa sčítajú, množstvo možno zadať ručne; jedno menu na telefóne', 'zh-CN': '库存已修复:+ 和 − 即时响应,快速点击会累加,可手动输入数量;手机上只保留一个菜单' },
       { ro: 'Redesign: meniu grupat (Servire / Administrare), bară jos pe telefon, comenzi cu filtre și timp scurs, masă aleasă din butoane, stoc compact cu căutare, „Adaugă tabletă” într-un singur loc', sk: 'Nový dizajn: zoskupené menu, spodná lišta na telefóne, objednávky s filtrami a uplynulým časom, výber stola tlačidlami, kompaktné zásoby s vyhľadávaním, „Pridať tablet” na jednom mieste', 'zh-CN': '全新设计:分组菜单、手机底部导航、带筛选和用时的订单、按钮选桌、紧凑库存与搜索、统一的“添加平板”入口' },

@@ -2,7 +2,7 @@ import { Icon } from '../components/Icon';
 import { TONES } from '../../services/tones';
 import { ConsolePassSection } from './ConsoleLock';
 import { useEffect, useState, type ReactNode } from 'react';
-import { ArrowUpCircle, ChevronLeft, Bell, CheckCircle2, DatabaseBackup, Download, Info, Link2, Lock, MonitorSmartphone, RefreshCw, RotateCcw, Search, Send, Sparkles } from 'lucide-react';
+import { ArrowUpCircle, ChevronDown, ChevronLeft, ChevronUp, PanelBottom, Plus, X, Bell, CheckCircle2, DatabaseBackup, Download, Info, Link2, Lock, MonitorSmartphone, RefreshCw, RotateCcw, Search, Send, Sparkles } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { KeepAwake } from '@capacitor-community/keep-awake';
 import { api } from '../../services/supabase/api';
@@ -19,12 +19,14 @@ import { Card, Field, Segmented, Toggle, useToast } from '../components/ui';
 import { PinGate } from './PinGate';
 import { LANGS, type Device, type Lang, type Release } from '../../domain/types';
 
-export type Cat = 'display' | 'sound' | 'security' | 'backup' | 'connection' | 'updates' | 'about';
+export type Cat = 'bar' | 'display' | 'sound' | 'security' | 'backup' | 'connection' | 'updates' | 'about';
 export interface SettingsProps {
   kind: 'kitchen' | 'cashier' | 'console'; device: Device; appVersion: string; conn: Conn;
   backupData?: () => { orders?: unknown; stock?: unknown }; onRePair: () => void;
   /** Dacă e dat, secțiunea e aleasă din meniul lateral (subcategorie) și coloana proprie nu se mai afișează. */
   section?: Cat;
+  /** Butoanele aplicației (pentru secțiunea „Bara de jos”, doar pe telefon): id, etichetă, iconiță, dacă sunt implicit în bară. */
+  barItems?: { id: string; label: string; icon: ReactNode; pin?: boolean }[];
 }
 const IC = { size: 18, strokeWidth: 1.75 } as const;
 /** Subcategoriile Setărilor, pentru meniul lateral pliabil. */
@@ -38,10 +40,11 @@ export function settingsNavChildren(t: (k: string) => string): { id: string; lab
 export function SettingsScreen(p: SettingsProps) {
   return <PinGate><Inner {...p} /></PinGate>;
 }
-function Inner({ kind, device, appVersion, conn, backupData, onRePair, section }: SettingsProps) {
+function Inner({ kind, device, appVersion, conn, backupData, onRePair, section, barItems }: SettingsProps) {
   const { t, lang } = useI18n(); const s = useSettings(); const toast = useToast();
   const phone = useIsPhone(); const [cat0, setCat] = useState<Cat | null>(null); const cat: Cat | null = section ?? cat0 ?? (phone ? null : 'display');
   const cats: { id: Cat; icon: ReactNode; label: string }[] = settingsNavChildren(t).map(c => ({ ...c, id: c.id.split(':')[1] as Cat }));
+  if (phone && barItems?.length) cats.splice(1, 0, { id: 'bar', icon: <PanelBottom {...IC} />, label: t('set.bar') });
   useEffect(() => { if (Capacitor.isNativePlatform()) (s.keepAwake ? KeepAwake.keepAwake() : KeepAwake.allowSleep()).catch(() => {}); }, [s.keepAwake]);
 
   const list = <Card className="flex w-full shrink-0 flex-col gap-1.5 overflow-auto p-4 md:w-80">
@@ -77,6 +80,7 @@ function Inner({ kind, device, appVersion, conn, backupData, onRePair, section }
         <Field label={t('set.ringtone')}><div className="grid gap-2 sm:grid-cols-2">{TONES.map(x => <button key={x.id} className={`flex items-center justify-between rounded-xl border px-3 py-2 text-left ${s.ringtone === x.id ? 'border-ocean-500 bg-ocean-50 font-semibold' : 'border-ocean-200'}`} onClick={() => { settings.set({ ringtone: x.id }); sound.playTone(x.id); }}><span>{t(`tone.${x.id}`)}</span>{s.ringtone === x.id && <Icon n="check" />}</button>)}</div></Field>
         <button className="btn-soft" onClick={sound.test}><Bell {...IC} /> Test</button>
       </>}
+      {cat === 'bar' && barItems && <BarSection items={barItems} />}
       {cat === 'security' && (kind === 'console' ? <ConsolePassSection /> : <PinSection />)}
       {cat === 'backup' && <BackupSection device={device} getData={backupData} />}
       {cat === 'connection' && <>
@@ -92,6 +96,34 @@ function Inner({ kind, device, appVersion, conn, backupData, onRePair, section }
       {cat === 'updates' && <UpdatesSection kind={kind} device={device} appVersion={appVersion} toast={toast} />}
     </Card>
   </div>;
+}
+
+const BAR_MAX = 4;
+/** Bara de jos (telefon): ordinea butoanelor și ce intră în bară; restul rămân în „Mai mult”. */
+function BarSection({ items }: { items: NonNullable<SettingsProps['barItems']> }) {
+  const { t } = useI18n(); const s = useSettings();
+  const byId = new Map(items.map(i => [i.id, i]));
+  const ids = (s.navBar ?? items.filter(i => i.pin).map(i => i.id)).filter(id => byId.has(id));
+  const rest = items.filter(i => !ids.includes(i.id));
+  const save = (a: string[]) => settings.set({ navBar: a });
+  const move = (i: number, d: -1 | 1) => { const a = [...ids]; const j = i + d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; save(a); };
+  const row = (it: { id: string; label: string; icon: ReactNode }, actions: ReactNode) => <div key={it.id} className="flex items-center gap-2 rounded-xl p-2" style={{ background: 'rgba(255,255,255,.6)' }}>
+    <span className="nav-ico">{it.icon}</span><span className="min-w-0 flex-1 truncate font-semibold">{it.label}</span>{actions}</div>;
+  const btn = 'btn-ghost !min-h-[44px] !px-3';
+  return <>
+    <div className="h1">{t('set.bar')}</div>
+    <div className="text-ocean-ink2">{t('set.barHint')}</div>
+    <div className="label">{t('set.barIn')}</div>
+    <div className="space-y-2">{ids.map((id, i) => row(byId.get(id)!, <>
+      <button className={btn} disabled={i === 0} aria-label="up" onClick={() => move(i, -1)}><ChevronUp size={20} /></button>
+      <button className={btn} disabled={i === ids.length - 1} aria-label="down" onClick={() => move(i, 1)}><ChevronDown size={20} /></button>
+      <button className={btn} aria-label="remove" onClick={() => save(ids.filter(x => x !== id))}><X size={20} /></button></>))}
+      {!ids.length && <div className="text-ocean-ink2">{t('common.none')}</div>}</div>
+    {rest.length > 0 && <><div className="label">{t('set.barMore')}</div>
+      <div className="space-y-2">{rest.map(it => row(it, <button className={btn} disabled={ids.length >= BAR_MAX} aria-label="add" onClick={() => save([...ids, it.id])}><Plus size={20} /></button>))}</div>
+      {ids.length >= BAR_MAX && <div className="text-sm text-ocean-ink2">{t('set.barFull')}</div>}</>}
+    <div><button className="btn-soft" onClick={() => settings.set({ navBar: null })}><RotateCcw {...IC} /> {t('set.barReset')}</button></div>
+  </>;
 }
 
 function PinSection() {

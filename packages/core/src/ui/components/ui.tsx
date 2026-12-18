@@ -81,7 +81,7 @@ export const navIcon = NAV_ICON;
 
 /** Layout adaptiv: pe tabletă/PC meniu lateral fix; pe telefon bară sus + meniu care se deschide peste ecran. */
 export function Shell({ title, nav, active, onNav, conn, children, footer }: { title: string; nav: NavItem[]; active: string; onNav: (id: string) => void; conn: Conn; children: ReactNode; footer?: ReactNode }) {
-  const { t } = useI18n(); useSettings(); const phone = useIsPhone();
+  const { t } = useI18n(); const st = useSettings(); const phone = useIsPhone();
   const [open, setOpen] = useState<Record<string, boolean>>({}); const [drawer, setDrawer] = useState(false);
   const isOpen = (n: NavItem) => open[n.id] ?? false;
   const go = (id: string) => { onNav(id); if (phone) setDrawer(false); };
@@ -112,7 +112,8 @@ export function Shell({ title, nav, active, onNav, conn, children, footer }: { t
       </div>; })}</nav>
     {status}{footer}
   </>;
-  const hasBar = nav.some(n => n.pin); const hasMore = nav.some(n => !n.pin);
+  const barItems = st.navBar ? st.navBar.map(id => nav.find(n => n.id === id)).filter((n): n is NavItem => !!n) : nav.filter(n => n.pin);
+  const hasBar = barItems.length > 0; const hasMore = nav.some(n => !barItems.includes(n));
   const cur = nav.flatMap(n => [n, ...(n.children ?? [])]).find(n => n.id === active);
   if (phone) return <div className="flex h-full flex-col">
     <header className="glass m-2 mb-0 flex shrink-0 items-center gap-2 px-2 py-1.5">
@@ -124,7 +125,7 @@ export function Shell({ title, nav, active, onNav, conn, children, footer }: { t
       <aside className="glass toast-in m-2 flex h-[calc(100%-1rem)] w-[min(86vw,320px)] flex-col p-3" style={{ background: 'rgba(255,255,255,.94)' }} onClick={e => e.stopPropagation()}>{menu}</aside></div>}
     <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"><ConnBanner conn={conn} /><div className="min-h-0 flex-1 overflow-auto p-2">{children}</div></main>
     {hasBar && <div className="tabbar glass m-2 mt-0 flex shrink-0 items-stretch justify-around gap-1 p-1">
-      {nav.filter(n => n.pin).map(n => <button key={n.id} onClick={() => go(n.id)} className={`tab-btn ${active === n.id ? 'tab-btn-on' : ''}`}><span className="relative">{n.icon}{!!n.badge && <span className="absolute -right-3 -top-2 rounded-full bg-ocean-500 px-1.5 text-[11px] font-bold leading-4 text-white">{n.badge}</span>}</span><span className="truncate">{n.label}</span></button>)}
+      {barItems.map(n => <button key={n.id} onClick={() => go(n.id)} className={`tab-btn ${active === n.id ? 'tab-btn-on' : ''}`}><span className="relative">{n.icon}{!!n.badge && <span className="absolute -right-3 -top-2 rounded-full bg-ocean-500 px-1.5 text-[11px] font-bold leading-4 text-white">{n.badge}</span>}</span><span className="truncate">{n.label}</span></button>)}
       {hasMore && <button onClick={() => setDrawer(true)} className="tab-btn"><Menu size={22} strokeWidth={1.75} /><span>{t('nav.more')}</span></button>}
     </div>}
   </div>;
