@@ -1,0 +1,55 @@
+import type { Lang } from './domain/types';
+export type AppKind = 'cashier' | 'kitchen' | 'console';
+
+type L3 = Record<Lang, string>;
+export interface AppInfo { name: string; tagline: L3; description: L3; whatsNew: L3[] }
+
+/** Descrierea aplicației și „Ce e nou" – folosite în Setări › Despre și în fișa din magazinul de aplicații. */
+export const APP_INFO: Record<AppKind, AppInfo> = {
+  cashier: {
+    name: 'RestoOcean Casier',
+    tagline: { ro: 'Comenzi rapide, direct în bucătărie', sk: 'Rýchle objednávky priamo do kuchyne', 'zh-CN': '快速下单,直达厨房' },
+    description: {
+      ro: 'Aplicația casierului: iei comenzi pe masă, preparatele ajung automat la stația potrivită (sau o alegi manual), urmărești progresul în timp real, gestionezi meniul, stocul și conectezi tablete noi prin cod QR sau nume și parolă.',
+      sk: 'Aplikácia pre pokladňu: zadávate objednávky podľa stola, jedlá idú automaticky na správnu stanicu (alebo ju vyberiete ručne), sledujete postup v reálnom čase, spravujete menu a zásoby a pripájate nové tablety cez QR kód alebo meno a heslo.',
+      'zh-CN': '收银员应用:按桌号下单,菜品自动送到对应工位(也可手动选择),实时查看进度,管理菜单和库存,并可通过二维码或用户名密码连接新平板。',
+    },
+    whatsNew: [
+      { ro: 'Meniuri pliabile cu iconițe monocrome, în stil Ocean Glass', sk: 'Skladacie ponuky s monochromatickými ikonami v štýle Ocean Glass', 'zh-CN': '可折叠菜单,单色线条图标,Ocean Glass 风格' },
+      { ro: 'Comandă nouă fără ospătar: alegi doar masa', sk: 'Nová objednávka bez čašníka: vyberiete len stôl', 'zh-CN': '新订单不再需要服务员,只需选择桌号' },
+      { ro: 'Stație automată după preparat sau aleasă manual', sk: 'Stanica automaticky podľa jedla alebo ručne', 'zh-CN': '按菜品自动分配工位,或手动选择' },
+      { ro: 'Conectare tablete cu nume și parolă, pe lângă codul QR', sk: 'Pripojenie tabletov menom a heslom popri QR kóde', 'zh-CN': '除二维码外,支持用户名和密码连接平板' },
+      { ro: 'Iconiță nouă a aplicației', sk: 'Nová ikona aplikácie', 'zh-CN': '全新应用图标' },
+    ],
+  },
+  kitchen: {
+    name: 'RestoOcean Bucătărie',
+    tagline: { ro: 'Comenzile stației tale, clare și la timp', sk: 'Objednávky vašej stanice, prehľadne a načas', 'zh-CN': '您工位的订单,清晰及时' },
+    description: {
+      ro: 'Aplicația bucătăriei: vezi pe tabletă doar comenzile stației tale, cu fără/extra și cronometru, marchezi preparatele „gata", urmărești stocul și istoricul. Funcționează în română, slovacă și chineză.',
+      sk: 'Aplikácia pre kuchyňu: na tablete vidíte len objednávky svojej stanice s „bez/extra" a časovačom, označujete jedlá ako hotové, sledujete zásoby a históriu. Funguje v rumunčine, slovenčine a čínštine.',
+      'zh-CN': '厨房应用:平板上只显示本工位的订单(含“不要/加料”和计时),可标记完成,查看库存和历史。支持罗马尼亚语、斯洛伐克语和中文。',
+    },
+    whatsNew: [
+      { ro: 'Meniuri pliabile cu iconițe monocrome, în stil Ocean Glass', sk: 'Skladacie ponuky s monochromatickými ikonami v štýle Ocean Glass', 'zh-CN': '可折叠菜单,单色线条图标,Ocean Glass 风格' },
+      { ro: 'Conectare cu nume și parolă, pe lângă codul QR', sk: 'Prihlásenie menom a heslom popri QR kóde', 'zh-CN': '除二维码外,支持用户名和密码登录' },
+      { ro: 'Comenzile nu mai afișează numele ospătarului', sk: 'Objednávky už nezobrazujú meno čašníka', 'zh-CN': '订单不再显示服务员姓名' },
+      { ro: 'Iconiță nouă a aplicației', sk: 'Nová ikona aplikácie', 'zh-CN': '全新应用图标' },
+    ],
+  },
+  console: {
+    name: 'RestoOcean Consolă',
+    tagline: { ro: 'Tot restaurantul, dintr-un singur loc', sk: 'Celá reštaurácia z jedného miesta', 'zh-CN': '整个餐厅,一处掌控' },
+    description: {
+      ro: 'Aplicația de administrare pentru PC: panou cu situația zilei, meniu, stații și praguri de stoc, backup-uri primite de la tablete, actualizări ZIP trimise către aplicații și conturi (nume și parolă) pentru tablete.',
+      sk: 'Správcovská aplikácia pre PC: prehľad dňa, menu, stanice a limity zásob, zálohy z tabletov, ZIP aktualizácie pre aplikácie a účty (meno a heslo) pre tablety.',
+      'zh-CN': '电脑端管理应用:当日概览、菜单、工位与库存阈值、平板备份、向应用推送 ZIP 更新,以及平板账号(用户名和密码)。',
+    },
+    whatsNew: [
+      { ro: 'Meniu lateral pliabil: Setări se deschide cu subcategoriile dedesubt', sk: 'Skladacie bočné menu: Nastavenia sa rozbalia s podkategóriami', 'zh-CN': '可折叠侧边栏:设置展开后显示子分类' },
+      { ro: 'Iconițe monocrome moderne și bare în stil Ocean Glass', sk: 'Moderné monochromatické ikony a lišty v štýle Ocean Glass', 'zh-CN': '现代单色图标与 Ocean Glass 风格栏' },
+      { ro: 'Conturi pentru tablete cu nume și parolă (Stații și praguri)', sk: 'Účty pre tablety s menom a heslom (Stanice a limity)', 'zh-CN': '平板账号(用户名和密码),在“工位与阈值”中管理' },
+      { ro: 'Iconiță nouă pentru aplicație și instalator', sk: 'Nová ikona aplikácie a inštalátora', 'zh-CN': '应用和安装程序的新图标' },
+    ],
+  },
+};

@@ -1,4 +1,4 @@
-import { Card, orderSummary, pick, stockLevel, useI18n, type OrdersData, type useCatalog } from '@ro/core';
+import { Icon, Card, orderSummary, pick, stockLevel, useI18n, type OrdersData, type useCatalog } from '@ro/core';
 type Cat = ReturnType<typeof useCatalog>;
 export function Dashboard({ c, orders }: { c: Cat; orders?: OrdersData }) {
   const { t, lang } = useI18n();
@@ -10,6 +10,6 @@ export function Dashboard({ c, orders }: { c: Cat; orders?: OrdersData }) {
     <div className="grid grid-cols-2 gap-3">
       <Card className="space-y-2 p-4"><div className="h2">{t('nav.activity')}</div>{orders?.orders.map(o => { const s = orderSummary(orders.items.filter(i => i.order_id === o.id)); return <div key={o.id} className="flex justify-between rounded-xl p-2" style={{ background: 'rgba(255,255,255,.55)' }}><b>#{o.number} {o.table_label && `· ${o.table_label}`}</b><span className={`chip ${s.complete ? 'chip-ok' : 'chip-warn'}`}>{s.stationsDone}/{s.stationsTotal}</span></div>; })}{!orders?.orders.length && t('order.noOrders')}</Card>
       <Card className="space-y-2 p-4"><div className="h2">{t('upd.devices')}</div>{devices.map(d => { const on = Date.now() - +new Date(d.last_seen) < 120000; return <div key={d.id} className="flex items-center justify-between rounded-xl p-2" style={{ background: 'rgba(255,255,255,.55)' }}><span><b>{d.name ?? d.id.slice(0, 6)}</b> · {d.role} · {d.lang} · v{d.app_version ?? '?'}</span><span className={`chip ${on ? 'chip-ok' : 'chip-warn'}`}>{on ? t('dev.online') : t('dev.offline')}</span></div>; })}</Card>
-      {low.length > 0 && <Card className="col-span-2 space-y-2 p-4"><div className="h2">⚠️ {t('stock.low')}</div><div className="flex flex-wrap gap-2">{low.map(s => <span key={s.menu_item_id} className="chip chip-warn">{pick(c.menuById.get(s.menu_item_id)?.names, lang)}: {s.qty}</span>)}</div></Card>}
+      {low.length > 0 && <Card className="col-span-2 space-y-2 p-4"><div className="h2"><Icon n="warn" /> {t('stock.low')}</div><div className="flex flex-wrap gap-2">{low.map(s => <span key={s.menu_item_id} className="chip chip-warn">{pick(c.menuById.get(s.menu_item_id)?.names, lang)}: {s.qty}</span>)}</div></Card>}
     </div></div>;
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { ArrowUpCircle, Bell, CheckCircle2, DatabaseBackup, Download, Link2, Lock, MonitorSmartphone, RefreshCw, RotateCcw, Search, Send } from 'lucide-react';
+import { ArrowUpCircle, Bell, CheckCircle2, DatabaseBackup, Download, Info, Link2, Lock, MonitorSmartphone, RefreshCw, RotateCcw, Search, Send, Sparkles } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { KeepAwake } from '@capacitor-community/keep-awake';
 import { api } from '../../services/supabase/api';
@@ -10,11 +10,12 @@ import { sound } from '../../services/sound';
 import { createLocalBackup, lastLocalBackup, sendLocalBackup } from '../../services/backup';
 import { downloadUpdate, findUpdate, installUpdate } from '../../services/updater';
 import { useI18n } from '../../i18n';
+import { APP_INFO } from '../../changelog';
 import { Card, Field, Segmented, Toggle, useToast } from '../components/ui';
 import { PinGate } from './PinGate';
 import { LANGS, type Device, type Lang, type Release } from '../../domain/types';
 
-export type Cat = 'display' | 'sound' | 'security' | 'backup' | 'connection' | 'updates';
+export type Cat = 'display' | 'sound' | 'security' | 'backup' | 'connection' | 'updates' | 'about';
 export interface SettingsProps {
   kind: 'kitchen' | 'cashier' | 'console'; device: Device; appVersion: string; conn: Conn;
   backupData?: () => { orders?: unknown; stock?: unknown }; onRePair: () => void;
@@ -26,7 +27,8 @@ const IC = { size: 18, strokeWidth: 1.75 } as const;
 export function settingsNavChildren(t: (k: string) => string): { id: string; label: string; icon: ReactNode }[] {
   return [{ id: 'settings:display', label: t('set.display'), icon: <MonitorSmartphone {...IC} /> }, { id: 'settings:sound', label: t('set.sound'), icon: <Bell {...IC} /> },
     { id: 'settings:security', label: t('set.security'), icon: <Lock {...IC} /> }, { id: 'settings:backup', label: t('set.backup'), icon: <DatabaseBackup {...IC} /> },
-    { id: 'settings:connection', label: t('set.connection'), icon: <Link2 {...IC} /> }, { id: 'settings:updates', label: t('set.updates'), icon: <ArrowUpCircle {...IC} /> }];
+    { id: 'settings:connection', label: t('set.connection'), icon: <Link2 {...IC} /> }, { id: 'settings:updates', label: t('set.updates'), icon: <ArrowUpCircle {...IC} /> },
+    { id: 'settings:about', label: t('set.about'), icon: <Info {...IC} /> }];
 }
 /** Setări pe categorii: Afișaj, Sunete, Securitate, Backup, Conexiune & Stație, Actualizări. */
 export function SettingsScreen(p: SettingsProps) {
@@ -73,6 +75,7 @@ function Inner({ kind, device, appVersion, conn, backupData, onRePair, section }
           <button className="btn-danger" onClick={() => { if (confirm(t('set.resetConfirm'))) settings.reset(); }}><RotateCcw {...IC} /> {t('set.reset')}</button>
         </div>
       </>}
+      {cat === 'about' && <AboutSection kind={kind} appVersion={appVersion} />}
       {cat === 'updates' && <UpdatesSection kind={kind} device={device} appVersion={appVersion} toast={toast} />}
     </Card>
   </div>;
@@ -127,5 +130,16 @@ function UpdatesSection({ kind, device, appVersion, toast }: { kind: SettingsPro
       {state === 'idle' && <button className="btn-primary" onClick={() => download(rel)}><Download {...IC} /> {t('set.download')}</button>}
       {state === 'ready' && path && <button className="btn-ok" onClick={() => installUpdate(device, rel, path).catch(e => toast(e.message, 'warn'))}><CheckCircle2 {...IC} /> {t('set.install')}</button>}
     </div> : checked && <div className="chip chip-ok">{t('set.upToDate')}</div>}
+  </>;
+}
+
+function AboutSection({ kind, appVersion }: { kind: SettingsProps['kind']; appVersion: string }) {
+  const { t, lang } = useI18n(); const info = APP_INFO[kind];
+  return <>
+    <div className="h1">{info.name}</div>
+    <div className="flex items-center gap-2"><span className="chip">{t('set.version')} {appVersion}</span><span className="text-ocean-ink2">{info.tagline[lang]}</span></div>
+    <div>{info.description[lang]}</div>
+    <div className="h2 pt-2">{t('set.whatsNew')} · v{appVersion}</div>
+    <ul className="space-y-1.5">{info.whatsNew.map((w, i) => <li key={i} className="flex items-start gap-2"><Sparkles size={18} strokeWidth={1.75} className="mt-1 shrink-0 text-ocean-500" /><span>{w[lang]}</span></li>)}</ul>
   </>;
 }

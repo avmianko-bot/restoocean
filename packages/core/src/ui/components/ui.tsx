@@ -40,7 +40,7 @@ export function Toggle({ checked, onChange, label, hint }: { checked: boolean; o
     <span className={`relative h-7 w-12 shrink-0 rounded-full transition ${checked ? 'bg-ocean-500' : 'bg-ocean-200'}`}><span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition ${checked ? 'left-5' : 'left-0.5'}`} /></span>
   </button>;
 }
-export function Segmented<T extends string>({ value, options, onChange }: { value: T; options: { id: T; label: string }[]; onChange: (v: T) => void }) {
+export function Segmented<T extends string>({ value, options, onChange }: { value: T; options: { id: T; label: ReactNode }[]; onChange: (v: T) => void }) {
   return <div className="inline-flex rounded-xl p-1" style={{ background: 'rgba(14,165,233,.12)' }}>{options.map(o => <button key={o.id} type="button" onClick={() => onChange(o.id)} className={`rounded-lg px-4 py-2 font-semibold ${value === o.id ? 'bg-white text-ocean-700 shadow' : 'text-ocean-ink2'}`} style={{ minHeight: 40 }}>{o.label}</button>)}</div>;
 }
 export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {

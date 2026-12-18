@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { api, Card, OrderItemLine, Timer, pick, sound, stationQueue, timerValue, useI18n, useNow, useSettings, useToast, type Device, type OrdersData, type Station, type useCatalog } from '@ro/core';
+import { Icon, api, Card, OrderItemLine, Timer, pick, sound, stationQueue, timerValue, useI18n, useNow, useSettings, useToast, type Device, type OrdersData, type Station, type useCatalog } from '@ro/core';
 
 type Cat = ReturnType<typeof useCatalog>;
 export function OrdersScreen({ device, station, c, data }: { device: Device; station?: Station; c: Cat; data: OrdersData }) {
@@ -21,7 +21,7 @@ export function OrdersScreen({ device, station, c, data }: { device: Device; sta
   }, [now]); // eslint-disable-line
 
   async function done(ids: string[], v: boolean) { try { await Promise.all(ids.map(id => api.setItemDone(id, v))); if (v) sound.done(); } catch (e: any) { toast(e.message, 'warn'); } }
-  if (!visible.length) return <div className="flex h-full items-center justify-center"><Card className="p-10 text-center text-xl text-ocean-ink2">🌊 {t('order.noOrders')}</Card></div>;
+  if (!visible.length) return <div className="flex h-full items-center justify-center"><Card className="p-10 text-center text-xl text-ocean-ink2"><Icon n="waves" /> {t('order.noOrders')}</Card></div>;
   const cols = visible.length <= 1 ? 1 : visible.length <= 4 ? 2 : 3;
   return <div className="flex h-full flex-col gap-2">
     {waiting > 0 && <div className="chip chip-warn self-start">+{waiting} {t('order.waiting')}</div>}
@@ -39,9 +39,9 @@ export function OrdersScreen({ device, station, c, data }: { device: Device; sta
           {byStation.size > 0 && <div className="rounded-xl p-2 text-sm" style={{ background: 'rgba(14,165,233,.08)' }}>
             <div className="mb-1 font-semibold text-ocean-ink2">{t('order.others')}</div>
             {[...byStation].map(([sid, list]) => <div key={sid ?? 'x'} className="flex items-center justify-between gap-2"><span className="truncate"><b>{c.cat.stations.find(x => x.id === sid)?.name ?? '—'}:</b> {list.map(i => pick(c.menuById.get(i.menu_item_id)?.names, lang)).join(', ')}</span>
-              <span className={`chip ${list.every(i => i.status === 'done') ? 'chip-ok' : 'chip-warn'}`}>{list.every(i => i.status === 'done') ? `✓ ${t('order.done')}` : t('order.working')}</span></div>)}</div>}
-          {allMineDone ? <button className="btn-ghost" onClick={() => done(items.map(i => i.id), false)}>↩ {t('order.undo')}</button>
-            : <button className="btn-ok !min-h-[56px] !text-xl" onClick={() => done(pendingIds, true)}>✓ {t('order.markDone')}</button>}
+              <span className={`chip ${list.every(i => i.status === 'done') ? 'chip-ok' : 'chip-warn'}`}>{list.every(i => i.status === 'done') ? <><Icon n="check" /> {t('order.done')}</> : t('order.working')}</span></div>)}</div>}
+          {allMineDone ? <button className="btn-ghost" onClick={() => done(items.map(i => i.id), false)}><Icon n="undo" /> {t('order.undo')}</button>
+            : <button className="btn-ok !min-h-[56px] !text-xl" onClick={() => done(pendingIds, true)}><Icon n="check" /> {t('order.markDone')}</button>}
         </Card>;
       })}
     </div></div>;

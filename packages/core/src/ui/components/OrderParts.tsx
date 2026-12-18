@@ -1,3 +1,4 @@
+import { Icon } from './Icon';
 import { useEffect, useState } from 'react';
 import { formatTimer, pick, timerValue } from '../../domain/rules';
 import type { Ingredient, IngredientGroup, Extra, Lang, MenuItem, OrderItem } from '../../domain/types';
@@ -10,7 +11,7 @@ export function useNow(ms = 1000) { const [n, setN] = useState(Date.now()); useE
 export function Timer({ item, now, big }: { item: Pick<OrderItem, 'timer_mode' | 'target_seconds' | 'created_at' | 'done_at'>; now: number; big?: boolean }) {
   const { t } = useI18n(); const v = timerValue(item, now);
   const cls = item.done_at ? 'chip-ok' : v.overdue ? 'chip-warn' : '';
-  return <span className={`chip ${cls} font-mono tabular-nums ${big ? '!text-xl !px-3 !py-1' : ''}`} title={v.overdue ? t('order.overdue') : ''}>⏱ {formatTimer(v.seconds)}</span>;
+  return <span className={`chip ${cls} font-mono tabular-nums ${big ? '!text-xl !px-3 !py-1' : ''}`} title={v.overdue ? t('order.overdue') : ''}><Icon n="timer" /> {formatTimer(v.seconds)}</span>;
 }
 
 export interface Lookups { menuById: Map<string, MenuItem>; ingById: Map<string, Ingredient>; groupById: Map<string, IngredientGroup>; extraById: Map<string, Extra>; ingredientsOf: (id: string) => Ingredient[] }
@@ -27,8 +28,8 @@ export function OrderItemLine({ oi, lk, lang, showPhoto = true, showIngredients 
     {showPhoto && !compact && <Photo path={mi?.photo_path} className="h-20 w-20 shrink-0 rounded-xl" />}
     <div className="min-w-0 flex-1">
       <div className="flex items-start justify-between gap-2"><div className={`font-bold ${compact ? '' : 'text-lg'}`}>{oi.qty > 1 && <span className="mr-1 rounded-lg bg-ocean-500 px-2 text-white">{oi.qty}×</span>}{pick(mi?.names, lang)}</div>{right}</div>
-      {without.length > 0 && <div className="text-sm font-semibold" style={{ color: '#9D174D' }}>🚫 {t('order.without')}: {without.join(', ')}</div>}
-      {extras.length > 0 && <div className="text-sm font-semibold" style={{ color: '#0F766E' }}>➕ {extras.join(', ')}</div>}
+      {without.length > 0 && <div className="text-sm font-semibold" style={{ color: '#9D174D' }}><Icon n="ban" /> {t('order.without')}: {without.join(', ')}</div>}
+      {extras.length > 0 && <div className="text-sm font-semibold" style={{ color: '#0F766E' }}><Icon n="plus" /> {extras.join(', ')}</div>}
       {oi.free_note && <div className="text-sm italic text-ocean-ink2">“{oi.free_note}”</div>}
       {showIngredients && !compact && ings.length > 0 && (asList
         ? <ul className="mt-1 list-inside list-disc text-sm text-ocean-ink2">{ings.map(i => <li key={i.id}>{pick(i.names, lang)}</li>)}</ul>

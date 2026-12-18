@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { api, LoginsManager, Card, Field, Modal, QrCode, Toggle, useI18n, useToast, type Station, type useCatalog } from '@ro/core';
+import { Icon, api, LoginsManager, Card, Field, Modal, QrCode, Toggle, useI18n, useToast, type Station, type useCatalog } from '@ro/core';
 type Cat = ReturnType<typeof useCatalog>;
 /** Control tablete: cod QR de împerechere, redenumire stații, ce preparate merg pe fiecare stație, comenzi vizibile. */
 export function StationsScreen({ c }: { c: Cat }) {
@@ -7,12 +7,12 @@ export function StationsScreen({ c }: { c: Cat }) {
   async function newCode(station: string | null, role: 'kitchen' | 'admin' = 'kitchen') { try { setCode(await api.createPairing(role, station)); } catch (e: any) { toast(e.message, 'warn'); } }
   async function assign(sid: string, itemId: string, on: boolean) { await api.upsert('ro_menu_items', { id: itemId, restaurant_id: c.cat.restaurant!.id, names: c.menuById.get(itemId)!.names, station_id: on ? sid : null }); }
   return <div className="space-y-3">
-    <div className="flex items-center justify-between"><div className="h1">{t('nav.stations')}</div><div className="flex gap-2"><button className="btn-ghost" onClick={() => newCode(null, 'admin')}>💻 {t('app.console')}</button><button className="btn-primary" onClick={() => newCode(null)}>📱 {t('pair.newCode')}</button></div></div>
+    <div className="flex items-center justify-between"><div className="h1">{t('nav.stations')}</div><div className="flex gap-2"><button className="btn-ghost" onClick={() => newCode(null, 'admin')}><Icon n="monitor" /> {t('app.console')}</button><button className="btn-primary" onClick={() => newCode(null)}><Icon n="phone" /> {t('pair.newCode')}</button></div></div>
     <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(300px,1fr))' }}>{c.cat.stations.map(s => { const devs = c.cat.devices.filter(d => d.station_id === s.id && d.role === 'kitchen');
-      return <Card key={s.id} className="space-y-2 p-4"><div className="flex items-center justify-between"><div className="h2">{s.name}</div><button className="btn-soft" onClick={() => setEdit(s)}>✏️</button></div>
+      return <Card key={s.id} className="space-y-2 p-4"><div className="flex items-center justify-between"><div className="h2">{s.name}</div><button className="btn-soft" onClick={() => setEdit(s)}><Icon n="edit" /></button></div>
         <div className="text-sm text-ocean-ink2">{c.cat.menu.filter(m => m.station_id === s.id).length} {t('nav.menu')} · {s.max_visible_orders} {t('nav.orders')}</div>
         {devs.map(d => { const on = Date.now() - +new Date(d.last_seen) < 120000; return <div key={d.id} className="flex items-center justify-between rounded-xl p-2" style={{ background: 'rgba(255,255,255,.55)' }}><span>{d.name ?? d.id.slice(0, 6)} · {d.lang} · v{d.app_version ?? '?'}</span><span className={`chip ${on ? 'chip-ok' : 'chip-warn'}`}>{on ? t('dev.online') : t('dev.offline')}</span></div>; })}
-        <button className="btn-ghost w-full" onClick={() => newCode(s.id)}>📱 {t('pair.newCode')}</button></Card>; })}</div>
+        <button className="btn-ghost w-full" onClick={() => newCode(s.id)}><Icon n="phone" /> {t('pair.newCode')}</button></Card>; })}</div>
     <LoginsManager stations={c.cat.stations} />
     {code && <Modal title={t('pair.newCode')} onClose={() => setCode(null)}><div className="flex flex-col items-center gap-3"><QrCode value={code} size={260} /><div className="font-mono text-2xl font-bold tracking-widest">{code}</div><div className="text-sm text-ocean-ink2">{t('pair.expires')}</div></div></Modal>}
     {edit && <StationEditor c={c} s={edit} onClose={() => setEdit(null)} assign={assign} />}

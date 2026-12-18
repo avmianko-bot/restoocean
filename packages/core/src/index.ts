@@ -20,3 +20,5 @@ export { PairingScreen, QrCode } from './ui/screens/PairingScreen';
 export { SettingsScreen, settingsNavChildren } from './ui/screens/SettingsScreen';
 export { PinGate } from './ui/screens/PinGate';
 export { LoginsManager } from './ui/components/LoginsManager';
+export { Icon, type IconName } from './ui/components/Icon';
+export * from './changelog';

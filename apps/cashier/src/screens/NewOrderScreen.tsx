@@ -1,6 +1,6 @@
 import { Send, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { api, Card, Field, Modal, Photo, Segmented, nextOrderNumber, pick, stockLevel, useI18n, useSession, useToast, type NewOrderLine, type Order, type useCatalog, type MenuItem } from '@ro/core';
+import { Icon, api, Card, Field, Modal, Photo, Segmented, nextOrderNumber, pick, stockLevel, useI18n, useSession, useToast, type NewOrderLine, type Order, type useCatalog, type MenuItem } from '@ro/core';
 type Cat = ReturnType<typeof useCatalog>;
 interface Line extends NewOrderLine { key: number }
 export function NewOrderScreen({ c, orders, onSent }: { c: Cat; orders: Order[]; onSent: () => void }) {
@@ -35,7 +35,7 @@ export function NewOrderScreen({ c, orders, onSent }: { c: Cat; orders: Order[];
       </div></div>
     <Card className="flex w-96 shrink-0 flex-col gap-3 p-4">
       <div className="flex items-center justify-between"><div className="h1">{t('order.number')} #{number ?? '—'}</div>
-        <select className="input !w-24" value={number ?? ''} onChange={e => setNum(+e.target.value)}>{Array.from({ length: max }, (_, i) => i + 1).map(n => <option key={n} value={n} disabled={used.includes(n)}>{n}{used.includes(n) ? ' ✕' : ''}</option>)}</select></div>
+        <select className="input !w-24" value={number ?? ''} onChange={e => setNum(+e.target.value)}>{Array.from({ length: max }, (_, i) => i + 1).map(n => <option key={n} value={n} disabled={used.includes(n)}>{n}{used.includes(n) ? ' ×' : ''}</option>)}</select></div>
       {!number && <div className="chip chip-warn">{t('order.allBusy')}</div>}
       <Field label={t('order.table')}><input className="input" inputMode="numeric" value={table} onChange={e => setTable(e.target.value)} /></Field>
       <div className="min-h-0 flex-1 space-y-2 overflow-auto">{lines.map(l => { const m = c.menuById.get(l.menu_item_id);
@@ -65,7 +65,7 @@ function ItemModal({ m, c, onClose, onAdd }: { m: MenuItem; c: Cat; onClose: () 
       {extras.length > 0 && <div><div className="label">{t('order.extra')}</div><div className="flex flex-wrap gap-2">{extras.map(e => <button key={e.id} className={chip(ex.includes(e.id))} onClick={() => tog(ex, setEx, e.id)}>+ {pick(e.names, lang)}</button>)}</div></div>}
       <div><div className="label">{t('order.station')}</div><div className="flex flex-wrap gap-2"><button className={chip(!st)} onClick={() => setSt('')}>{t('order.stationAuto')}{m.station_id ? ` (${c.cat.stations.find(x => x.id === m.station_id)?.name ?? ''})` : ''}</button>{c.cat.stations.map(x => <button key={x.id} className={chip(st === x.id)} onClick={() => setSt(x.id)}>{x.name}</button>)}</div></div>
       <Field label={t('order.note')}><input className="input" value={note} onChange={e => setNote(e.target.value)} /></Field>
-      <div className="flex flex-wrap items-end gap-3"><Segmented value={mode} options={[{ id: 'down', label: `⏳ ${t('order.timerDown')}` }, { id: 'up', label: `⏱ ${t('order.timerUp')}` }]} onChange={setMode} />
+      <div className="flex flex-wrap items-end gap-3"><Segmented value={mode} options={[{ id: 'down', label: <><Icon n="hourglass" /> {t('order.timerDown')}</> }, { id: 'up', label: <><Icon n="timer" /> {t('order.timerUp')}</> }]} onChange={setMode} />
         <Field label={`${t('menu.prep')}`}><input className="input !w-24" type="number" min={1} value={mins} onChange={e => setMins(+e.target.value)} /></Field></div>
       <button className="btn-primary w-full !min-h-[52px]" onClick={() => onAdd({ menu_item_id: m.id, station_id: st || undefined, qty, removed_ingredient_ids: rmI, removed_group_ids: rmG, extra_ids: ex, free_note: note || undefined, timer_mode: mode, target_seconds: Math.max(1, mins) * 60 })}>{t('order.add')}</button>
     </div></Modal>;

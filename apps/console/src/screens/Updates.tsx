@@ -1,6 +1,6 @@
 import JSZip from 'jszip';
 import { useRef, useState } from 'react';
-import { api, Card, Segmented, Spinner, parseManifest, sha256Hex, uploadRelease, useI18n, useLive, useToast, type Release, type UpdateManifest, type useCatalog } from '@ro/core';
+import { Icon, api, Card, Segmented, Spinner, parseManifest, sha256Hex, uploadRelease, useI18n, useLive, useToast, type Release, type UpdateManifest, type useCatalog } from '@ro/core';
 type Cat = ReturnType<typeof useCatalog>;
 interface Parsed { manifest: UpdateManifest; apk: Blob; fileName: string; sha: string; size: number }
 
@@ -28,23 +28,23 @@ export function Updates({ c }: { c: Cat }) {
       const m = parsed.manifest; const rid = c.cat.restaurant!.id;
       const path = await uploadRelease(rid, m.app, m.version, parsed.apk, parsed.fileName);
       await api.publishRelease({ restaurant_id: rid, target_app: m.app, version: m.version, notes, storage_path: path, sha256: parsed.sha, size_bytes: parsed.size, install_mode: mode, scheduled_at: null }, target === 'all' ? [] : picked);
-      toast(`v${m.version} ✓`, 'ok'); setParsed(null);
+      toast(`v${m.version}`, 'ok'); setParsed(null);
     } catch (e: any) { toast(/duplicate|unique/i.test(e.message) ? 'Versiunea există deja' : e.message, 'warn'); } finally { setBusy(false); }
   }
   const app = parsed?.manifest.app; const devs = c.cat.devices.filter(d => d.role === app);
   return <div className="space-y-4"><div className="h1">{t('nav.updates')}</div>
     <Card className="p-6">
       <div onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) load(f); }} onClick={() => input.current?.click()}
-        className="flex h-40 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-ocean-500/50 text-ocean-ink2 hover:bg-white/50"><div className="text-4xl">📦</div><div className="font-semibold">{t('upd.drop')}</div><div className="text-sm">manifest.json + .apk</div></div>
+        className="flex h-40 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-ocean-500/50 text-ocean-ink2 hover:bg-white/50"><div className="text-4xl"><Icon n="box" /></div><div className="font-semibold">{t('upd.drop')}</div><div className="text-sm">manifest.json + .apk</div></div>
       <input ref={input} type="file" accept=".zip" hidden onChange={e => { const f = e.target.files?.[0]; if (f) load(f); e.target.value = ''; }} />
       {busy && <Spinner />}
-      {parsed && <div className="mt-4 space-y-3"><div className="h2">{t('upd.verify')} ✓</div>
+      {parsed && <div className="mt-4 space-y-3"><div className="h2">{t('upd.verify')} <Icon n="check" /></div>
         <div className="flex flex-wrap gap-2"><span className="chip chip-ok">{parsed.manifest.app}</span><span className="chip">v{parsed.manifest.version}</span><span className="chip">{(parsed.size / 1048576).toFixed(1)} MB</span><span className="chip font-mono">{parsed.sha.slice(0, 12)}…</span></div>
         <textarea className="input" rows={3} value={notes} onChange={e => setNotes(e.target.value)} placeholder="Notițe" />
         <div className="label">{t('upd.target')}</div><Segmented value={target} onChange={setTarget} options={[{ id: 'all', label: t('upd.allDevices') }, { id: 'some', label: '…' }]} />
         {target === 'some' && <div className="flex flex-wrap gap-2">{devs.map(d => <button key={d.id} onClick={() => setPicked(picked.includes(d.id) ? picked.filter(x => x !== d.id) : [...picked, d.id])} className={`rounded-full border px-3 py-1.5 font-semibold ${picked.includes(d.id) ? 'border-teal-300 bg-teal-100' : 'border-ocean-200 bg-white/70'}`}>{d.name ?? d.id.slice(0, 6)} · v{d.app_version}</button>)}</div>}
         <div className="label">{t('upd.mode')}</div><Segmented value={mode} onChange={setMode} options={[{ id: 'device_setting', label: t('upd.useDevice') }, { id: 'force', label: t('upd.force') }]} />
-        <button className="btn-primary !min-h-[52px]" disabled={busy || (target === 'some' && !picked.length)} onClick={publish}>🚀 {t('upd.publish')}</button></div>}
+        <button className="btn-primary !min-h-[52px]" disabled={busy || (target === 'some' && !picked.length)} onClick={publish}><Icon n="rocket" /> {t('upd.publish')}</button></div>}
     </Card>
     <Card className="space-y-2 p-4"><div className="h2">{t('upd.history')}</div>
       {[...(live.data?.rels ?? [])].reverse().map(r => { const sts = (live.data?.st ?? []).filter(s => s.release_id === r.id);

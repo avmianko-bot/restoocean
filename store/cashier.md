@@ -1,0 +1,39 @@
+# RestoOcean Casier · versiunea 1.1.0
+
+Fișier: `RestoOcean-Casier.apk` · ID pachet: `com.restoocean.casier`
+
+## Română
+**Comenzi rapide, direct în bucătărie**
+
+Aplicația casierului: iei comenzi pe masă, preparatele ajung automat la stația potrivită (sau o alegi manual), urmărești progresul în timp real, gestionezi meniul, stocul și conectezi tablete noi prin cod QR sau nume și parolă.
+
+### Ce e nou în 1.1.0
+- Meniuri pliabile cu iconițe monocrome, în stil Ocean Glass
+- Comandă nouă fără ospătar: alegi doar masa
+- Stație automată după preparat sau aleasă manual
+- Conectare tablete cu nume și parolă, pe lângă codul QR
+- Iconiță nouă a aplicației
+
+## Slovenčina
+**Rýchle objednávky priamo do kuchyne**
+
+Aplikácia pre pokladňu: zadávate objednávky podľa stola, jedlá idú automaticky na správnu stanicu (alebo ju vyberiete ručne), sledujete postup v reálnom čase, spravujete menu a zásoby a pripájate nové tablety cez QR kód alebo meno a heslo.
+
+### Ce e nou în 1.1.0
+- Skladacie ponuky s monochromatickými ikonami v štýle Ocean Glass
+- Nová objednávka bez čašníka: vyberiete len stôl
+- Stanica automaticky podľa jedla alebo ručne
+- Pripojenie tabletov menom a heslom popri QR kóde
+- Nová ikona aplikácie
+
+## 简体中文
+**快速下单,直达厨房**
+
+收银员应用:按桌号下单,菜品自动送到对应工位(也可手动选择),实时查看进度,管理菜单和库存,并可通过二维码或用户名密码连接新平板。
+
+### Ce e nou în 1.1.0
+- 可折叠菜单,单色线条图标,Ocean Glass 风格
+- 新订单不再需要服务员,只需选择桌号
+- 按菜品自动分配工位,或手动选择
+- 除二维码外,支持用户名和密码连接平板
+- 全新应用图标

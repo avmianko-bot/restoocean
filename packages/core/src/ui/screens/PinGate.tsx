@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icon';
 import { useState, type ReactNode } from 'react';
 import { hashPin, settings, useSettings } from '../../services/settings';
 import { useI18n } from '../../i18n';
@@ -11,7 +12,7 @@ export function PinGate({ children }: { children: ReactNode }) {
   async function submit(p: string) { if ((await hashPin(p)) === settings.get().pinHash) setOk(true); else { setErr(true); setPin(''); } }
   const press = (d: string) => { const n = (pin + d).slice(0, 4); setPin(n); setErr(false); if (n.length === 4) submit(n); };
   return <div className="flex h-full items-center justify-center"><Card className="w-80 space-y-4 p-6 text-center">
-    <div className="h2">🔒 {t('set.pinLocked')}</div><div className="text-ocean-ink2">{t('set.pinEnter')}</div>
+    <div className="h2"><Icon n="lock" /> {t('set.pinLocked')}</div><div className="text-ocean-ink2">{t('set.pinEnter')}</div>
     <div className="flex justify-center gap-3">{[0, 1, 2, 3].map(i => <span key={i} className={`h-4 w-4 rounded-full ${i < pin.length ? 'bg-ocean-500' : 'bg-ocean-200'}`} />)}</div>
     {err && <div className="text-sm font-medium" style={{ color: '#9D174D' }}>{t('set.pinWrong')}</div>}
     <div className="grid grid-cols-3 gap-2">{['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'].map(k => k === '' ? <span key="e" /> :

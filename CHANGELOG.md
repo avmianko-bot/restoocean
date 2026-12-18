@@ -1,0 +1,11 @@
+# Istoric versiuni
+
+## 1.1.0 (2026-12-18)
+- Toate aplicațiile: meniuri pliabile (categorii și subcategorii), iconițe monocrome în stil linie, bare în stil Ocean Glass, secțiune Setări › Despre cu versiune și „Ce e nou".
+- Iconiță proprie pentru fiecare aplicație (Casier, Bucătărie, Consolă).
+- Conectare tablete cu nume și parolă, pe lângă codul QR; conturile se gestionează din Casier (Stații) și Consolă (Stații și praguri).
+- Casier: comandă nouă fără ospătar; stația se alege automat după preparat sau manual.
+- Bucătărie: nu mai afișează numele ospătarului.
+
+## 1.0.0
+- Prima versiune: Casier, Bucătărie, Consolă.
