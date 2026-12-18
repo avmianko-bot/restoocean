@@ -29,6 +29,8 @@ export interface DeviceSettings { device_id: string; update_mode: 'manual' | 'au
 
 /** Linie de comandă pentru RPC ro_create_order. */
 export interface NewOrderLine {
+  /** Stație aleasă manual; dacă lipsește, preparatul merge automat la stația lui din meniu. */
+  station_id?: string;
   menu_item_id: string; qty: number; removed_ingredient_ids: string[]; removed_group_ids: string[]; extra_ids: string[];
   free_note?: string; timer_mode: 'up' | 'down'; target_seconds: number;
 }
