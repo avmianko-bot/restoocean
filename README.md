@@ -63,8 +63,8 @@ De la versiunea 2.0.0 aplicațiile se actualizează dintr-un buton. Caută singu
 
 **Cum publici o versiune nouă**
 1. Crește `version` în `apps/cashier/package.json` și `apps/kitchen/package.json`; de acolo vin versiunea din aplicații, a installer-ului și a APK-ului. Scrie noutățile în `packages/core/src/changelog.ts`, apoi `node scripts/gen-store.mjs`.
-2. Rulezi manual workflow-ul **Build RestoOcean**. Construiește ambele aplicații, probează pe Windows butonul de actualizare și lasă fișierele într-o versiune privată (draft).
-3. La **Releases** deschizi versiunea privată, îi pui eticheta `v<versiune>` și apeși **Publish release**. În cel mult 3 ore, aplicațiile deschise o găsesc singure; la o pornire nouă, imediat.
+2. Rulezi manual workflow-ul **Build RestoOcean**. Construiește ambele aplicații, probează pe Windows butonul de actualizare și lasă fișierele într-o versiune privată (draft), cu textul din `store/noutati.md`.
+3. La **Releases** deschizi versiunea privată (creionul) și apeși **Publish release**. Până atunci nu o vede nimeni. În cel mult 3 ore, aplicațiile deschise o găsesc singure; la o pornire nouă, imediat.
 
 APK-ul trebuie semnat mereu cu aceeași cheie (secretele `ANDROID_KEYSTORE_B64` și `ANDROID_KEYSTORE_PASSWORD`), altfel Android nu îl instalează peste cel vechi. Tabelul `ro_releases` și bucket-ul `ro-releases` au rămas de la o variantă mai veche și nu mai sunt folosite.
 

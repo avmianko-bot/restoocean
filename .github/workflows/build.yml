@@ -78,6 +78,8 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: store }
       - uses: actions/download-artifact@v4
         with: { path: out }
       - name: Casierul în zip și SHA256
@@ -90,10 +92,10 @@ jobs:
           (cd pack && sha256sum *) > SHA256.txt
           mv SHA256.txt pack/
           echo "VER=$ver" >> "$GITHUB_ENV"
-      - name: Versiune privată (draft) cu fișierele
+      - name: Versiune privată (draft), gata de publicat cu un buton
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v$VER-build.${{ github.run_number }}" pack/* --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" \
-            --title "RestoOcean $VER (build ${{ github.run_number }})" \
-            --notes "Fișiere construite automat din ramura ${{ github.ref_name }}, commit ${GITHUB_SHA::7}. Versiune privată (draft): o văd doar colaboratorii."
+          grep -qF "RestoOcean-Casier-$VER-Windows.zip" store/noutati.md || { echo "store/noutati.md nu e pentru $VER: rulează node scripts/gen-store.mjs"; exit 1; }
+          tag="v$VER"; gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 && tag="$tag-build.${{ github.run_number }}"
+          gh release create "$tag" pack/* --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" --title "RestoOcean $VER" --notes-file store/noutati.md
