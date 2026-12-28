@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ClipboardList, MonitorCog, Package, PlusCircle, Settings, Tag, TrendingUp } from 'lucide-react';
-import { api, I18nProvider, PairingScreen, ReconnectBox, SessionProvider, Shell, Splash, SkeletonCards, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useStockAlerts, useToast, SettingsScreen, navIcon, sound, notifyOrder, useBackgroundService, type Conn, type NavItem } from '@ro/core';
+import { api, I18nProvider, PairingScreen, ReconnectBox, SessionProvider, Shell, Splash, SkeletonCards, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useOutbox, useOutboxSender, useStockAlerts, useToast, SettingsScreen, UpdateBar, WhatsNew, updater, useAutoCopy, navIcon, sound, notifyOrder, useBackgroundService, type Conn, type NavItem } from '@ro/core';
 import { OrdersScreen, closedByHand } from './screens/OrdersScreen';
 import { NewOrderScreen } from './screens/NewOrderScreen';
 import { StationsScreen } from './screens/StationsScreen';
@@ -8,6 +8,8 @@ import { StockScreen } from './screens/StockScreen';
 import { LabelsScreen } from './screens/LabelsScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
 import { SetupGuide } from './screens/SetupGuide';
+import { Backups } from './screens/Backups';
+import { TabletBar } from './TabletBar';
 import { version as APP_VERSION } from '../package.json';   // o singură sursă: aceeași versiune pe ecran și în installer
 
 export default function App() {
@@ -29,6 +31,10 @@ function Main() {
   const conn: Conn = c.conn === 'online' && o.conn === 'online' ? 'online' : 'offline';
   useBackgroundService(t('app.cashier'), t('notif.running'));
   useStockAlerts(c.cat.stock, c.cat.menu, lang, toast, t, tab === 'stock');
+  const waiting = useOutbox(); useOutboxSender((w, tooLate) => toast(t(tooLate ? 'wait.late' : 'wait.sent', { n: w.number }), tooLate ? 'warn' : 'ok'));   // comenzile scrise fără internet pleacă singure, de pe orice ecran
+  useAutoCopy(device!, c.data, conn === 'online'); useEffect(() => updater.start('cashier', APP_VERSION), []);
+  const missing = c.data ? c.cat.menu.filter(m => m.active && !c.cat.stock.some(s => s.menu_item_id === m.id)).map(m => m.id).join() : '';
+  useEffect(() => { if (missing) api.ensureStockRows(missing.split(','), device!.restaurant_id).catch(() => {}); }, [missing]); // eslint-disable-line -- produsele vechi, fără rând în stoc, nu s-ar putea opri cu „S-a terminat”
   const prevComplete = useRef<Set<string> | null>(null);
   useEffect(() => { // notificare blândă când o comandă devine completă (prima încărcare nu notifică); „Servită” o închide direct din notificare
     if (!o.data) return;
@@ -38,13 +44,13 @@ function Main() {
     prevComplete.current = now;
   }, [o.data?.orders]); // eslint-disable-line
   if ((c.loading || o.loading) && !c.data) return <Splash />;
-  const active = o.data?.orders.length ?? 0;
+  const active = (o.data?.orders.length ?? 0) + waiting.length;
   const nav: NavItem[] = [
       { id: 'orders', icon: <ClipboardList {...navIcon} />, label: t('nav.orders'), badge: active, group: t('nav.grp.serve'), pin: true }, { id: 'new', icon: <PlusCircle {...navIcon} />, label: t('nav.newOrder'), group: t('nav.grp.serve'), pin: true },
       { id: 'stock', icon: <Package {...navIcon} />, label: t('nav.stock'), group: t('nav.grp.admin'), pin: true }, { id: 'labels', icon: <Tag {...navIcon} />, label: t('nav.labels'), group: t('nav.grp.admin') },
       { id: 'stations', icon: <MonitorCog {...navIcon} />, label: t('nav.stations'), group: t('nav.grp.admin') }, { id: 'history', icon: <TrendingUp {...navIcon} />, label: t('nav.history'), group: t('nav.grp.admin') },
       { id: 'settings', icon: <Settings {...navIcon} />, label: t('nav.settings'), group: t('nav.settings') }];
-  return <Shell title={c.cat.restaurant?.name ?? t('app.cashier')} active={tab} onNav={setTab} conn={conn}
+  return <Shell title={c.cat.restaurant?.name ?? t('app.cashier')} active={tab} onNav={setTab} conn={conn} offline={t('common.offline')} top={<><UpdateBar /><TabletBar c={c} /><WhatsNew kind="cashier" version={APP_VERSION} /></>}
     nav={nav} arrangeable footer={<div className="px-2 pb-1 pt-0.5 text-xs text-ocean-ink2">{t('app.cashier')} · v{APP_VERSION}</div>}>
     {tab === 'orders' && !o.data && <SkeletonCards n={3} />}
     {tab === 'orders' && o.data && <div className="space-y-3"><SetupGuide c={c} orders={o.data.orders} onGo={setTab} /><OrdersScreen c={c} data={o.data} /></div>}
@@ -53,6 +59,6 @@ function Main() {
     {tab === 'stock' && <StockScreen c={c} />}
     {tab === 'labels' && <LabelsScreen c={c} />}
     {tab === 'history' && <HistoryScreen c={c} />}
-    {tab.startsWith('settings') && <SettingsScreen kind="cashier" barItems={nav} device={device!} appVersion={APP_VERSION} conn={conn} onRePair={reload} navArrange backupData={() => ({ orders: o.data?.orders ?? [], stock: c.cat.stock })} />}
+    {tab.startsWith('settings') && <SettingsScreen kind="cashier" barItems={nav} device={device!} appVersion={APP_VERSION} conn={conn} onRePair={reload} restaurant={c.cat.restaurant} backup={<Backups c={c} device={device!} />} />}
   </Shell>;
 }

@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
-import { ChefHat, Package, Settings, TrendingUp } from 'lucide-react';
-import { I18nProvider, PairingScreen, ReconnectBox, SessionProvider, Shell, Splash, SkeletonCards, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useStockAlerts, useToast, SettingsScreen, navIcon, sound, notifyOrder, useBackgroundService, type Conn, type NavItem } from '@ro/core';
+import { useEffect, useState } from 'react';
+import { BellRing, ChefHat, Package, Settings, TrendingUp } from 'lucide-react';
+import { I18nProvider, PairingScreen, ReconnectBox, SessionProvider, Shell, Splash, SkeletonCards, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useStockAlerts, useToast, SettingsScreen, UpdateBar, WhatsNew, updater, navIcon, useBackgroundService, type Conn, type NavItem } from '@ro/core';
 import { OrdersScreen } from './screens/OrdersScreen';
 import { StockScreen } from './screens/StockScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
+import { useFresh } from './useFresh';
 import { version as APP_VERSION } from '../package.json';   // o singură sursă: aceeași versiune pe ecran și în APK
 
 
@@ -27,30 +28,23 @@ function Main() {
   const conn: Conn = c.conn === 'online' && o.conn === 'online' ? 'online' : 'offline';
   const station = c.cat.stations.find(x => x.id === device!.station_id);
   const myMenu = c.cat.menu.filter(m => m.active && m.station_id === device!.station_id);
-  useBackgroundService(station?.name ?? t('app.kitchen'), t('notif.running'));
+  useBackgroundService(station?.name ?? t('app.kitchen'), t('notif.running')); useEffect(() => updater.start('kitchen', APP_VERSION), []);
   const mine = c.cat.devices.find(d => d.id === device!.id); const moved = !!mine && (mine.station_id !== device!.station_id || mine.role !== device!.role);
   useEffect(() => { if (moved) reload(); }, [moved]); // eslint-disable-line -- Casierul a mutat sau a scos tableta: ecranul se schimbă singur, fără repornire
-  const seenNew = useRef<Set<string> | null>(null);
-  useEffect(() => {
-    if (!o.data) return;
-    const ids = new Set(o.data.items.filter(i => i.station_id === device!.station_id && i.status === 'pending').map(i => i.order_id));
-    if (seenNew.current) for (const id of ids) if (!seenNew.current.has(id) && document.visibilityState !== 'visible') { const ord = o.data.orders.find(z => z.id === id); notifyOrder(t('notif.new'), ord ? `#${ord.number}${ord.table_label ? ' · ' + ord.table_label : ''}` : ''); }
-    seenNew.current = ids;
-  }, [o.data]); // eslint-disable-line
+  const { fresh, touch } = useFresh(o.data, device!.station_id!, station?.max_visible_orders ?? 9);
   useStockAlerts(c.cat.stock.filter(x => myMenu.some(m => m.id === x.menu_item_id)), c.cat.menu, lang, toast, t, tab === 'stock');
   const newLabels = c.data && o.data?.items.flatMap(i => [...i.removed_ingredient_ids, ...i.extra_ids]).filter(id => !c.labelById.has(id)).join();
   useEffect(() => { if (newLabels) c.refetch(); }, [newLabels]); // eslint-disable-line -- comanda are o etichetă pe care tableta încă nu o știe: fără reîncărcare, bucătarul nu ar vedea „FĂRĂ CEAPĂ”
   if ((c.loading || o.loading) && !c.data) return <Splash />;
   const pending = o.data ? new Set(o.data.items.filter(i => i.station_id === device!.station_id && i.status === 'pending').map(i => i.order_id)).size : 0;
   const nav: NavItem[] = [{ id: 'orders', pin: true, icon: <ChefHat {...navIcon} />, label: t('nav.orders'), badge: pending }, { id: 'stock', pin: true, icon: <Package {...navIcon} />, label: t('nav.stock') }, { id: 'history', pin: true, icon: <TrendingUp {...navIcon} />, label: t('nav.history') }, { id: 'settings', pin: true, icon: <Settings {...navIcon} />, label: t('nav.settings') }];
-  return <Shell title={station?.name ?? t('app.kitchen')} active={tab} onNav={setTab} conn={conn}
+  return <Shell title={station?.name ?? t('app.kitchen')} active={tab} onNav={setTab} conn={conn} offline={t('common.offlineKitchen')} top={<><UpdateBar /><WhatsNew kind="kitchen" version={APP_VERSION} quiet /></>}
     nav={nav} portraitBar>
     {tab === 'orders' && !o.data && <SkeletonCards n={3} />}
-    {tab === 'orders' && o.data && <OrdersScreen device={device!} station={station} c={c} data={o.data} />}
+    {tab !== 'orders' && fresh.size > 0 && <button className="btn-ok btn-lg mb-3 w-full" onClick={() => setTab('orders')}><BellRing size={22} strokeWidth={2} /> {t('notif.new')}: {o.data!.orders.filter(x => fresh.has(x.id)).map(x => `#${x.number}`).join(', ')}</button>}
+    {tab === 'orders' && o.data && <OrdersScreen device={device!} station={station} c={c} data={o.data} fresh={fresh} onTouch={touch} />}
     {tab === 'stock' && <StockScreen stationId={device!.station_id!} c={c} />}
     {tab === 'history' && <HistoryScreen stationId={device!.station_id!} c={c} />}
-    {tab.startsWith('settings') && <SettingsScreen kind="kitchen" barItems={nav} device={device!} appVersion={APP_VERSION} conn={conn} onRePair={reload}
-      backupData={() => ({ orders: o.data?.orders ?? [], stock: c.cat.stock })} />}
+    {tab.startsWith('settings') && <SettingsScreen kind="kitchen" barItems={nav} device={device!} appVersion={APP_VERSION} conn={conn} onRePair={reload} />}
   </Shell>;
 }
-void sound;

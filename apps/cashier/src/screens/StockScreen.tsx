@@ -1,5 +1,5 @@
-import { ArrowLeft, ListTree, Plus, Search } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, Ban, ListTree, Plus, Search, Undo2 } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
 import { Icon, api, Card, EmptyState, QtyStepper, LANG_FLAGS, cleanCode, compareCode, completeNames, haptic, nextFreeCode, numberCooks, pick, stockLevel, useI18n, useToast, type Cook, type Lang, type MenuItem, type StockRow, type useCatalog } from '@ro/core';
 import { EntryBar, type EntryBox } from './EntryBar';
 import { CategoryList } from './CategoryList';
@@ -13,11 +13,9 @@ type Cat = ReturnType<typeof useCatalog>;
 export function StockScreen({ c }: { c: Cat }) {
   const { t, lang } = useI18n(); const [cats, setCats] = useState(false); const [edit, setEdit] = useState<{ id: string; qty?: boolean } | null>(null);
   const [q, setQ] = useState(''); const [onlyLow, setOnlyLow] = useState(false);
-  const cooks = useMemo(() => numberCooks(c.cat.stations), [c.cat.stations]); const rid = c.cat.restaurant!.id;
+  const cooks = useMemo(() => numberCooks(c.cat.stations), [c.cat.stations]);
   const products = useMemo(() => c.cat.menu.filter(m => m.active).sort((a, b) => compareCode(a, b) || a.sort - b.sort), [c.cat.menu]);
   const stock = useMemo(() => new Map(c.cat.stock.map(s => [s.menu_item_id, s])), [c.cat.stock]);
-  const missing = products.filter(m => !stock.has(m.id)).map(m => m.id).join(',');   // produse vechi, fără rând în stoc
-  useEffect(() => { if (missing) api.ensureStockRows(missing.split(','), rid).catch(() => {}); }, [missing, rid]);
   const levelOf = (m: MenuItem) => { const s = stock.get(m.id); return s ? stockLevel(s) : 'ok'; };
   const low = products.filter(m => levelOf(m) !== 'ok'); const find = q.trim().toLowerCase();
   const shown = (onlyLow && low.length ? low : products).filter(m => !find || m.code?.toLowerCase().startsWith(find) || Object.values(m.names).some(n => n?.toLowerCase().includes(find)));
@@ -41,12 +39,13 @@ export function StockScreen({ c }: { c: Cat }) {
 }
 
 function ProductRow({ m, s, cook, kitchenLangs, refetch, onEdit }: { m: MenuItem; s?: StockRow; cook?: Cook; kitchenLangs: Lang[]; refetch: () => Promise<void>; onEdit: (qty?: boolean) => void }) {
-  const { t, lang } = useI18n(); const lvl = s ? stockLevel(s) : 'ok';
-  return <Card className="flex flex-wrap items-center gap-x-3 gap-y-2 p-2.5">
+  const { t, lang } = useI18n(); const toast = useToast(); const lvl = s ? stockLevel(s) : 'ok';
+  return <Card className={`flex flex-wrap items-center gap-x-3 gap-y-2 p-2.5 ${s?.stopped ? 'st-off' : ''}`}>
     <span className="prod-code">{m.code ?? '?'}</span>
     <button className="min-w-[8rem] flex-1 text-left" onClick={() => onEdit()}><span className="block text-lg font-bold leading-tight">{pick(m.names, lang)}</span>
       <span className="flex flex-wrap gap-x-3 text-sm text-ocean-ink2">{kitchenLangs.map(l => <span key={l} title={t('menu.kitchenSees')}>{LANG_FLAGS[l]} {pick({ [l]: m.names[l] } as any, l)}</span>)}{cook && <span className="font-semibold text-ocean-700">→ {cook.name}</span>}</span></button>
-    {lvl !== 'ok' && <span className="chip chip-warn shrink-0">{t(lvl === 'out' ? 'stock.out' : 'stock.low')}</span>}
+    {lvl !== 'ok' && !s?.stopped && <span className="chip chip-warn shrink-0">{t(lvl === 'out' ? 'stock.out' : 'stock.low')}</span>}
+    <button className={`${s?.stopped ? 'btn-ok' : 'btn-ghost'} shrink-0`} disabled={!s} onClick={() => { haptic.tap(); api.setStopped(m.id, !s!.stopped).then(refetch).catch(e => toast(e.message, 'warn')); }}>{s?.stopped ? <><Undo2 size={18} strokeWidth={1.9} /> {t('stock.back')}</> : <><Ban size={18} strokeWidth={1.9} /> {t('stock.stop')}</>}</button>
     <div className="flex justify-end max-md:order-last max-md:w-full">{s?.tracked ? <QtyStepper value={s.qty} onDelta={d => api.stockAdd(m.id, d).then(refetch)} onSet={n => api.stockSet(m.id, n).then(refetch)} />
       : <button className="btn-ghost" title={t('prod.countHint')} onClick={() => onEdit(true)}>{t('prod.notCounted')}</button>}</div>
     <button className="btn-soft !px-3" aria-label={t('common.edit')} title={t('common.edit')} onClick={() => onEdit()}><Icon n="edit" /></button>

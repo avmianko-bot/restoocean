@@ -34,7 +34,6 @@ body { margin: 0; color: var(--ink); font-size: 1rem; -webkit-font-smoothing: an
 @layer components {
   .glass { background: var(--glass); backdrop-filter: blur(var(--blur)); -webkit-backdrop-filter: blur(var(--blur));
     border: 1px solid var(--glass-border); border-radius: 1.25rem; box-shadow: var(--shadow); }
-  .no-blur .glass { background: var(--glass-solid); backdrop-filter: none; }
   .glass-solid { background: var(--glass-solid) !important; }
   .surface { background: var(--surface); }
   .toast-info { background: linear-gradient(var(--soft-bg), var(--soft-bg)), var(--glass-solid) !important; color: var(--soft-fg); }
@@ -76,6 +75,13 @@ body { margin: 0; color: var(--ink); font-size: 1rem; -webkit-font-smoothing: an
   .tag-chip-on b, .tag-chip-on i { background: rgba(12,39,64,.09); }
   .tag-chip-on [aria-pressed=true] i { background: #0a0a0b; color: #fff; } .tag-chip-on [aria-pressed=true] + button i { color: #0a0a0b; }
   .tag-chip-on button:last-child[aria-pressed=true] i { background: #15803d; }
+  .pack-tag { @apply inline-flex shrink-0 items-center gap-[.35em] whitespace-nowrap rounded-[.5em] px-[.55em] py-[.12em] text-sm font-extrabold uppercase leading-normal; background: #ffd23f; color: #2a1d00; }
+  .pack-row { @apply flex min-h-[44px] w-full items-center gap-2.5 rounded-xl px-3 font-semibold transition active:scale-[.99]; background: var(--soft-bg); color: var(--ink); border: 1px solid var(--glass-border); }
+  .pack-row:hover { background: linear-gradient(var(--hover), var(--hover)), var(--soft-bg); }
+  .pack-row kbd { @apply inline-flex h-[26px] min-w-[26px] items-center justify-center rounded-md text-sm font-bold; background: var(--soft-bg); color: var(--ink2); border: 1px solid var(--glass-border); }
+  .pack-small { @apply min-h-[30px] gap-1 rounded-lg px-1.5 text-sm; container-type: inline-size; } .pack-small svg { width: 1.15em; height: 1.15em; } .pack-small > span { white-space: nowrap; } .pack-small kbd { @apply h-[1.36em] min-w-[1.36em] rounded text-xs; }
+  @container (max-width: 8.9em) { .pack-small svg:first-child { display: none; } }   /* loc puțin: rămâne doar textul */
+  .pack-row-on, .pack-row-on:hover { background: #ffd23f; color: #2a1d00; border-color: #ffd23f; }
   .label { @apply text-sm font-semibold mb-1 block; color: var(--ink2); }
   .chip { @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-semibold; background: var(--soft-bg); color: var(--soft-fg); }
   .chip-warn { background: var(--warn-bg); color: var(--warn-fg); }
@@ -106,8 +112,12 @@ body { margin: 0; color: var(--ink); font-size: 1rem; -webkit-font-smoothing: an
   .set-card-on .set-ico { background: rgba(255,255,255,.22); color: #fff; }
   .h1 { @apply text-2xl font-extrabold tracking-tight; color: var(--ink); } .h2 { @apply text-lg font-bold; color: var(--ink); }
   /* stări de comandă, aceleași în toate aplicațiile: nou / în lucru / întârziat / gata */
-  .st-new { box-shadow: 0 0 0 2px rgba(45,212,191,.75), var(--shadow); animation: newPulse 1.8s ease-in-out 4; }
+  .st-new { box-shadow: 0 0 0 2px rgba(45,212,191,.75), var(--shadow); animation: newPulse 1.8s ease-in-out infinite; }
+  .total-strip { @apply flex min-h-[40px] min-w-0 flex-1 items-center gap-x-4 overflow-x-auto whitespace-nowrap rounded-xl px-3 text-left font-semibold; background: var(--surface); border: 1px solid var(--glass-border); color: var(--ink); scrollbar-width: none; } .total-strip b { @apply text-ocean-700; }
   .st-late { box-shadow: 0 0 0 2px rgba(244,114,182,.8), var(--shadow); }
+  .sale-bar { @apply absolute inset-y-0 left-0; background: rgb(var(--ac1) / .14); }
+  .st-wait { box-shadow: 0 0 0 2px #f0b429, var(--shadow); }
+  .st-off > :not(.btn-ok) { opacity: .5; }
   .st-ready { box-shadow: 0 0 0 2px rgba(20,184,166,.8), var(--shadow); }
   .progress { height: 6px; border-radius: 999px; background: var(--soft-bg); overflow: hidden; }
   .progress > i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, rgb(var(--ac0)), rgb(var(--ac2))); transition: width .4s ease; }

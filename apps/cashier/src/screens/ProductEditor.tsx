@@ -1,6 +1,6 @@
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
-import { Icon, api, cleanCode, Confirm, Field, Modal, NamesForm, pick, updateNames, useI18n, useToast, type Cook, type MenuItem, type Names, type useCatalog } from '@ro/core';
+import { Icon, api, cleanCode, Confirm, Field, Modal, NamesForm, NO_OWN_TIME, ownTime, pick, updateNames, useI18n, useToast, type Cook, type MenuItem, type Names, type useCatalog } from '@ro/core';
 type Cat = ReturnType<typeof useCatalog>;
 
 /** Un produs existent: nume, cod, stoc și (dacă sunt mai mulți) bucătarul. Categoria, timpul și pragul de anunț stau sub „Mai multe opțiuni”. */
@@ -8,7 +8,7 @@ export function ProductEditor({ c, m, cooks, focusQty, onClose }: { c: Cat; m: M
   const { t, lang } = useI18n(); const toast = useToast(); const rid = c.cat.restaurant!.id;
   const [s] = useState(() => c.cat.stock.find(x => x.menu_item_id === m.id)); const hadQty = s?.tracked ? String(s.qty) : '';   // stocul de la deschidere: dacă nu-l schimbi, nu se rescrie (între timp poate a scăzut la „Gata”)
   const [names, setNames] = useState<Partial<Names>>(m.names); const [code, setCode] = useState(m.code ?? ''); const [qty, setQty] = useState(hadQty);
-  const [cook, setCook] = useState(m.station_id); const [category, setCategory] = useState(m.category_id); const [mins, setMins] = useState(Math.round(m.prep_seconds / 60)); const [low, setLow] = useState(s?.low_threshold ?? 5);
+  const [cook, setCook] = useState(m.station_id); const [category, setCategory] = useState(m.category_id); const [mins, setMins] = useState(m.prep_seconds === NO_OWN_TIME ? 0 : Math.round(m.prep_seconds / 60)); /* 0 = ca la toate comenzile */ const [low, setLow] = useState(s?.low_threshold ?? 5);
   const [more, setMore] = useState(false); const [del, setDel] = useState(false); const [busy, setBusy] = useState(false);
   const owner = c.cat.menu.find(x => x.code === code && x.id !== m.id);
   const badCode = !code ? t('menu.codeNeeded') : owner ? t('menu.codeTaken', { code, name: pick(owner.names, lang) }) : null; const problem = badCode ?? (!names[lang]?.trim() ? t('menu.nameNeeded') : null);
@@ -16,7 +16,7 @@ export function ProductEditor({ c, m, cooks, focusQty, onClose }: { c: Cat; m: M
     if (busy || problem) return; setBusy(true);
     try {
       const full = await updateNames(names, lang, m.names);
-      await api.saveProduct({ ...m, names: full.names, code, station_id: cook, category_id: category, prep_seconds: Math.max(1, mins || 1) * 60 },
+      await api.saveProduct({ ...m, names: full.names, code, station_id: cook, category_id: category, prep_seconds: mins > 0 ? ownTime(mins) : NO_OWN_TIME },
         { ...(qty !== hadQty ? { qty: qty ? +qty : null } : {}), ...(low !== (s?.low_threshold ?? 5) ? { low_threshold: low } : {}) }, rid);
       if (full.failed.length) toast(t('prod.untranslated', { name: names[lang]!.trim() }), 'info');
       onClose();
@@ -35,7 +35,7 @@ export function ProductEditor({ c, m, cooks, focusQty, onClose }: { c: Cat; m: M
       <div><button className="flex min-h-[44px] w-full items-center justify-between rounded-2xl px-3.5 text-left font-semibold surface" onClick={() => setMore(o => !o)} aria-expanded={more}>{t('menu.moreOptions')}<ChevronDown size={18} strokeWidth={2} className={`transition-transform ${more ? 'rotate-180' : ''}`} /></button>
         {more && <div className="card-in mt-3 space-y-4">
           {c.cat.categories.length > 0 && <Field label={t('menu.category')}><select className="input" value={category ?? ''} onChange={e => setCategory(e.target.value || null)}><option value="">—</option>{c.cat.categories.map(k => <option key={k.id} value={k.id}>{pick(k.names, lang)}</option>)}</select></Field>}
-          <div className="flex flex-wrap gap-3"><div className="min-w-[10rem] flex-1"><Field label={t('menu.prep')}><input className="input" type="number" min={1} value={mins || ''} onChange={e => setMins(+e.target.value)} /></Field></div>
+          <div className="flex flex-wrap gap-3"><div className="min-w-[10rem] flex-1"><Field label={t('menu.prep')}><input className="input" type="number" min={1} placeholder={String(c.cat.restaurant?.late_minutes ?? 20)} value={mins || ''} onChange={e => setMins(Math.max(0, Math.round(+e.target.value || 0)))} /></Field></div>
             <div className="min-w-[10rem] flex-1"><Field label={t('prod.warnAt')}><input className="input" type="number" min={0} value={low} onChange={e => setLow(Math.max(0, Math.round(+e.target.value || 0)))} /></Field></div></div></div>}</div>
     </div>
   </Modal>

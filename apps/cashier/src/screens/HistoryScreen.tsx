@@ -1,16 +1,11 @@
-import { Icon, api, Card, EmptyState, Segmented, SkeletonCards, numberCooks, pick, useI18n, useLive, type useCatalog } from '@ro/core';
+import { SalesScreen, numberCooks, useI18n, type useCatalog } from '@ro/core';
 import { useState } from 'react';
 type Cat = ReturnType<typeof useCatalog>;
-/** Total (toți bucătarii) sau pe bucătar; ce au gătit bucătarii șterși rămâne într-un card separat. */
+/** Ce s-a vândut într-o perioadă: total (toți bucătarii) sau doar un bucătar; ce au gătit bucătarii șterși se vede separat. */
 export function HistoryScreen({ c }: { c: Cat }) {
-  const { t, lang } = useI18n(); const [mode, setMode] = useState<'total' | 'station'>('total');
-  const h = useLive(['ro_order_items'], async () => ({ total: await api.historyTotal(), by: await api.historyByStation() }));
-  const today = new Date().toISOString().slice(0, 10);
-  const sum = (rows: { menu_item_id: string; total: number; day: string }[]) => { const m = new Map<string, { all: number; today: number }>(); rows.forEach(r => { const a = m.get(r.menu_item_id) ?? { all: 0, today: 0 }; a.all += r.total; if (r.day === today) a.today += r.total; m.set(r.menu_item_id, a); }); return [...m].sort((a, b) => b[1].all - a[1].all); };
-  const by = h.data?.by ?? []; const cooks = numberCooks(c.cat.stations); const gone = by.filter(r => !cooks.some(k => k.id === r.station_id));
-  const Row = ({ id, a }: { id: string; a: { all: number; today: number } }) => <div className="flex items-center justify-between rounded-xl p-3 surface"><b>{pick(c.menuById.get(id)?.names, lang)}</b><span><b className="text-xl text-ocean-700">{a.today}</b> {t('hist.today')} · <b className="text-xl">{a.all}</b> {t('hist.all')}</span></div>;
-  return <div className="space-y-3"><div className="flex items-center justify-between"><div className="h1">{t('nav.history')}</div><Segmented value={mode} onChange={setMode} options={[{ id: 'total', label: t('hist.total') }, { id: 'station', label: t('hist.byStation') }]} /></div>
-    {!h.data ? <SkeletonCards n={3} h="h-20" /> : mode === 'total' ? (h.data.total.length ? <Card className="space-y-2 p-4">{sum(h.data.total).map(([id, a]) => <Row key={id} id={id} a={a} />)}</Card> : <EmptyState icon={<Icon n="hourglass" size={38} />} title={t('common.none')} hint={t('empty.history')} />)
-      : <>{cooks.map(k => <Card key={k.id} className="space-y-2 p-4"><div className="h2 flex items-center gap-2"><span className="cook-no">{k.n}</span>{k.name}</div>{sum(by.filter(r => r.station_id === k.id)).map(([id, a]) => <Row key={id} id={id} a={a} />)}</Card>)}
-        {gone.length > 0 && <Card className="space-y-2 p-4"><div className="h2">{t('stn.gone')}</div>{sum(gone).map(([id, a]) => <Row key={id} id={id} a={a} />)}</Card>}</>}</div>;
+  const { t } = useI18n(); const [who, setWho] = useState('all'); const cooks = numberCooks(c.cat.stations);
+  const known = new Set(cooks.map(k => k.id));
+  return <SalesScreen c={c} only={who === 'all' ? undefined : r => (who === 'gone' ? !r.station_id || !known.has(r.station_id) : r.station_id === who)}
+    filter={rows => { const gone = rows.some(r => !r.station_id || !known.has(r.station_id)); return cooks.length < 2 && !gone ? null
+      : <div className="flex flex-wrap gap-1.5">{[{ id: 'all', n: null, name: t('hist.total') }, ...cooks, ...(gone ? [{ id: 'gone', n: null, name: t('stn.gone') }] : [])].map(k => <button key={k.id} className={`cook-chip ${k.n == null ? '!pl-3' : ''} ${who === k.id ? 'cook-chip-on' : ''}`} aria-pressed={who === k.id} onClick={() => setWho(k.id)}>{k.n != null && <span className="cook-no">{k.n}</span>}<span className="min-w-0 truncate">{k.name}</span></button>)}</div>; }} />;
 }

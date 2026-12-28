@@ -1,6 +1,7 @@
+import { ShoppingBag } from 'lucide-react';
 import { Icon } from './Icon';
 import { useEffect, useState, type ReactNode } from 'react';
-import { formatTimer, pick, timerValue } from '../../domain/rules';
+import { dishName, formatTimer, pick, timerValue } from '../../domain/rules';
 import type { Label, Lang, Marked, MenuItem, OrderItem, Sign } from '../../domain/types';
 import { useI18n } from '../../i18n';
 
@@ -25,12 +26,16 @@ export function LabelTags({ of, byId, lang, big, onRemove }: { of: Marked; byId:
   return <>{of.removed_ingredient_ids.map(tag('-'))}{of.extra_ids.map(tag('+'))}</>;
 }
 
+/** Semnul „La pachet” de pe o comandă, pe galben, ca să se vadă de departe. */
+export function TakeawayTag({ className = '' }: { className?: string }) { const { t } = useI18n(); return <span className={`pack-tag ${className}`}><ShoppingBag size="1.15em" strokeWidth={2.2} />{t('order.takeaway')}</span>; }
+
 export interface Lookups { menuById: Map<string, MenuItem>; labelById: Map<string, Label> }
 
 /** Un produs dintr-o comandă, în limba tabletei: câte porții, numele, etichetele albe și mențiunea; `right` = butonul lui. Mărimile sunt în `em`, ca să se micșoreze împreună cu comanda. */
-export function OrderItemLine({ oi, lk, lang, right }: { oi: OrderItem; lk: Lookups; lang: Lang; right?: ReactNode }) {
+export function OrderItemLine({ oi, lk, lang, later, right }: { oi: OrderItem; lk: Lookups; lang: Lang; /** adăugat la o comandă care era deja la bucătar */ later?: boolean; right?: ReactNode }) {
+  const { t } = useI18n();
   return <div className="flex items-center justify-between gap-2">
-    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-[.6em] gap-y-[.25em]"><div className="min-w-0 max-w-full break-words text-[1.15em] font-bold leading-tight">{oi.qty > 1 && <span className="mr-[.35em] rounded-[.4em] bg-ocean-500 px-[.35em] text-white">{oi.qty}×</span>}{pick(lk.menuById.get(oi.menu_item_id)?.names, lang)}</div>
+    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-[.6em] gap-y-[.25em]"><div className="min-w-0 max-w-full break-words text-[1.15em] font-bold leading-tight">{oi.qty > 1 && <span className="mr-[.35em] rounded-[.4em] bg-ocean-500 px-[.35em] text-white">{oi.qty}×</span>}{dishName(oi, lk.menuById, lang)}{later && <span className="ml-[.45em] inline-block rounded-[.4em] bg-teal-700 px-[.4em] align-middle text-[.68em] font-extrabold text-white">{t('order.added')}</span>}</div>
       <LabelTags big of={oi} byId={lk.labelById} lang={lang} />
       {oi.free_note && <div className="text-[max(12px,.9em)] italic leading-tight text-ocean-ink2">“{oi.free_note}”</div>}</div>
     {right && <div className="flex shrink-0 items-center gap-2">{right}</div>}

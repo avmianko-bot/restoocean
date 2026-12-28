@@ -21,6 +21,16 @@ jobs:
           name: RestoOcean-Casier-exe
           path: apps/cashier/release/RestoOcean-Casier-Setup-*.exe
           if-no-files-found: error
+      # La rulare manuală: butonul „Actualizează”, probat pe Windows. Casierul de acum se actualizează singur la unul de probă, cu un număr mai mare.
+      - name: Casierul de probă, cu o versiune mai nouă
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: apps/cashier
+        run: npx electron-builder --win nsis --x64 --publish never -c.extraMetadata.version=99.0.0 -c.directories.output=release-proba
+      - name: Proba butonului „Actualizează”
+        if: github.event_name == 'workflow_dispatch'
+        timeout-minutes: 12
+        shell: bash
+        run: node scripts/proba-actualizare.mjs apps/cashier/release/RestoOcean-Casier-Setup-*.exe apps/cashier/release-proba/RestoOcean-Casier-Setup-99.0.0.exe
 
   android-apk:
     runs-on: ubuntu-latest
@@ -58,7 +68,8 @@ jobs:
           path: release/RestoOcean-${{ matrix.name }}.apk
           if-no-files-found: error
 
-  # La rulare manuală: adună fișierele într-o versiune privată (draft), vizibilă doar colaboratorilor, cu Casierul deja în zip.
+  # La rulare manuală: adună fișierele într-o versiune privată (draft), vizibilă doar colaboratorilor. Când e făcută publică, aplicațiile o găsesc singure:
+  # Casierul ia programul de instalare (.exe), tableta fișierul .apk. Casierul în zip e pentru prima instalare.
   draft-release:
     if: github.event_name == 'workflow_dispatch'
     needs: [cashier-exe, android-apk]
@@ -74,8 +85,8 @@ jobs:
           exe=$(ls out/RestoOcean-Casier-exe/RestoOcean-Casier-Setup-*.exe)
           ver=$(basename "$exe" .exe | sed 's/.*Setup-//')
           zip -j "pack/RestoOcean-Casier-$ver-Windows.zip" "$exe"
-          cp out/RestoOcean-Bucatarie-apk/RestoOcean-Bucatarie.apk pack/
-          (sha256sum "$exe"; cd pack && sha256sum *) | sed -E 's#  .*/#  #' > SHA256.txt
+          cp "$exe" out/RestoOcean-Bucatarie-apk/RestoOcean-Bucatarie.apk pack/
+          (cd pack && sha256sum *) > SHA256.txt
           mv SHA256.txt pack/
           echo "VER=$ver" >> "$GITHUB_ENV"
       - name: Versiune privată (draft) cu fișierele

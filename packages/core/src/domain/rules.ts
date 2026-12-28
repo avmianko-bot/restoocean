@@ -1,4 +1,4 @@
-import type { Label, Lang, Marked, Names, Order, OrderItem, Sign, StockRow, Station } from './types';
+import type { Label, Lang, Marked, MenuItem, Names, Order, OrderItem, Restaurant, Sign, StockRow, Station } from './types';
 
 /** Numele în limba cerută, cu rezervă pe ro (niciodată text gol). */
 export function pick(names: Partial<Names> | null | undefined, lang: Lang): string {
@@ -32,16 +32,33 @@ export function cleanEntry(raw: string): string {
 }
 export interface CodeEntry<P> {
   code: string;                              // codul de dinainte de primul semn
-  item: P | null;                            // produsul cu exact acest cod
+  item: P | null;                            // produsul cu exact acest cod; la 12E, produsul 12
+  plus: P | null;                            // la 12E, produsul E, gătit împreună cu el
   tags: { label: Label; sign: Sign }[];      // etichetele găsite, fiecare o singură dată (contează ultimul ei semn)
   wrong: string | null;                      // primul cod de etichetă care nu există
   /** nu mai poate deveni un cod bun, orice ai scrie în continuare: greșeala se arată imediat, fără să aștepte Enter */
   dead: 'code' | 'label' | null;
 }
+/**
+ * 12E, când niciun produs nu are exact acest cod: produsul 12, gătit cu ce are codul E (alt produs sau, dacă nu, o etichetă).
+ * Litera vine mereu după o cifră, ca 123 să nu însemne „12 cu 3”. `prefix` = mai poate deveni un astfel de cod.
+ */
+function splitCode<P extends Coded>(code: string, menu: P[], labels: Label[]): { item: P | null; plus: P | null; label: Label | null; prefix: boolean } {
+  let prefix = false;
+  for (let i = code.length - 1; i > 0; i--) {
+    if (!/\d/.test(code[i - 1]) || !/[A-Z]/.test(code[i])) continue;
+    const item = menu.find(m => m.code === code.slice(0, i)); if (!item) continue;
+    const a = matchCode(code.slice(i), menu), b = matchCode(code.slice(i), labels);
+    if (a.item || b.item) return { item, plus: a.item, label: a.item ? null : b.item, prefix: true };
+    prefix ||= a.prefix || b.prefix;
+  }
+  return { item: null, plus: null, label: null, prefix };
+}
 /** Citește caseta „Cod comandă”. Fără cod înainte de semn („-30”), etichetele sunt pentru ultimul produs din comandă. */
 export function readEntry<P extends Coded>(text: string, menu: P[], labels: Label[]): CodeEntry<P> {
   const [code, ...rest] = cleanEntry(text).split(/(?=[+-])/).flatMap((p, i) => (i || !/^[+-]/.test(p) ? [p] : ['', p])); const p = matchCode(code, menu);
-  const out: CodeEntry<P> = { code, item: p.item, tags: [], wrong: null, dead: code && !p.item && (!p.prefix || rest.length) ? 'code' : null };
+  const v = splitCode(p.item ? '' : code, menu, labels); const item = p.item ?? v.item;
+  const out: CodeEntry<P> = { code: v.label ? item!.code! : code, item, plus: v.plus, tags: v.label ? [{ label: v.label, sign: '+' }] : [], wrong: null, dead: code && !item && (!(p.prefix || v.prefix) || rest.length) ? 'code' : null };
   rest.forEach((r, i) => {
     const tag = r.slice(1); if (!tag) return; const l = matchCode(tag, labels);
     if (l.item) { out.tags = [...out.tags.filter(g => g.label !== l.item), { label: l.item, sign: r[0] as Sign }]; return; }
@@ -56,6 +73,20 @@ export function mark<T extends Marked>(x: T, id: string, sign: Sign | null): T {
   const put = (ids: string[], on: boolean) => [...ids.filter(i => i !== id), ...(on ? [id] : [])];
   return { ...x, removed_ingredient_ids: put(x.removed_ingredient_ids, sign === '-'), extra_ids: put(x.extra_ids, sign === '+') };
 }
+type Dish = Pick<Marked, 'extra_ids'> & { menu_item_id: string };
+/** Produsele dintr-un rând de comandă: cel comandat și, la 12E, cel scris ca literă după cod. */
+const dishParts = (x: Dish, menuById: Map<string, MenuItem>) => [x.menu_item_id, ...x.extra_ids].flatMap(id => menuById.get(id) ?? []);
+/** Numele unui rând de comandă: „PSENICNE REZANCE” sau, la 12E, „PSENICNE REZANCE + KURACIE”. */
+export function dishName(x: Dish, menuById: Map<string, MenuItem>, lang: Lang): string { return dishParts(x, menuById).map(m => pick(m.names, lang)).join(' + '); }
+/** Codul unui rând de comandă, cu tot cu literă: 12E. */
+export function dishCode(x: Dish, menuById: Map<string, MenuItem>): string | null { const [m, ...plus] = dishParts(x, menuById); return m?.code == null ? null : m.code + plus.map(p => p.code ?? '').join(''); }
+/** „Total de gătit”: același produs adunat din toate rândurile date, cele mai multe porții primele. Etichetele („fără ceapă”) nu despart produsul. */
+export function totalOf(items: (Dish & { qty: number })[], menuById: Map<string, MenuItem>, lang: Lang): { key: string; name: string; qty: number }[] {
+  const m = new Map<string, { key: string; name: string; qty: number }>();
+  for (const i of items) { const key = dishParts(i, menuById).map(p => p.id).join('+') || i.menu_item_id; const r = m.get(key) ?? { key, name: dishName(i, menuById, lang), qty: 0 }; r.qty += i.qty; m.set(key, r); }
+  return [...m.values()].sort((a, b) => b.qty - a.qty || a.name.localeCompare(b.name));
+}
+
 /** Textul unei etichete, fără semnul lui: „fără” și „+” le pune aplicația, după cum s-a scris în comandă. „fără ceapă” → „ceapă”. */
 export function bareLabel(text: string): string { return text.replace(/^\s*(?:[-+\u2212]|(?:f[ăa]r[ăa]|cu|bez|plus)(?=[\s:])|不要|不加|不放|不含|没有)[\s:]*/iu, '').trim(); }
 
@@ -99,10 +130,38 @@ export function timerValue(item: Pick<OrderItem, 'timer_mode' | 'target_seconds'
 }
 
 export type StockLevel = 'ok' | 'low' | 'out';
-export function stockLevel(s: Pick<StockRow, 'qty' | 'low_threshold' | 'tracked'>): StockLevel {
+export function stockLevel(s: Pick<StockRow, 'qty' | 'low_threshold' | 'tracked' | 'stopped'>): StockLevel {
+  if (s.stopped) return 'out';
   if (!s.tracked) return 'ok';
   if (s.qty <= 0) return 'out';
   return s.qty <= s.low_threshold ? 'low' : 'ok';
+}
+
+type Limits = Pick<Restaurant, 'warn_minutes' | 'late_minutes'> | null;
+/** Timpul pe care îl are un produs căruia nu i s-a ales altul (așa vine din baza de date): pentru el contează minutele alese în Setări. */
+export const NO_OWN_TIME = 600;
+/** Minutele alese pentru un produs, în secunde. 10 minute alese cu mâna se țin minte ca 601, ca să nu se confunde cu „neales”. */
+export const ownTime = (mins: number) => (mins * 60 === NO_OWN_TIME ? 601 : mins * 60);
+/** Până când e în timp: timpul lui, dacă i s-a ales unul, altfel minutele după care comanda se face roșie. */
+export function withLimit<T extends Pick<OrderItem, 'target_seconds'>>(i: T, r: Limits): T { return i.target_seconds === NO_OWN_TIME ? { ...i, target_seconds: (r?.late_minutes ?? 20) * 60 } : i; }
+/** De câte minute așteaptă o comandă (de la cel mai vechi produs negata din ea, ca un produs adăugat târziu să nu fie roșu din prima) și ce culoare are: galbenă, apoi roșie, după minutele alese în Setări la Casier. */
+export function waitOf(o: Pick<Order, 'created_at'>, items: Pick<OrderItem, 'status' | 'created_at'>[], now: number, r: Limits): { mins: number; late: boolean; warn: boolean } {
+  const since = Math.min(...items.filter(i => i.status === 'pending').map(i => +new Date(i.created_at))); const mins = Math.max(0, Math.floor((now - (Number.isFinite(since) ? since : +new Date(o.created_at))) / 60000));
+  return { mins, late: mins >= (r?.late_minutes ?? 20), warn: mins >= (r?.warn_minutes ?? 10) };
+}
+/** Un produs pus la o comandă care era deja la bucătar (toate cele trimise odată au aceeași oră). */
+export function addedLater(o: Pick<Order, 'created_at'>, i: Pick<OrderItem, 'created_at'>): boolean { return +new Date(i.created_at) - +new Date(o.created_at) > 1000; }
+
+export type Period = 'today' | 'yesterday' | 'week' | 'month' | 'all';
+/** Începutul și sfârșitul (fără el) unei perioade, la ora locului: azi, ieri, săptămâna de luni, luna de la 1, tot sau o zi anume (2026-12-28). Ziua începe la miezul nopții, și când se schimbă ora. */
+export function dayRange(p: Period | string, now: Date): { from: Date; to: Date } {
+  const at = (y: number, m: number, d: number) => new Date(y, m, d); const [y, m, d] = [now.getFullYear(), now.getMonth(), now.getDate()]; const to = at(y, m, d + 1);
+  if (p === 'yesterday') return { from: at(y, m, d - 1), to: at(y, m, d) };
+  if (p === 'week') return { from: at(y, m, d - ((now.getDay() + 6) % 7)), to };
+  if (p === 'month') return { from: at(y, m, 1), to };
+  if (p === 'all') return { from: at(2020, 0, 1), to };
+  const one = /^(\d{4})-(\d\d)-(\d\d)$/.exec(p); if (one) return { from: at(+one[1], +one[2] - 1, +one[3]), to: at(+one[1], +one[2] - 1, +one[3] + 1) };
+  return { from: at(y, m, d), to };
 }
 
 /** Primul număr liber 1..max, în ordine circulară după ultimul folosit. Null dacă toate sunt ocupate. */

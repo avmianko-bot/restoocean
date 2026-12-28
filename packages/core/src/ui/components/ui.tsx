@@ -12,16 +12,15 @@ import { applyAccent } from '../theme/accent';
 /** Tema: luminoasă, întunecată sau automată (întunecat seara, între 19:00 și 07:00). */
 export function isDarkNow(theme: 'light' | 'dark' | 'auto', d = new Date()) { return theme === 'dark' || (theme === 'auto' && (d.getHours() >= 19 || d.getHours() < 7)); }
 
-/** Aplică setările de afișaj (font, blur, scalare, temă) pe document. */
+/** Aplică setările de afișaj (font, mărimea scrisului, temă) pe document. */
 export function ThemeApplier() {
   const s = useSettings(); const [tick, setTick] = useState(0);
   useEffect(() => {
     const r = document.documentElement;
-    r.style.setProperty('--blur', `${s.blur}px`); r.style.setProperty('--fs', String(s.textScale));
+    r.style.setProperty('--fs', String(s.textScale));
     document.body.style.fontFamily = fontFamilyFor(s.lang);
     document.body.classList.toggle('font-readable', s.fontStyle === 'readable');
-    document.body.classList.toggle('no-blur', s.blur < 2);
-  }, [s.blur, s.textScale, s.fontStyle, s.lang]);
+  }, [s.textScale, s.fontStyle, s.lang]);
   useEffect(() => { if (s.theme !== 'auto') return; const i = setInterval(() => setTick(x => x + 1), 60000); return () => clearInterval(i); }, [s.theme]);
   useEffect(() => { const dark = isDarkNow(s.theme); document.documentElement.classList.toggle('dark', dark); applyAccent(s.accent, dark, s.darkTint); }, [s.theme, s.accent, s.darkTint, tick]);
   // pe calculator (Windows .exe) fără sticlă transparentă și fără tranziții; pe Android (APK) rămân
@@ -62,12 +61,13 @@ export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () =
   const { t } = useI18n();
   return <div className="glass m-4 p-5 text-center"><div className="h2 mb-1">{t('common.error')}</div><div className="mb-3 text-sm text-ocean-ink2">{message}</div>{onRetry && <button className="btn-primary" onClick={onRetry}>{t('common.retry')}</button>}</div>;
 }
-export function ConnBanner({ conn }: { conn: Conn }) {
-  const { t } = useI18n();
-  if (conn === 'online') return null;
-  return <div className="toast-in banner-warn mx-3 mt-2 rounded-xl px-3 py-2 text-center text-sm font-medium">{t('common.offline')}</div>;
+/** Apare abia după 3 secunde fără server: la pornire și la o pauză scurtă legătura se face singură, fără să sperie pe nimeni. */
+export function ConnBanner({ conn, text }: { conn: Conn; text: string }) {
+  const [late, setLate] = useState(false); const online = conn === 'online';
+  useEffect(() => { if (online) { setLate(false); return; } const i = setTimeout(() => setLate(true), 3000); return () => clearTimeout(i); }, [online]);
+  return online || !late ? null : <div className="toast-in banner-warn mx-3 mt-2 rounded-xl px-3 py-2 text-center text-sm font-medium" role="status">{text}</div>;
 }
-export function Card({ children, className = '', style }: { children: ReactNode; className?: string; style?: CSSProperties }) { return <div className={`glass ${className}`} style={style}>{children}</div>; }
+export function Card({ children, className = '', style, onPointerDown }: { children: ReactNode; className?: string; style?: CSSProperties; onPointerDown?: () => void }) { return <div className={`glass ${className}`} style={style} onPointerDown={onPointerDown}>{children}</div>; }
 export function Field({ label, children }: { label: string; children: ReactNode }) { return <label className="block"><span className="label">{label}</span>{children}</label>; }
 export function Toggle({ checked, onChange, label, hint }: { checked: boolean; onChange: (v: boolean) => void; label: string; hint?: string }) {
   return <button type="button" onClick={() => onChange(!checked)} className="flex w-full items-center justify-between gap-3 rounded-xl px-1 py-2 text-left" style={{ minHeight: 48 }}>
@@ -106,6 +106,7 @@ type Tone = 'info' | 'warn' | 'ok';
 export interface ToastOptions { ms?: number; tag?: string; action?: { label: string; run: () => void } }
 type Toast = { id: number; text: string; tone: Tone; tag?: string; action?: ToastOptions['action'] };
 const TOAST_TONE = { info: 'toast-info', warn: 'toast-warn', ok: 'toast-ok' } as const; // nume întregi, ca Tailwind să nu le elimine
+const NO_NET = /failed to fetch|networkerror|load failed|timeouterror|aborterror|timed out/i;   // cum spune browserul „nu merge internetul”
 const TOAST_MS = { ok: 5000, info: 8000, warn: 20000 } as const;   // toate dispar singure, ca să nu acopere butoanele; ce e în neregulă rămâne vizibil pe comandă sau la stoc
 /** `toast(text, ton, opțiuni)`; `toast.dismiss(tag)` închide notificarea cu acea etichetă (ex. comanda a fost servită din alt loc). */
 export type ToastFn = ((text: string, tone?: Tone, opts?: ToastOptions) => void) & { dismiss: (tag: string) => void };
@@ -118,10 +119,10 @@ export const useToast = () => useContext(ToastCtx);
 export function ToastProvider({ children, corner = 'top', portraitBar }: { children: ReactNode; corner?: 'top' | 'bottom'; portraitBar?: boolean }) {
   const [items, setItems] = useState<Toast[]>([]); const { t } = useI18n(); const st = useSettings(); const phone = useIsPhone(); const portrait = usePortrait();
   const drop = useCallback((id: number) => setItems(x => x.filter(y => y.id !== id)), []);
-  const push = useMemo<ToastFn>(() => Object.assign((text: string, tone: Tone = 'info', opts: ToastOptions = {}) => {
-    const id = Date.now() + Math.random(); const ms = opts.ms ?? TOAST_MS[tone];
+  const push = useMemo<ToastFn>(() => Object.assign((said: string, tone: Tone = 'info', opts: ToastOptions = {}) => {
+    const id = Date.now() + Math.random(); const ms = opts.ms ?? TOAST_MS[tone]; const text = NO_NET.test(said) ? t('common.noNet') : said;
     setItems(x => [...x.filter(y => !opts.tag || y.tag !== opts.tag), { id, text, tone, tag: opts.tag, action: opts.action }].slice(-4)); if (ms) setTimeout(() => drop(id), ms);
-  }, { dismiss: (tag: string) => setItems(x => (x.some(y => y.tag === tag) ? x.filter(y => y.tag !== tag) : x)) }), [drop]);
+  }, { dismiss: (tag: string) => setItems(x => (x.some(y => y.tag === tag) ? x.filter(y => y.tag !== tag) : x)) }), [drop, t]);
   return <ToastCtx.Provider value={push}>{children}
     <div className={`pointer-events-none fixed z-50 flex flex-col gap-2 ${corner !== 'bottom' || phone ? 'right-3 top-3 w-[min(92vw,380px)]' : portraitBar && portrait ? 'bottom-24 right-3 w-64' : !st.navMini ? 'bottom-3 left-3 w-64' : portraitBar ? 'bottom-3 right-3 w-64' : 'bottom-3 left-20 w-64'}`}>
       {items.map(i => <div key={i.id} className={`glass toast-in ${TOAST_TONE[i.tone]} pointer-events-auto flex items-center justify-between gap-2 p-2.5 pl-3.5`}>
@@ -160,7 +161,7 @@ function BadgeIcon({ n, on }: { n: NavItem; on: boolean }) {
   return <span className="relative">{n.icon}{!!n.badge && <span className={`absolute -right-3 -top-2 rounded-full px-1.5 text-[11px] font-bold leading-4 ${on ? 'bg-white text-ocean-600' : 'bg-ocean-500 text-white'}`}>{n.badge}</span>}</span>;
 }
 /** Layout adaptiv: pe tabletă/PC meniu lateral fix, care se poate strânge (rămân doar pictogramele); pe telefon (și, cu `portraitBar`, pe tableta întoarsă vertical) bară sus, butoane jos și meniu care se deschide peste ecran. */
-export function Shell({ title, nav, active, onNav, conn, children, footer, arrangeable, portraitBar }: { title: string; nav: NavItem[]; active: string; onNav: (id: string) => void; conn: Conn; children: ReactNode; footer?: ReactNode; /** utilizatorul poate muta butoanele din meniu (butonul „Aranjează meniul”) */ arrangeable?: boolean; portraitBar?: boolean }) {
+export function Shell({ title, nav, active, onNav, conn, offline, top, children, footer, arrangeable, portraitBar }: { title: string; nav: NavItem[]; active: string; onNav: (id: string) => void; conn: Conn; /** ce scrie sus cât nu merge internetul */ offline: string; /** anunțuri deasupra oricărui ecran (ex. versiune nouă) */ top?: ReactNode; children: ReactNode; footer?: ReactNode; /** utilizatorul poate muta butoanele din meniu (butonul „Aranjează meniul”) */ arrangeable?: boolean; portraitBar?: boolean }) {
   const { t } = useI18n(); const st = useSettings(); const phone = useIsPhone(); const portrait = usePortrait(); const bar = phone || (!!portraitBar && portrait);
   const [open, setOpen] = useState<Record<string, boolean>>({}); const [drawer, setDrawer] = useState(false); const [arrange, setArrange] = useState(false);
   const ordered = arrangeable ? orderNav(nav, st.navOrder) : nav; const custom = !!arrangeable && !!st.navOrder?.length;   // cu ordine proprie dispar titlurile de grup (Servire / Administrare)
@@ -176,7 +177,7 @@ export function Shell({ title, nav, active, onNav, conn, children, footer, arran
   useEffect(() => { const p = nav.find(n => n.children?.some(c => c.id === active)); if (p) setOpen(o => (o[p.id] ? o : { ...o, [p.id]: true })); }, [active]); // eslint-disable-line
   useEffect(() => { if (!bar) setDrawer(false); }, [bar]);
   useEffect(() => { if (!drawer && bar) setArrange(false); }, [drawer, bar]);
-  const connText = conn === 'online' ? t('common.online') : t('common.offline').replace('…', ''); const dot = <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${conn === 'online' ? 'bg-teal-500' : 'bg-amber-400'}`} title={connText} />;
+  const connText = t(conn === 'online' ? 'common.online' : 'common.offlineShort'); const dot = <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${conn === 'online' ? 'bg-teal-500' : 'bg-amber-400'}`} title={connText} />;
   const strip = <>
     <span className="mx-auto mb-3 mt-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ocean-500 text-white" title={title}><Waves {...NAV_ICON} /></span>
     <nav className="flex flex-1 flex-col gap-1 overflow-y-auto overflow-x-hidden">{ordered.map(n => { const on = active === n.id || !!n.children?.some(c => c.id === active);
@@ -216,7 +217,7 @@ export function Shell({ title, nav, active, onNav, conn, children, footer, arran
       <div className={`min-w-0 flex-1 truncate font-bold ${hasBar ? 'px-2' : ''}`}>{cur?.label ?? title}{hasBar && <span className="ml-2 text-sm font-medium text-ocean-ink2">· {title}</span>}</div>
       <span className="mr-2 flex">{dot}</span>
     </header> : mini ? <aside className="glass m-2 mr-0 flex w-16 shrink-0 flex-col p-1.5">{strip}</aside> : <aside className="glass m-3 mr-0 flex w-64 shrink-0 flex-col p-3">{menu}</aside>}
-    <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"><ConnBanner conn={conn} /><div key={active} className={`page-in min-h-0 flex-1 overflow-auto ${bar || mini ? 'p-2' : 'p-3'}`}>{children}</div></main>
+    <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"><ConnBanner conn={conn} text={offline} />{top}<div key={active} className={`page-in min-h-0 flex-1 overflow-auto ${bar || mini ? 'p-2' : 'p-3'}`}>{children}</div></main>
     {bar && hasBar && <div className="tabbar glass m-2 mt-0 flex shrink-0 items-stretch justify-around gap-1 p-1">
       {barItems.map(n => <button key={n.id} onClick={() => go(n.id)} className={`tab-btn ${active === n.id ? 'tab-btn-on' : ''}`}><BadgeIcon n={n} on={active === n.id} /><span className="truncate">{n.label}</span></button>)}
       {hasMore && <button onClick={() => setDrawer(true)} className="tab-btn"><Menu size={22} strokeWidth={1.75} /><span>{t('nav.more')}</span></button>}

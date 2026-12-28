@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, ChefHat, Monitor, Plus, Smartphone, Trash2, X } from 'lucide-react';
-import { Icon, api, Card, compareCode, Confirm, EmptyState, Field, Modal, QrCode, Segmented, Toggle, digitsOnly, nextCookNumber, numberCooks, pick, useI18n, useToast, type Cook, type Device, type OrdersData, type Station, type useCatalog } from '@ro/core';
-import { Backups } from './Backups';
+import { Icon, api, Card, compareCode, Confirm, EmptyState, Field, Modal, QrCode, Toggle, digitsOnly, nextCookNumber, numberCooks, pick, useI18n, useToast, type Cook, type Device, type OrdersData, type Station, type useCatalog } from '@ro/core';
 type Cat = ReturnType<typeof useCatalog>;
 type Target = { role: 'kitchen'; station: Station } | { role: 'cashier' };
 const isOn = (d: Device) => Date.now() - +new Date(d.last_seen) < 120000;
@@ -12,7 +11,6 @@ const isOn = (d: Device) => Date.now() - +new Date(d.last_seen) < 120000;
  */
 export function StationsScreen({ c, data }: { c: Cat; data?: OrdersData }) {
   const { t } = useI18n(); const toast = useToast();
-  const [view, setView] = useState<'cooks' | 'backups'>('cooks');
   const [add, setAdd] = useState<Target | 'new' | null>(null); const [edit, setEdit] = useState<Station | null>(null);
   const [del, setDel] = useState<Station | null>(null); const [unlink, setUnlink] = useState<{ d: Device; s: Station } | null>(null);
   const [max, setMax] = useState(c.cat.restaurant?.order_number_max ?? 19);
@@ -22,9 +20,7 @@ export function StationsScreen({ c, data }: { c: Cat; data?: OrdersData }) {
   const when = (iso: string) => new Date(iso).toLocaleString('ro-RO', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
   const addButton = <button className="btn-primary btn-lg" onClick={() => setAdd('new')}><Plus size={20} strokeWidth={1.9} /> {t('stn.addKitchen')}</button>;
   return <div className="space-y-3">
-    <div className="flex flex-wrap items-center justify-between gap-2"><div className="h1">{t('nav.stations')}</div>
-      <Segmented value={view} onChange={setView} options={[{ id: 'cooks', label: t('stn.tabTablets') }, { id: 'backups', label: t('stn.tabBackups') }]} /></div>
-    {view === 'backups' ? <Backups c={c} /> : <>
+    <div className="h1">{t('nav.stations')}</div>
       {!cooks.length ? <Card className="p-6"><EmptyState icon={<ChefHat size={38} strokeWidth={1.5} />} title={t('stn.noStations')} hint={t('stn.noStationsHint')}><div className="mt-3">{addButton}</div></EmptyState></Card>
         : <>{addButton}
           <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(min(100%,340px),1fr))' }}>{cooks.map(k => { const s = stationOf(k.id); const devs = tablets(k.id);
@@ -44,7 +40,6 @@ export function StationsScreen({ c, data }: { c: Cat; data?: OrdersData }) {
         <div className="flex flex-wrap items-end gap-3"><Field label={t('con.maxNumber')}><input className="input !w-28" type="number" inputMode="numeric" min={1} max={99} value={max} onChange={e => setMax(Math.min(99, Math.max(1, +e.target.value || 1)))} /></Field>
           <button className="btn-primary" disabled={max === c.cat.restaurant?.order_number_max} onClick={() => api.updateRestaurant({ order_number_max: max }).then(() => toast(t('common.save'), 'ok')).catch(e => toast(e.message, 'warn'))}>{t('common.save')}</button></div></Card>
       <button className="btn-soft" onClick={() => setAdd({ role: 'cashier' })}><Monitor size={18} strokeWidth={1.75} /> {t('stn.addCashier')}</button>
-    </>}
     {add && <AddCook c={c} cooks={cooks} initial={add === 'new' ? undefined : add} onClose={() => setAdd(null)} />}
     {edit && <EditCook c={c} s={edit} cooks={cooks} onClose={() => setEdit(null)} />}
     {del && <DeleteCook c={c} s={del} others={cooks.filter(k => k.id !== del.id)} data={data} onClose={() => setDel(null)} />}

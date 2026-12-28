@@ -1,6 +1,7 @@
 // Fereastră desktop nativă pentru Casier (Electron/Chromium propriu). Nu deschide Microsoft Edge și nu depinde de un browser extern.
 const { app, BrowserWindow, shell, Menu } = require('electron');
 const path = require('node:path');
+require('./update.cjs');   // actualizarea dintr-un buton
 
 app.setAppUserModelId('com.restoocean.casier'); // notificările Windows apar cu numele aplicației
 
@@ -8,7 +9,7 @@ function createWindow() {
   const win = new BrowserWindow({
     width: 1366, height: 820, minWidth: 900, minHeight: 600, title: 'RestoOcean Casier', backgroundColor: '#060607', show: false, autoHideMenuBar: true, icon: path.join(__dirname, '..', 'build', 'icon.png'),
     // backgroundThrottling oprit: conexiunea și sunetele rămân active și când fereastra e minimizată
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false, backgroundThrottling: false },
+    webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false, backgroundThrottling: false },
   });
   Menu.setApplicationMenu(null);
   win.maximize();

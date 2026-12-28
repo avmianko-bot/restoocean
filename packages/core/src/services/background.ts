@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { BarcodeScanner } from '@capacitor-mlkit/barcode-scanning';
-import { Geolocation } from '@capacitor/geolocation';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { ForegroundService, Importance } from '@capawesome-team/capacitor-android-foreground-service';
 import { settings, useSettings } from './settings';
@@ -11,11 +10,11 @@ const chOrders = (id: string) => `ro_orders_${id}`, CH_SERVICE = 'ro_service', S
 const native = () => Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
 let started = false, asked: Promise<void> | null = null;
 
-/** Cere o singură dată (la pornire) permisiunile: cameră (pentru codul QR), notificări, locație. Dacă sunt deja acordate, nu apare nimic. */
+/** Cere o singură dată (la pornire) permisiunile: notificări și cameră (pentru codul QR). Dacă sunt deja acordate, nu apare nimic. */
 export function requestAllPermissions(): Promise<void> {
   if (!Capacitor.isNativePlatform()) return Promise.resolve();
   return asked ??= (async () => {
-    for (const f of [() => LocalNotifications.requestPermissions(), () => BarcodeScanner.requestPermissions(), () => Geolocation.requestPermissions()]) { try { await f(); } catch { /* refuzat sau indisponibil */ } }
+    for (const f of [() => LocalNotifications.requestPermissions(), () => BarcodeScanner.requestPermissions()]) { try { await f(); } catch { /* refuzat sau indisponibil */ } }
   })();
 }
 
@@ -37,14 +36,14 @@ export async function stopBackground(): Promise<void> {
   started = false;
 }
 let nid = 1000;
-/** Notificare de sistem (sunet + ecran aprins) — folosită la comandă nouă. */
-export async function notifyOrder(title: string, body: string): Promise<void> {
+/** Notificare de sistem (sunet + ecran aprins) — folosită la comandă nouă. Cu același `id` o înlocuiește pe cea veche și sună din nou. */
+export async function notifyOrder(title: string, body: string, id?: number): Promise<void> {
   if (!native()) { // pe calculator (Windows): notificare de sistem când fereastra e minimizată; sunetul îl redă aplicația
     try { if (typeof Notification !== 'undefined' && Notification.permission === 'granted') new Notification(title, { body, silent: true }); } catch { /* indisponibil */ }
     return;
   }
   if (!settings.get().bgNotify) return;
-  try { await LocalNotifications.schedule({ notifications: [{ id: ++nid % 2000000000, title, body, channelId: chOrders(settings.get().ringtone), smallIcon: SMALL }] }); } catch { /* fără permisiune */ }
+  try { await LocalNotifications.schedule({ notifications: [{ id: id ?? ++nid % 2000000000, title, body, channelId: chOrders(settings.get().ringtone), smallIcon: SMALL }] }); } catch { /* fără permisiune */ }
 }
 /** Pornește/oprește serviciul în funcție de setarea „Notificări cu ecranul stins". */
 export function useBackgroundService(title: string, body: string) {

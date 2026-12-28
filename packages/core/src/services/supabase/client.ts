@@ -1,4 +1,4 @@
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { createClient, isAuthRetryableFetchError, type SupabaseClient } from '@supabase/supabase-js';
 import { Preferences } from '@capacitor/preferences';
 
 const url = (import.meta as any).env?.VITE_SUPABASE_URL as string | undefined;
@@ -19,8 +19,9 @@ export const supabase: SupabaseClient = createClient(url ?? 'http://localhost', 
 
 /** Sign-in anonim: tableta păstrează aceeași identitate (auth.uid) între porniri. */
 export async function ensureSession(): Promise<string> {
-  const { data } = await supabase.auth.getSession();
+  const { data, error } = await supabase.auth.getSession();
   if (data.session) return data.session.user.id;
+  if (error && isAuthRetryableFetchError(error)) throw error;   // fără internet sesiunea nu se poate reînnoi, dar există: una nouă ar deconecta aparatul de la restaurant
   const r = await supabase.auth.signInAnonymously();
   if (r.error || !r.data.user) throw new Error(r.error?.message ?? 'sign-in failed');
   return r.data.user.id;
