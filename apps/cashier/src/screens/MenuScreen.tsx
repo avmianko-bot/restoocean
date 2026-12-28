@@ -55,7 +55,8 @@ function ItemEditor({ c, init, onClose }: { c: Cat; init: Partial<MenuItem>; onC
     } catch (e: any) { toast(/ro_menu_items_code_uniq|duplicate key/i.test(e.message) ? t('menu.codeTaken', { code, name: '—' }) : e.message, 'warn'); } finally { setBusy(false); }
   }
   const byGroup = new Map<string | null, Ingredient[]>(); c.cat.ingredients.forEach(i => byGroup.set(i.group_id, [...(byGroup.get(i.group_id) ?? []), i]));
-  return <Modal title={m.id ? t('common.edit') : t('menu.add')} onClose={onClose} wide>
+  return <Modal title={m.id ? t('common.edit') : t('menu.add')} onClose={onClose} wide footer={<div className="flex items-center justify-between gap-2"><div>{m.id && <button className="btn-danger" onClick={async () => { if (confirm(t('common.delete') + '?')) { await api.remove('ro_menu_items', 'id', m.id!); onClose(); } }}><Icon n="trash" /> {t('common.delete')}</button>}</div>
+          <div className="flex gap-2"><button className="btn-ghost" onClick={onClose}>{t('common.cancel')}</button><button className="btn-primary" disabled={busy} onClick={save}>{t('common.save')}</button></div></div>}>
     <div className="grid gap-5 md:grid-cols-2">
       <div className="space-y-3">
         <Field label={t('menu.code')}><div className="flex items-center gap-2"><input className="input !w-28 text-center !text-2xl font-bold" inputMode="numeric" autoFocus={!m.id} value={codeText} onChange={e => setCodeText(digitsOnly(e.target.value))} />
@@ -73,8 +74,6 @@ function ItemEditor({ c, init, onClose }: { c: Cat; init: Partial<MenuItem>; onC
           <div className="flex flex-wrap gap-2">{list.map(i => <button key={i.id} onClick={() => setIngs(ings.includes(i.id) ? ings.filter(x => x !== i.id) : [...ings, i.id])} className={`rounded-full border px-3 py-1.5 font-semibold ${ings.includes(i.id) ? 'border-teal-300 bg-teal-100 text-teal-900' : 'border-ocean-200 bg-white/70'}`}>{pick(i.names, lang)}</button>)}</div></div>)}
           {!c.cat.ingredients.length && <div className="text-sm text-ocean-ink2">{t('common.none')} → {t('nav.ingredients')}</div>}</div></div>
     </div>
-    <div className="mt-5 flex justify-between"><div>{m.id && <button className="btn-danger" onClick={async () => { if (confirm(t('common.delete') + '?')) { await api.remove('ro_menu_items', 'id', m.id!); onClose(); } }}><Icon n="trash" /> {t('common.delete')}</button>}</div>
-      <div className="flex gap-2"><button className="btn-ghost" onClick={onClose}>{t('common.cancel')}</button><button className="btn-primary" disabled={busy} onClick={save}>{t('common.save')}</button></div></div>
   </Modal>;
 }
 

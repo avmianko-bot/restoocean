@@ -85,9 +85,8 @@ export function QuickEntry(p: QuickEntryProps) {
   }
   const lvl = mt.item ? p.level(mt.item) : 'ok';
   const box = '!min-h-[54px] text-center !text-2xl font-bold tabular-nums';
-  const lab = (text: string) => <span className="label !mb-0.5 flex min-h-[2rem] items-end justify-center text-center !text-[11px] leading-tight">{text}</span>;
+  const lab = (text: string) => <span className="label !mb-0.5 flex min-h-[1.25rem] items-end justify-center text-center !text-[11px] leading-tight">{text}</span>;
   return <div className="shrink-0 space-y-1.5 rounded-2xl p-2.5 surface">
-    <div className="flex items-center gap-1.5 text-sm font-bold" style={{ color: 'var(--ink)' }}><Icon n="enter" size={15} /> {t('order.fast.title')}</div>
     <div className="flex items-end gap-1.5">
       <label className="block w-16 shrink-0 sm:w-[5.25rem]">{lab(t('order.fast.num'))}
         <input ref={numRef} className={`input ${box} ${numBad ? '!border-pink-400' : ''}`} inputMode="numeric" enterKeyHint="next" autoComplete="off" placeholder={p.auto != null ? String(p.auto) : '—'} value={numText} onChange={e => onNumChange(e.target.value)} onKeyDown={onNumKey} aria-label={t('order.fast.num')} /></label>
@@ -99,12 +98,11 @@ export function QuickEntry(p: QuickEntryProps) {
         <input ref={qtyRef} className={`input ${box}`} inputMode="numeric" enterKeyHint="done" autoComplete="off" placeholder="1" value={qty} onChange={e => setQty(digitsOnly(e.target.value, 2))} onKeyDown={onQtyKey} aria-label={t('order.fast.qty')} /></label>
       <button type="button" className="btn-primary !min-h-[54px] !px-3" title={t('order.fast.add')} aria-label={t('order.fast.add')} onClick={add}><Icon n="enter" size={22} /></button>
     </div>
-    <div className="flex min-h-[38px] items-center">
+    <div className="flex min-h-[34px] items-center">
       {msg ? <div className="w-full rounded-xl px-3 py-2 text-sm font-semibold" style={msg.tone === 'bad' ? { background: 'var(--bad-bg)', color: 'var(--bad-fg)' } : { background: 'var(--ok-bg)', color: 'var(--ok-fg)' }} role="status">{msg.text}</div>
         : mt.item ? <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5"><span className="chip !font-bold">#{mt.item.code}</span><b className="min-w-0 truncate text-lg leading-tight">{pick(mt.item.names, lang)}</b>
           <span className="text-sm font-semibold text-ocean-700">→ {p.stationName(mt.item) ?? t('order.noStation')}</span>{lvl !== 'ok' && <span className="chip chip-warn">{lvl === 'out' ? t('stock.out') : t('stock.low')}</span>}</div>
-        : <div className="text-sm text-ocean-ink2">{coded.length ? t('order.fast.enterHint') : t('order.fast.noCodes')}</div>}
+        : <div className="text-sm text-ocean-ink2">{coded.length ? t('order.fast.enterHint') : t('order.fast.noCodes')}{p.used.length > 0 && <span className="ml-2 opacity-80">· {t('order.fast.busyList')}: {[...p.used].sort((a, b) => a - b).join(' · ')}</span>}</div>}
     </div>
-    {p.used.length > 0 && <div className="text-xs text-ocean-ink2">{t('order.fast.busyList')}: {[...p.used].sort((a, b) => a - b).join(' · ')}</div>}
   </div>;
 }

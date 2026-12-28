@@ -15,17 +15,16 @@ export function OrdersScreen({ c, data }: { c: Cat; data: OrdersData }) {
     {rows.map((o, idx) => { const items = data.items.filter(i => i.order_id === o.id); const sum = orderSummary(items); const doneItems = items.filter(i => i.status === 'done').length;
       const mins = Math.max(0, Math.floor((now - +new Date(o.created_at)) / 60000)); const late = !sum.complete && mins >= 20, warn = !sum.complete && mins >= 10;
       return <Card key={o.id} style={{ animationDelay: `${Math.min(idx, 8) * 40}ms` }} className={`card-in space-y-2 p-4 ${sum.complete ? 'st-ready' : late ? 'st-late' : ''}`}>
-        <div className="flex items-center justify-between"><div className="text-4xl font-extrabold text-ocean-700">#{o.number}</div>
+        <div className="flex items-center justify-between"><div className="num text-5xl text-ocean-700">#{o.number}</div>
           <div className="text-right">{o.table_label && <div className="font-bold">{t('order.table')} {o.table_label}</div>}<div className="text-sm text-ocean-ink2">{clock(o.created_at)} · <b className={late ? 'text-bad' : warn ? 'text-warnc' : ''}>{mins} min</b></div></div></div>
-        <div className="space-y-1.5"><div className={`chip ${sum.complete ? 'chip-ok' : late ? 'chip-bad' : 'chip-warn'}`}>{sum.complete ? <><Icon n="check" /> {t('order.complete')}</> : `${sum.stationsDone} ${t('order.of')} ${sum.stationsTotal} ${t('order.stationsReady')}`}</div>
+        <div className="space-y-2"><div className="flex items-center justify-between gap-2"><div className={`chip ${sum.complete ? 'chip-ok' : late ? 'chip-bad' : 'chip-warn'}`}>{sum.complete ? <><Icon n="check" /> {t('order.complete')}</> : `${sum.stationsDone} ${t('order.of')} ${sum.stationsTotal} ${t('order.stationsReady')}`}</div>
+          <button className="btn-danger !min-h-[40px] !px-2.5" aria-label={t('order.cancel')} title={t('order.cancel')} onClick={() => { haptic.warn(); if (confirm(t('order.cancel') + ` #${o.number}?`)) run(() => api.setOrderStatus(o.id, 'cancelled')); }}><Icon n="x" size={18} /></button></div>
           <Progress value={doneItems} max={items.length} tone={sum.complete ? 'ok' : late ? 'late' : warn ? 'warn' : undefined} /></div>
         <div className="space-y-1">{progressByStation(items).map(p => <div key={p.station_id ?? 'x'} className="rounded-xl p-2 surface">
           <div className="flex items-center justify-between"><b>{c.cat.stations.find(s => s.id === p.station_id)?.name ?? '—'}</b><span className={`chip ${p.done === p.total ? 'chip-ok' : 'chip-warn'}`}>{p.done === p.total ? <><Icon n="check" /> {t('order.done')}</> : `${p.done}/${p.total}`}</span></div>
-          {items.filter(i => i.station_id === p.station_id).map(i => <div key={i.id} className={`flex justify-between text-sm ${i.status === 'done' ? 'text-ocean-ink2 line-through' : ''}`}><span>{i.qty}× {pick(c.menuById.get(i.menu_item_id)?.names, lang)}</span><span>{i.status === 'done' ? <Icon n="check" /> : '…'}</span></div>)}
+          {items.filter(i => i.station_id === p.station_id).map(i => <div key={i.id} className={`flex justify-between text-sm ${i.status === 'done' ? 'text-ocean-ink2 line-through' : ''}`}><span>{i.qty}× {pick(c.menuById.get(i.menu_item_id)?.names, lang)}</span><span className="text-ocean-ink2">{i.status === 'done' ? <Icon n="check" /> : <Icon n="hourglass" size={14} />}</span></div>)}
         </div>)}</div>
-        <div className="flex gap-2">
-          {o.status === 'complete' && <button className="btn-ok flex-1" onClick={() => { haptic.success(); run(() => api.setOrderStatus(o.id, 'served')); }}><Icon n="menu" /> {t('order.markServed')}</button>}
-          <button className="btn-danger" onClick={() => { haptic.warn(); if (confirm(t('order.cancel') + ` #${o.number}?`)) run(() => api.setOrderStatus(o.id, 'cancelled')); }}><Icon n="x" /> {t('order.cancel')}</button>
-        </div></Card>; })}
+        {o.status === 'complete' && <button className="btn-ok btn-lg w-full" onClick={() => { haptic.success(); run(() => api.setOrderStatus(o.id, 'served')); }}><Icon n="menu" /> {t('order.markServed')}</button>}
+      </Card>; })}
   </div></div>;
 }

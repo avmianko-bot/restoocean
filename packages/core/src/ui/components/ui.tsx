@@ -77,10 +77,13 @@ export function Toggle({ checked, onChange, label, hint }: { checked: boolean; o
 export function Segmented<T extends string>({ value, options, onChange }: { value: T; options: { id: T; label: ReactNode }[]; onChange: (v: T) => void }) {
   return <div className="seg inline-flex max-w-full flex-wrap rounded-xl p-1">{options.map(o => <button key={o.id} type="button" onClick={() => onChange(o.id)} className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2 font-semibold ${value === o.id ? 'seg-on' : 'text-ocean-ink2'}`} style={{ minHeight: 40 }}>{o.label}</button>)}</div>;
 }
-export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
+export function Modal({ title, onClose, children, wide, footer }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean; /** zonă fixă jos (ex. butonul principal), care rămâne vizibilă când conținutul derulează */ footer?: ReactNode }) {
   return <div className="fixed inset-0 z-40 flex items-center justify-center p-4" style={{ background: 'var(--scrim)' }} onClick={onClose}>
-    <div className={`glass glass-solid toast-in max-h-[92vh] w-full overflow-auto p-5 ${wide ? 'max-w-4xl' : 'max-w-xl'}`} onClick={e => e.stopPropagation()}>
-      <div className="mb-4 flex items-center justify-between"><div className="h1">{title}</div><button className="btn-ghost !min-h-[40px] !px-2.5" onClick={onClose} aria-label="close"><X size={20} strokeWidth={1.75} /></button></div>{children}</div></div>;
+    <div className={`glass glass-solid toast-in flex max-h-[92vh] w-full flex-col overflow-hidden ${wide ? 'max-w-4xl' : 'max-w-xl'}`} onClick={e => e.stopPropagation()}>
+      <div className="flex shrink-0 items-center justify-between gap-3 px-5 pb-3 pt-5"><div className="h1 min-w-0">{title}</div><button className="btn-ghost !min-h-[40px] !px-2.5" onClick={onClose} aria-label="close"><X size={20} strokeWidth={1.75} /></button></div>
+      <div className="min-h-0 flex-1 overflow-auto px-5 pb-5">{children}</div>
+      {footer && <div className="shrink-0 px-5 py-4" style={{ borderTop: '1px solid var(--glass-border)' }}>{footer}</div>}
+    </div></div>;
 }
 
 /** Poză cu cache local; dacă lipsește sau nu se încarcă, pictogramă neutră (fără eroare). */

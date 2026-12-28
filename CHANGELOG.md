@@ -1,5 +1,11 @@
 # Istoric versiuni
 
+## Neversionat – redesign simplu și premium (Casier și Bucătărie)
+- **Casier › Comandă nouă**: o atingere pe un preparat îl adaugă (pe plăcuță apare „2×”); creionul deschide opțiunile (fără / extra / mențiune), iar stația și cronometrul sunt sub „Avansat”. Liniile din comandă au − / + (la 1, − scoate linia). Masa se alege dintr-un panou care se deschide la nevoie, iar „Introducere rapidă” se poate strânge (închisă implicit pe telefon). În fereastra de opțiuni, butonul „Adaugă la comandă” rămâne mereu vizibil.
+- **Casier › Comenzi**: „Anulează comanda” e doar o iconiță lângă starea comenzii; „Marchează servită” apare numai când comanda e gata.
+- **Bucătărie › Comenzi**: carduri aliniate pe rânduri, butonul „Gata” mereu jos pe card, celelalte stații într-o secțiune discretă, bifa pe fiecare preparat apare doar când comanda are mai multe preparate.
+- **Aspect premium**: colțuri mai rotunde, umbre mai fine, butoane cu relief, numere de comandă mari cu cifre de aceeași lățime, ferestre cu titlu și buton principal fixe. Temele (luminoasă / neagră mată) și limbile RO / SK / ZH rămân neschimbate; nu s-a schimbat nicio funcție.
+
 ## 1.8.1 (2026-12-18)
 - **Casier rămâne doar program Windows**: versiunea Android (APK) a Casierului a fost retrasă. Build-ul din Actions produce acum `RestoOcean-Casier-Setup-<versiune>.exe`, `RestoOcean-Consola-Setup-<versiune>.exe` și `RestoOcean-Bucatarie.apk` (Bucătăria rămâne singura aplicație Android). Au dispărut scriptul `apk:cashier`, configurația Capacitor și iconițele Android ale Casierului, capturile de ecran pe telefon ale Casierului; README, fișele din `store/` și textul „Ce e nou” al Casierului au fost curățate de mențiunile despre telefon/tabletă.
 - Consolă › Actualizări (ZIP): se acceptă doar pachete pentru Bucătărie (`"app": "kitchen"`); Casierul și Consola se actualizează instalând noul Setup `.exe` peste cel vechi.

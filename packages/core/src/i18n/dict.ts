@@ -47,6 +47,7 @@ const ro: D = {
   'ing.title': 'Ingrediente', 'ing.group': 'Grupă', 'ing.allergen': 'Alergen',
   'con.stationsThresholds': 'Stații și praguri', 'con.maxVisible': 'Comenzi vizibile pe stație', 'con.maxNumber': 'Număr maxim de comenzi',
   'bk.title': 'Backup-uri primite', 'bk.view': 'Vezi', 'bk.restored': 'Restaurat', 'bk.received': 'Primit',
+  'order.options': 'Opțiuni', 'order.advanced': 'Avansat', 'order.pickTable': 'Alege masa', 'order.items': 'preparate', 'order.tapHint': 'Atinge un preparat ca să-l adaugi', 'order.customize': 'Modifică', 'order.removeLine': 'Scoate din comandă',
 };
 const sk: D = {
   'app.cashier': 'RestoOcean Pokladňa', 'app.kitchen': 'RestoOcean Kuchyňa', 'app.console': 'RestoOcean Konzola',
@@ -94,6 +95,7 @@ const sk: D = {
   'ing.title': 'Suroviny', 'ing.group': 'Skupina', 'ing.allergen': 'Alergén',
   'con.stationsThresholds': 'Stanice a prahy', 'con.maxVisible': 'Viditeľné objednávky na stanici', 'con.maxNumber': 'Maximálne číslo objednávky',
   'bk.title': 'Prijaté zálohy', 'bk.view': 'Zobraziť', 'bk.restored': 'Obnovené', 'bk.received': 'Prijaté',
+  'order.options': 'Možnosti', 'order.advanced': 'Rozšírené', 'order.pickTable': 'Vybrať stôl', 'order.items': 'jedál', 'order.tapHint': 'Ťuknutím na jedlo ho pridáte', 'order.customize': 'Upraviť', 'order.removeLine': 'Odstrániť z objednávky',
 };
 const zh: D = {
   'app.cashier': 'RestoOcean 收银', 'app.kitchen': 'RestoOcean 厨房', 'app.console': 'RestoOcean 控制台',
@@ -136,5 +138,6 @@ const zh: D = {
   'ing.title': '食材', 'ing.group': '分组', 'ing.allergen': '过敏原',
   'con.stationsThresholds': '工位与阈值', 'con.maxVisible': '每个工位可见订单数', 'con.maxNumber': '订单编号上限',
   'bk.title': '收到的备份', 'bk.view': '查看', 'bk.restored': '已恢复', 'bk.received': '已接收',
+  'order.options': '选项', 'order.advanced': '高级', 'order.pickTable': '选择桌号', 'order.items': '道菜', 'order.tapHint': '点击菜品即可添加', 'order.customize': '修改', 'order.removeLine': '从订单中移除',
 };
 export const DICT: Record<Lang, D> = { ro, sk, 'zh-CN': zh };
