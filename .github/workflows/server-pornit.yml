@@ -1,0 +1,35 @@
+# Ține serverul gratuit pornit. Dacă nimeni nu întreabă baza de date vreo 7 zile (restaurant închis), Supabase o pune pe pauză și aplicațiile arată „Failed to fetch”.
+# De trei ori pe zi, GitHub îi pune câteva întrebări mici, cu cheia publică a aplicațiilor. Nu citește nimic: fără un aparat conectat, răspunsul e mereu gol.
+# Dacă pică (serverul e deja pe pauză), GitHub trimite un e-mail proprietarului.
+name: Server mereu pornit
+
+on:
+  schedule:
+    - cron: '17 5,13,21 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write # doar pentru ultimul pas
+
+jobs:
+  intreaba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: apps/cashier/.env
+          sparse-checkout-cone-mode: false
+      - name: Câteva întrebări mici către baza de date
+        run: |
+          set -a; . apps/cashier/.env; set +a
+          for t in ro_restaurants ro_stations ro_menu_items ro_orders; do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --retry 5 --retry-delay 30 --retry-all-errors --max-time 30 -H "apikey: $VITE_SUPABASE_KEY" "$VITE_SUPABASE_URL/rest/v1/$t?select=id&limit=1")
+            echo "$t: $code"; [ "$code" = 200 ] || exit 1
+          done
+      # GitHub oprește programările după 60 de zile fără schimbări în proiect; una reactivată o ia de la capăt
+      - name: Rămâne activ
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/server-pornit.yml/enable"
