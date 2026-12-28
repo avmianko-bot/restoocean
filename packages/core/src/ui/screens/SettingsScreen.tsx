@@ -68,7 +68,7 @@ function Inner({ kind, device, appVersion, conn, backupData, onRePair, section, 
         {/* div, nu Field (<label>): altfel un clic pe text ar apăsa primul buton din listă */}
         <div><span className="label">{t('set.accent')}</span><AccentPicker /></div>
         {navArrange && barItems && <div><span className="label">{t('nav.arrangeTitle')}</span><div className="pb-2 text-sm text-ocean-ink2">{t('nav.arrangeSettingsHint')}</div><NavOrderList nav={barItems} /></div>}
-        <Field label={`${t('set.fontSize')}: ${Math.round(s.fontScale * 100)}%`}><input type="range" min={0.85} max={1.5} step={0.05} value={s.fontScale} onChange={e => settings.set({ fontScale: +e.target.value })} className="w-full" /></Field>
+        <Field label={`${t('set.fontSize')}: ${Math.round(s.textScale * 100)}%`}><input type="range" min={0.7} max={1.3} step={0.05} value={s.textScale} onChange={e => settings.set({ textScale: +e.target.value })} className="w-full" /></Field>
         <Field label={t('set.fontStyle')}><Segmented value={s.fontStyle} options={[{ id: 'modern', label: t('set.fontModern') }, { id: 'readable', label: t('set.fontReadable') }]} onChange={v => settings.set({ fontStyle: v })} /></Field>
         <Field label={`${t('set.blur')}: ${s.blur}px`}><input type="range" min={0} max={28} step={1} value={s.blur} onChange={e => settings.set({ blur: +e.target.value })} className="w-full" /></Field>
         {Capacitor.isNativePlatform() && <Toggle checked={s.keepAwake} onChange={v => settings.set({ keepAwake: v })} label={t('set.keepAwake')} />}

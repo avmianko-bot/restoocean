@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { Camera } from '@capacitor/camera';
+import { BarcodeScanner } from '@capacitor-mlkit/barcode-scanning';
 import { Geolocation } from '@capacitor/geolocation';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { ForegroundService, Importance } from '@capawesome-team/capacitor-android-foreground-service';
@@ -11,11 +11,11 @@ const chOrders = (id: string) => `ro_orders_${id}`, CH_SERVICE = 'ro_service', S
 const native = () => Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
 let started = false, asked: Promise<void> | null = null;
 
-/** Cere o singură dată (la pornire) permisiunile: cameră, notificări, locație. Dacă sunt deja acordate, nu apare nimic. */
+/** Cere o singură dată (la pornire) permisiunile: cameră (pentru codul QR), notificări, locație. Dacă sunt deja acordate, nu apare nimic. */
 export function requestAllPermissions(): Promise<void> {
   if (!Capacitor.isNativePlatform()) return Promise.resolve();
   return asked ??= (async () => {
-    for (const f of [() => LocalNotifications.requestPermissions(), () => Camera.requestPermissions({ permissions: ['camera'] }), () => Geolocation.requestPermissions()]) { try { await f(); } catch { /* refuzat sau indisponibil */ } }
+    for (const f of [() => LocalNotifications.requestPermissions(), () => BarcodeScanner.requestPermissions(), () => Geolocation.requestPermissions()]) { try { await f(); } catch { /* refuzat sau indisponibil */ } }
   })();
 }
 

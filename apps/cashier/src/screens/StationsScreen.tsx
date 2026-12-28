@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, ChefHat, Monitor, Plus, Smartphone, Trash2, X } from 'lucide-react';
-import { Icon, api, Card, Confirm, EmptyState, Field, Modal, QrCode, Segmented, Toggle, digitsOnly, nextCookNumber, numberCooks, pick, useI18n, useToast, type Cook, type Device, type OrdersData, type Station, type useCatalog } from '@ro/core';
+import { Icon, api, Card, compareCode, Confirm, EmptyState, Field, Modal, QrCode, Segmented, Toggle, digitsOnly, nextCookNumber, numberCooks, pick, useI18n, useToast, type Cook, type Device, type OrdersData, type Station, type useCatalog } from '@ro/core';
 import { Backups } from './Backups';
 type Cat = ReturnType<typeof useCatalog>;
 type Target = { role: 'kitchen'; station: Station } | { role: 'cashier' };
@@ -105,7 +105,7 @@ function EditCook({ c, s, cooks, onClose }: { c: Cat; s: Station; cooks: Cook[];
     <div className="!mt-1.5 text-sm text-ocean-ink2">{other ? <b className="text-warnc">{t('stn.numberSwap', { n, name: other.name })}</b> : t('stn.numberHint')}</div>
     <Field label={`${t('con.maxVisible')}: ${max}`}><input type="range" min={3} max={9} value={max} onChange={e => setMax(+e.target.value)} className="w-full" /></Field>
     <div><div className="label">{t('stn.dishesFor')}</div><div className="mb-1 text-sm text-ocean-ink2">{t('stn.dishesHint')}</div>
-      <div className="max-h-64 overflow-auto">{c.cat.menu.filter(m => m.active).sort((a, b) => (a.code ?? 1e9) - (b.code ?? 1e9)).map(m => <Toggle key={m.id} checked={m.station_id === s.id} label={`${m.code ?? '?'} · ${pick(m.names, lang)}`} onChange={v => api.setMenuStation([m.id], v ? s.id : null).catch(e => toast(e.message, 'warn'))} />)}</div></div></div></Modal>;
+      <div className="max-h-64 overflow-auto">{c.cat.menu.filter(m => m.active).sort(compareCode).map(m => <Toggle key={m.id} checked={m.station_id === s.id} label={`${m.code ?? '?'} · ${pick(m.names, lang)}`} onChange={v => api.setMenuStation([m.id], v ? s.id : null).catch(e => toast(e.message, 'warn'))} />)}</div></div></div></Modal>;
 }
 
 /** Ștergerea unui bucătar: spune ce se întâmplă și cui îi rămân preparatele și comenzile în lucru. */

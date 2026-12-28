@@ -9,14 +9,17 @@ export type Role = 'cashier' | 'kitchen' | 'admin';
 export interface Station { id: string; restaurant_id: string; name: string; sort: number; max_visible_orders: number; show_ingredients: boolean; show_photos: boolean }
 export interface Device { id: string; restaurant_id: string; role: Role; station_id: string | null; name: string | null; lang: Lang; platform: string | null; app_version: string | null; last_seen: string }
 export interface Category { id: string; restaurant_id: string; names: Names; sort: number }
-export interface MenuItem { id: string; restaurant_id: string; category_id: string | null; station_id: string | null; /** Cod numeric tastat la casă (1–9999), unic în restaurant. */ code: number | null; names: Names; photo_path: string | null; prep_seconds: number; active: boolean; sort: number; updated_at: string }
-export interface Extra { id: string; restaurant_id: string; names: Names; active: boolean }
-export interface ExtraItem { extra_id: string; item_id: string }
+export interface MenuItem { id: string; restaurant_id: string; category_id: string | null; station_id: string | null; /** Codul scris la „Comandă nouă”: cifre și litere mari (12, 12A, B1), unic în restaurant. */ code: string | null; names: Names; prep_seconds: number; active: boolean; sort: number; updated_at: string }
+/** O etichetă (ex. „ceapă”) cu codul ei. Pe un produs din comandă se pune cu minus sau cu plus: 12-30 = „FĂRĂ CEAPĂ”, 12+30 = „+ CEAPĂ”. În baza de date stă în `ro_extras`; una ștearsă rămâne cu `active: false`, ca să se vadă în comenzile deja trimise. */
+export interface Label { id: string; restaurant_id: string; names: Names; active: boolean; code: string | null }
+export type Sign = '-' | '+';
+/** Etichetele de pe un produs din comandă (`Label.id`): cele puse cu minus stau în `removed_ingredient_ids`, cele puse cu plus în `extra_ids` (coloanele existau deja în `ro_order_items`). */
+export interface Marked { removed_ingredient_ids: string[]; extra_ids: string[] }
 export type OrderStatus = 'open' | 'complete' | 'served' | 'cancelled';
 export interface Order { id: string; restaurant_id: string; number: number; table_label: string | null; waiter_name: string | null; status: OrderStatus; created_at: string; completed_at: string | null }
-export interface OrderItem {
+export interface OrderItem extends Marked {
   id: string; order_id: string; restaurant_id: string; menu_item_id: string; station_id: string | null; qty: number;
-  extra_ids: string[]; free_note: string | null;
+  free_note: string | null;
   timer_mode: 'up' | 'down'; target_seconds: number; status: 'pending' | 'done'; done_at: string | null; created_at: string;
 }
 export interface StockRow { menu_item_id: string; restaurant_id: string; qty: number; low_threshold: number; tracked: boolean; updated_at: string }
@@ -26,9 +29,9 @@ export interface UpdateStatus { release_id: string; device_id: string; state: 'p
 export interface DeviceSettings { device_id: string; update_mode: 'manual' | 'auto'; settings: any }
 
 /** Linie de comandă pentru RPC ro_create_order. */
-export interface NewOrderLine {
+export interface NewOrderLine extends Marked {
   /** Stație aleasă manual; dacă lipsește, preparatul merge automat la stația lui din meniu. */
   station_id?: string;
-  menu_item_id: string; qty: number; extra_ids: string[];
+  menu_item_id: string; qty: number;
   free_note?: string; timer_mode: 'up' | 'down'; target_seconds: number;
 }

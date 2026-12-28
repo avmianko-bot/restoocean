@@ -32,7 +32,7 @@ export function EntryBar<Id extends string>({ boxes, busy, phoneHelp, action }: 
       {i > 0 && <ChevronRight size={22} strokeWidth={2} className="shrink-0 text-ocean-ink2 max-xl:hidden md:mt-11" aria-hidden />}
       <div className={b.width}>
         <label className="block"><span className="label truncate max-md:!text-xs">{b.label}</span>
-          <input ref={b.ref} className={`input entry-box ${b.words ? 'entry-words' : ''} ${b.error ? 'entry-bad' : ''}`} value={b.value} placeholder={b.placeholder} inputMode={b.keys}
+          <input ref={b.ref} className={`input entry-box ${b.words ? 'entry-words' : b.value.length > 13 ? 'entry-longer' : b.value.length > 7 ? 'entry-long' : ''} ${b.error ? 'entry-bad' : ''}`} value={b.value} placeholder={b.placeholder} inputMode={b.keys}
             enterKeyHint={i === boxes.length - 1 ? 'send' : 'next'} autoComplete="off" autoCapitalize={b.words ? 'sentences' : 'off'} spellCheck={false} aria-label={b.label} aria-invalid={!!b.error} readOnly={busy}
             onFocus={e => e.currentTarget.select()} onChange={e => b.onChange(e.target.value)} onKeyDown={e => onKey(e, i)} /></label>
         <div className="mt-1.5 min-h-[1.5rem] space-y-1.5 text-sm max-md:hidden">{b.error && <div className="font-semibold text-bad" role="alert">{b.error}</div>}{(!b.error || b.keepHelp) && b.help}</div>

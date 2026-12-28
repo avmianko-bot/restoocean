@@ -1,13 +1,18 @@
-# RestoOcean Casier · versiunea 1.9.4
+# RestoOcean Casier · versiunea 1.9.5
 
-Fișier: `RestoOcean-Casier-Setup-1.9.4.exe` (doar Windows) · ID pachet: `com.restoocean.casier`
+Fișier: `RestoOcean-Casier-Setup-1.9.5.exe` (doar Windows) · ID pachet: `com.restoocean.casier`
 
 ## Română
 **Comenzi rapide, direct în bucătărie**
 
-Aplicația casierului: scrii numărul comenzii, codul, cantitatea și bucătarul, cu Enter după fiecare, iar comanda ajunge pe tableta lui. Vezi pe loc ce e gata, ții produsele și stocul pe un singur ecran, adaugi sau ștergi bucătari când vrei (tableta se conectează cu un cod QR) și păstrezi copii de siguranță.
+Aplicația casierului: scrii numărul comenzii, codul, cantitatea și bucătarul, cu Enter după fiecare, iar comanda ajunge pe tableta lui. Un minus sau un plus după cod pune o etichetă („fără ceapă”, „+ ceapă”). Vezi pe loc ce e gata, ții produsele și stocul pe un singur ecran, adaugi sau ștergi bucătari când vrei (tableta se conectează cu un cod QR) și păstrezi copii de siguranță.
 
-### Ce e nou în 1.9.4
+### Ce e nou în 1.9.5
+- Etichete pe produse: 12-30 scrie „FĂRĂ CEAPĂ”, iar 12+30 scrie „+ CEAPĂ”. Codurile lor le faci în ecranul nou „Etichete”
+- Codurile produselor pot avea și litere, de exemplu 12A sau B1
+- Scris mai mic la comenzi, ca să încapă 6 pe ecran. Din Setări › Afișaj, „Mărime text” schimbă acum tot scrisul din aplicație
+- Bara din stânga se poate strânge: apeși „Strânge bara” și rămân doar pictogramele
+- Fără poze: un produs are doar cod, nume și stoc
 - Comandă nouă cu patru casete: Nr. comandă, Cod comandă, Cantitate, Bucătar. Enter te duce la următoarea, iar la Bucătar trimite comanda; masa nu se mai cere
 - Mai multe produse într-o comandă: după cantitate scrii alt cod; când ai terminat, Enter pe caseta goală te duce la bucătar. Dacă ai greșit, „Corectează” ia înapoi ultima comandă
 - Fiecare bucătar are numărul lui (1, 2, 3) și se poate șterge oricând din „Bucătari”, la fel și tabletele; alt bucătar îi preia produsele și comenzile în lucru
@@ -22,9 +27,14 @@ Aplicația casierului: scrii numărul comenzii, codul, cantitatea și bucătarul
 ## Slovenčina
 **Rýchle objednávky priamo do kuchyne**
 
-Aplikácia pre pokladňu: napíšete číslo objednávky, kód jedla, množstvo a kuchára, po každom stlačíte Enter a objednávka je na jeho tablete. Hneď vidíte, čo je hotové, jedlá a zásoby máte na jednej obrazovke, kuchárov pridávate alebo mažete kedykoľvek (tablet sa pripojí QR kódom) a uchovávate zálohy.
+Aplikácia pre pokladňu: napíšete číslo objednávky, kód jedla, množstvo a kuchára, po každom stlačíte Enter a objednávka je na jeho tablete. Mínus alebo plus za kódom pridá štítok („bez: cibuľa“, „+ cibuľa“). Hneď vidíte, čo je hotové, jedlá a zásoby máte na jednej obrazovke, kuchárov pridávate alebo mažete kedykoľvek (tablet sa pripojí QR kódom) a uchovávate zálohy.
 
-### Čo je nové v 1.9.4
+### Čo je nové v 1.9.5
+- Štítky na jedlách: 12-30 napíše „BEZ: CIBUĽA“ a 12+30 napíše „+ CIBUĽA“. Ich kódy vytvoríte na novej obrazovke „Štítky“
+- Kódy jedál môžu mať aj písmená, napríklad 12A alebo B1
+- Menšie písmo pri objednávkach, aby sa ich na obrazovku zmestilo 6. V Nastavenia › Zobrazenie teraz „Veľkosť textu“ mení všetko písmo v aplikácii
+- Ľavá lišta sa dá zbaliť: stlačíte „Zbaliť lištu“ a zostanú len ikony
+- Bez fotiek: jedlo má len kód, názov a zásobu
 - Nová objednávka so štyrmi políčkami: Č. objednávky, Kód jedla, Množstvo, Kuchár. Enter vás posunie ďalej a pri políčku Kuchár objednávku odošle; stôl sa už nezadáva
 - Viac jedál v jednej objednávke: po množstve napíšete ďalší kód; keď skončíte, Enter v prázdnom políčku vás posunie ku kuchárovi. Ak ste sa pomýlili, „Opraviť“ vezme poslednú objednávku späť
 - Každý kuchár má svoje číslo (1, 2, 3) a kedykoľvek ho môžete vymazať v „Kuchári“, rovnako aj tablety; jeho jedlá a rozrobené objednávky prevezme iný kuchár
@@ -39,9 +49,14 @@ Aplikácia pre pokladňu: napíšete číslo objednávky, kód jedla, množstvo 
 ## 简体中文
 **快速下单,直达厨房**
 
-收银员应用:依次输入订单号、菜品代码、数量和厨师,每项后按回车,订单即送到该厨师的平板。实时查看完成情况,菜品与库存在同一页面,可随时添加或删除厨师(平板扫码连接),并保留备份。
+收银员应用:依次输入订单号、菜品代码、数量和厨师,每项后按回车,订单即送到该厨师的平板。在代码后加减号或加号即可贴标签(“不要洋葱”“+ 洋葱”)。实时查看完成情况,菜品与库存在同一页面,可随时添加或删除厨师(平板扫码连接),并保留备份。
 
-### 新增内容 · 1.9.4
+### 新增内容 · 1.9.5
+- 菜品标签:输入 12-30 显示“不要洋葱”,输入 12+30 显示“+ 洋葱”。标签代码在新页面“标签”中设置
+- 菜品代码也可以包含字母,例如 12A 或 B1
+- 订单文字更小,一屏可显示 6 单。在 设置 › 显示 中,“文字大小”现在会改变应用内的所有文字
+- 左侧栏可以收起:点“收起侧栏”后只显示图标
+- 不再有照片:菜品只有代码、名称和库存
 - 新订单有四个输入框:订单号、菜品代码、数量、厨师。按回车进入下一项,在“厨师”处按回车即发送;不再需要桌号
 - 一单多道菜:输入数量后可继续输入下一个代码;全部输完后,在空框中按回车即可选择厨师。写错了可用“更正”收回上一单
 - 每位厨师都有自己的编号(1、2、3),可随时在“厨师”中删除,平板也一样;其菜品和进行中的订单由另一位厨师接手

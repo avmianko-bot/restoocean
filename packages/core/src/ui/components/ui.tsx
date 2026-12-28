@@ -1,13 +1,12 @@
-import { ArrowUpDown, ChevronDown, ChevronUp, Menu, RotateCcw, UtensilsCrossed, Waves, X } from 'lucide-react';
+import { ArrowUpDown, ChevronDown, ChevronsLeft, ChevronsRight, ChevronUp, Menu, RotateCcw, Waves, X } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useI18n } from '../../i18n';
-import { photoUrl } from '../../services/supabase/storage';
 import type { Conn } from '../../services/supabase/realtime';
 import { settings, useSettings } from '../../services/settings';
 import { fontFamilyFor } from '../../i18n';
-import { useIsPhone } from '../../services/device';
+import { useIsPhone, usePortrait } from '../../services/device';
 import { applyAccent } from '../theme/accent';
 
 /** Tema: luminoasă, întunecată sau automată (întunecat seara, între 19:00 și 07:00). */
@@ -18,11 +17,11 @@ export function ThemeApplier() {
   const s = useSettings(); const [tick, setTick] = useState(0);
   useEffect(() => {
     const r = document.documentElement;
-    r.style.setProperty('--blur', `${s.blur}px`); r.style.setProperty('--fs', String(s.fontScale));
+    r.style.setProperty('--blur', `${s.blur}px`); r.style.setProperty('--fs', String(s.textScale));
     document.body.style.fontFamily = fontFamilyFor(s.lang);
     document.body.classList.toggle('font-readable', s.fontStyle === 'readable');
     document.body.classList.toggle('no-blur', s.blur < 2);
-  }, [s.blur, s.fontScale, s.fontStyle, s.lang]);
+  }, [s.blur, s.textScale, s.fontStyle, s.lang]);
   useEffect(() => { if (s.theme !== 'auto') return; const i = setInterval(() => setTick(x => x + 1), 60000); return () => clearInterval(i); }, [s.theme]);
   useEffect(() => { const dark = isDarkNow(s.theme); document.documentElement.classList.toggle('dark', dark); applyAccent(s.accent, dark, s.darkTint); }, [s.theme, s.accent, s.darkTint, tick]);
   // pe calculator (Windows .exe) fără sticlă transparentă și fără tranziții; pe Android (APK) rămân
@@ -101,15 +100,6 @@ export function Confirm({ title, text, yes, onYes, onClose, danger, disabled, ch
     <div className="space-y-4">{text && <div className="text-ocean-ink2">{text}</div>}{children}</div></Modal>;
 }
 
-/** Poză cu cache local; dacă lipsește sau nu se încarcă, pictogramă neutră (fără eroare). */
-export function Photo({ path, className = '', alt = '' }: { path: string | null | undefined; className?: string; alt?: string }) {
-  const [src, setSrc] = useState<string | null>(null);
-  const { t } = useI18n();
-  useEffect(() => { let on = true; setSrc(null); photoUrl(path).then(u => on && setSrc(u)); return () => { on = false; }; }, [path]);
-  if (!src) return <div className={`flex items-center justify-center bg-ocean-100 text-ocean-ink2 ${className}`} title={t('menu.noPhoto')}><UtensilsCrossed size={32} strokeWidth={1.5} /></div>;
-  return <img src={src} alt={alt} className={`object-cover ${className}`} onError={() => setSrc(null)} />;
-}
-
 // ---- notificări blânde ----
 type Tone = 'info' | 'warn' | 'ok';
 /** `ms` = cât rămâne pe ecran (0 = până o închizi); `action` = un buton chiar pe notificare (ex. „Servită”); `tag` = o notificare nouă cu aceeași etichetă o înlocuiește pe cea veche. */
@@ -121,16 +111,19 @@ const TOAST_MS = { ok: 5000, info: 8000, warn: 20000 } as const;   // toate disp
 export type ToastFn = ((text: string, tone?: Tone, opts?: ToastOptions) => void) & { dismiss: (tag: string) => void };
 const ToastCtx = createContext<ToastFn>(Object.assign(() => {}, { dismiss: () => {} }));
 export const useToast = () => useContext(ToastCtx);
-/** `corner="bottom"`: pe calculator notificările stau jos, în stânga, peste meniul lateral (aceeași lățime), ca să nu acopere casetele și listele. */
-export function ToastProvider({ children, corner = 'top' }: { children: ReactNode; corner?: 'top' | 'bottom' }) {
-  const [items, setItems] = useState<Toast[]>([]); const { t } = useI18n(); const phone = useIsPhone();
+/**
+ * `corner="bottom"`: notificările stau jos, în stânga, peste meniul lateral (aceeași lățime), ca să nu acopere casetele și listele. Când meniul e strâns, stau lângă el;
+ * pe tabletă (`portraitBar`) trec în dreapta jos, unde e locul ultimei comenzi: după „Gata” acolo tocmai s-a eliberat, iar butoanele celorlalte rămân la vedere.
+ */
+export function ToastProvider({ children, corner = 'top', portraitBar }: { children: ReactNode; corner?: 'top' | 'bottom'; portraitBar?: boolean }) {
+  const [items, setItems] = useState<Toast[]>([]); const { t } = useI18n(); const st = useSettings(); const phone = useIsPhone(); const portrait = usePortrait();
   const drop = useCallback((id: number) => setItems(x => x.filter(y => y.id !== id)), []);
   const push = useMemo<ToastFn>(() => Object.assign((text: string, tone: Tone = 'info', opts: ToastOptions = {}) => {
     const id = Date.now() + Math.random(); const ms = opts.ms ?? TOAST_MS[tone];
     setItems(x => [...x.filter(y => !opts.tag || y.tag !== opts.tag), { id, text, tone, tag: opts.tag, action: opts.action }].slice(-4)); if (ms) setTimeout(() => drop(id), ms);
   }, { dismiss: (tag: string) => setItems(x => (x.some(y => y.tag === tag) ? x.filter(y => y.tag !== tag) : x)) }), [drop]);
   return <ToastCtx.Provider value={push}>{children}
-    <div className={`pointer-events-none fixed z-50 flex flex-col gap-2 ${corner === 'bottom' && !phone ? 'bottom-3 left-3 w-64' : 'right-3 top-3 w-[min(92vw,380px)]'}`}>
+    <div className={`pointer-events-none fixed z-50 flex flex-col gap-2 ${corner !== 'bottom' || phone ? 'right-3 top-3 w-[min(92vw,380px)]' : portraitBar && portrait ? 'bottom-24 right-3 w-64' : !st.navMini ? 'bottom-3 left-3 w-64' : portraitBar ? 'bottom-3 right-3 w-64' : 'bottom-3 left-20 w-64'}`}>
       {items.map(i => <div key={i.id} className={`glass toast-in ${TOAST_TONE[i.tone]} pointer-events-auto flex items-center justify-between gap-2 p-2.5 pl-3.5`}>
         <span className="min-w-0 flex-1 font-medium">{i.text}</span>
         {i.action && <button className="btn-ok !min-h-[36px] !px-3 !py-1" onClick={() => { i.action!.run(); drop(i.id); }}>{i.action.label}</button>}
@@ -143,11 +136,12 @@ export interface NavItem { id: string; label: string; icon: ReactNode; badge?: n
 const NAV_ICON = { size: 20, strokeWidth: 1.75 } as const;
 export const navIcon = NAV_ICON;
 
-/** Ordinea butoanelor din meniu aleasă de utilizator (`navOrder`); cele noi sau necunoscute rămân la sfârșit, în ordinea implicită. */
+/** Ordinea butoanelor din meniu aleasă de utilizator (`navOrder`); un buton nou, apărut după o actualizare, stă imediat sub vecinul lui din ordinea implicită. */
 export function orderNav<T extends { id: string }>(nav: T[], order: string[] | null | undefined): T[] {
   if (!order?.length) return nav;
-  const rank = new Map(order.map((id, i) => [id, i] as const));
-  return nav.map((n, i) => ({ n, k: rank.get(n.id) ?? order.length + i })).sort((a, b) => a.k - b.k).map(x => x.n);
+  const out = order.map(id => nav.find(n => n.id === id)).filter((n): n is T => !!n);
+  nav.forEach((n, i) => { if (!out.includes(n)) out.splice(i ? out.indexOf(nav[i - 1]) + 1 : 0, 0, n); });
+  return out;
 }
 /** Lista butoanelor din meniu, cu săgeți sus/jos: în meniul lateral („Aranjează meniul”) și în Setări › Afișaj. */
 export function NavOrderList({ nav }: { nav: { id: string; label: string; icon: ReactNode }[] }) {
@@ -161,13 +155,18 @@ export function NavOrderList({ nav }: { nav: { id: string; label: string; icon: 
     {st.navOrder && <button className="btn-ghost !min-h-[40px] w-full" onClick={() => settings.set({ navOrder: null })}><RotateCcw size={16} strokeWidth={1.75} /> {t('nav.arrangeReset')}</button>}
   </div>;
 }
-/** Layout adaptiv: pe tabletă/PC meniu lateral fix; pe telefon bară sus + meniu care se deschide peste ecran. */
-export function Shell({ title, nav, active, onNav, conn, children, footer, arrangeable }: { title: string; nav: NavItem[]; active: string; onNav: (id: string) => void; conn: Conn; children: ReactNode; footer?: ReactNode; /** utilizatorul poate muta butoanele din meniu (butonul „Aranjează meniul”) */ arrangeable?: boolean }) {
-  const { t } = useI18n(); const st = useSettings(); const phone = useIsPhone();
+/** Pictograma unui buton din meniu, cu numărul de comenzi pe colț (bara de jos și meniul strâns). */
+function BadgeIcon({ n, on }: { n: NavItem; on: boolean }) {
+  return <span className="relative">{n.icon}{!!n.badge && <span className={`absolute -right-3 -top-2 rounded-full px-1.5 text-[11px] font-bold leading-4 ${on ? 'bg-white text-ocean-600' : 'bg-ocean-500 text-white'}`}>{n.badge}</span>}</span>;
+}
+/** Layout adaptiv: pe tabletă/PC meniu lateral fix, care se poate strânge (rămân doar pictogramele); pe telefon (și, cu `portraitBar`, pe tableta întoarsă vertical) bară sus, butoane jos și meniu care se deschide peste ecran. */
+export function Shell({ title, nav, active, onNav, conn, children, footer, arrangeable, portraitBar }: { title: string; nav: NavItem[]; active: string; onNav: (id: string) => void; conn: Conn; children: ReactNode; footer?: ReactNode; /** utilizatorul poate muta butoanele din meniu (butonul „Aranjează meniul”) */ arrangeable?: boolean; portraitBar?: boolean }) {
+  const { t } = useI18n(); const st = useSettings(); const phone = useIsPhone(); const portrait = usePortrait(); const bar = phone || (!!portraitBar && portrait);
   const [open, setOpen] = useState<Record<string, boolean>>({}); const [drawer, setDrawer] = useState(false); const [arrange, setArrange] = useState(false);
   const ordered = arrangeable ? orderNav(nav, st.navOrder) : nav; const custom = !!arrangeable && !!st.navOrder?.length;   // cu ordine proprie dispar titlurile de grup (Servire / Administrare)
+  const mini = st.navMini && !bar; const keepFocus = (e: MouseEvent) => e.preventDefault();   // cursorul rămâne în caseta în care scriai
   const isOpen = (n: NavItem) => open[n.id] ?? false;
-  const go = (id: string) => { onNav(id); if (phone) setDrawer(false); };
+  const go = (id: string) => { onNav(id); setDrawer(false); };
   const press = (n: NavItem) => {
     if (!n.children) { go(n.id); return; }
     const willOpen = !isOpen(n);
@@ -175,12 +174,19 @@ export function Shell({ title, nav, active, onNav, conn, children, footer, arran
     if (willOpen && !n.children.some(c => c.id === active)) onNav(n.children[0].id);
   };
   useEffect(() => { const p = nav.find(n => n.children?.some(c => c.id === active)); if (p) setOpen(o => (o[p.id] ? o : { ...o, [p.id]: true })); }, [active]); // eslint-disable-line
-  useEffect(() => { if (!phone) setDrawer(false); }, [phone]);
-  useEffect(() => { if (!drawer && phone) setArrange(false); }, [drawer, phone]);
-  const status = <div className="mt-2 flex items-center gap-2 px-2 text-sm text-ocean-ink2"><span className={`h-2.5 w-2.5 rounded-full ${conn === 'online' ? 'bg-teal-500' : 'bg-amber-400'}`} />{conn === 'online' ? t('common.online') : t('common.offline').replace('…', '')}</div>;
+  useEffect(() => { if (!bar) setDrawer(false); }, [bar]);
+  useEffect(() => { if (!drawer && bar) setArrange(false); }, [drawer, bar]);
+  const connText = conn === 'online' ? t('common.online') : t('common.offline').replace('…', ''); const dot = <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${conn === 'online' ? 'bg-teal-500' : 'bg-amber-400'}`} title={connText} />;
+  const strip = <>
+    <span className="mx-auto mb-3 mt-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ocean-500 text-white" title={title}><Waves {...NAV_ICON} /></span>
+    <nav className="flex flex-1 flex-col gap-1 overflow-y-auto overflow-x-hidden">{ordered.map(n => { const on = active === n.id || !!n.children?.some(c => c.id === active);
+      return <button key={n.id} aria-label={n.label} title={n.label} className={`nav-item nav-item-mini shrink-0 ${on ? 'nav-item-on' : ''}`} onClick={() => go(n.children && !on ? n.children[0].id : n.children ? active : n.id)}><BadgeIcon n={n} on={on} /></button>; })}</nav>
+    <button className="nav-item nav-item-mini shrink-0" aria-label={t('nav.full')} title={t('nav.full')} onMouseDown={keepFocus} onClick={() => settings.set({ navMini: false })}><ChevronsRight {...NAV_ICON} /></button>
+    <span className="my-2 flex justify-center">{dot}</span>
+  </>;
   const menu = <>
     <div className="flex items-center gap-2.5 px-2 py-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ocean-500 text-white"><Waves {...NAV_ICON} /></span><div className="h2 min-w-0 flex-1 truncate !text-base leading-tight">{title}</div>
-      {phone && <button className="btn-ghost !min-h-[40px] !px-2.5" aria-label="close" onClick={() => setDrawer(false)}><X size={20} strokeWidth={1.75} /></button>}</div>
+      {bar && <button className="btn-ghost !min-h-[40px] !px-2.5" aria-label="close" onClick={() => setDrawer(false)}><X size={20} strokeWidth={1.75} /></button>}</div>
     {arrange ? <div className="flex flex-1 flex-col gap-3 overflow-auto"><div className="px-1 text-sm text-ocean-ink2">{t('nav.arrangeHint')}</div><NavOrderList nav={nav} />
       <button className="btn-primary !min-h-[44px]" onClick={() => setArrange(false)}>{t('nav.arrangeDone')}</button></div>
     : <nav className="flex flex-1 flex-col gap-1 overflow-auto">{ordered.map((n, idx) => {
@@ -197,28 +203,26 @@ export function Shell({ title, nav, active, onNav, conn, children, footer, arran
         </div></div></div>}
       </div>; })}</nav>}
     {arrangeable && !arrange && <button className="nav-item !min-h-[40px] text-sm" style={{ opacity: .85 }} onClick={() => setArrange(true)}><span className="nav-ico"><ArrowUpDown size={16} strokeWidth={1.75} /></span><span className="flex-1 truncate">{t('nav.arrange')}</span></button>}
-    {status}{footer}
+    {!bar && !arrange && <button className="nav-item !min-h-[40px] text-sm" style={{ opacity: .85 }} onMouseDown={keepFocus} onClick={() => settings.set({ navMini: true })}><span className="nav-ico"><ChevronsLeft size={18} strokeWidth={1.75} /></span><span className="flex-1 truncate">{t('nav.mini')}</span></button>}
+    <div className="mt-2 flex items-center gap-2 px-2 text-sm text-ocean-ink2">{dot}{connText}</div>{footer}
   </>;
   const barItems = st.navBar ? st.navBar.map(id => nav.find(n => n.id === id)).filter((n): n is NavItem => !!n) : ordered.filter(n => n.pin);
   const hasBar = barItems.length > 0; const hasMore = nav.some(n => !barItems.includes(n));
   const cur = nav.flatMap(n => [n, ...(n.children ?? [])]).find(n => n.id === active);
-  if (phone) return <div className="flex h-full flex-col">
-    <header className="glass m-2 mb-0 flex shrink-0 items-center gap-2 px-2 py-1.5">
+  // `main` stă mereu pe același loc în arbore: când tableta se întoarce se schimbă doar meniul, iar ecranul deschis nu se reia de la capăt
+  return <div className={`flex h-full ${bar ? 'flex-col' : ''}`}>
+    {bar ? <header className="glass m-2 mb-0 flex shrink-0 items-center gap-2 px-2 py-1.5">
       {!hasBar && <button className="btn-ghost !min-h-[44px] !px-3" aria-label="menu" onClick={() => setDrawer(true)}><Menu size={22} strokeWidth={1.75} /></button>}
       <div className={`min-w-0 flex-1 truncate font-bold ${hasBar ? 'px-2' : ''}`}>{cur?.label ?? title}{hasBar && <span className="ml-2 text-sm font-medium text-ocean-ink2">· {title}</span>}</div>
-      <span className={`mr-2 h-2.5 w-2.5 shrink-0 rounded-full ${conn === 'online' ? 'bg-teal-500' : 'bg-amber-400'}`} />
-    </header>
-    {drawer && <div className="fixed inset-0 z-40" style={{ background: 'var(--scrim)' }} onClick={() => setDrawer(false)}>
-      <aside className="glass glass-solid toast-in m-2 flex h-[calc(100%-1rem)] w-[min(86vw,320px)] flex-col p-3" onClick={e => e.stopPropagation()}>{menu}</aside></div>}
-    <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"><ConnBanner conn={conn} /><div key={active} className="page-in min-h-0 flex-1 overflow-auto p-2">{children}</div></main>
-    {hasBar && <div className="tabbar glass m-2 mt-0 flex shrink-0 items-stretch justify-around gap-1 p-1">
-      {barItems.map(n => <button key={n.id} onClick={() => go(n.id)} className={`tab-btn ${active === n.id ? 'tab-btn-on' : ''}`}><span className="relative">{n.icon}{!!n.badge && <span className="absolute -right-3 -top-2 rounded-full bg-ocean-500 px-1.5 text-[11px] font-bold leading-4 text-white">{n.badge}</span>}</span><span className="truncate">{n.label}</span></button>)}
+      <span className="mr-2 flex">{dot}</span>
+    </header> : mini ? <aside className="glass m-2 mr-0 flex w-16 shrink-0 flex-col p-1.5">{strip}</aside> : <aside className="glass m-3 mr-0 flex w-64 shrink-0 flex-col p-3">{menu}</aside>}
+    <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"><ConnBanner conn={conn} /><div key={active} className={`page-in min-h-0 flex-1 overflow-auto ${bar || mini ? 'p-2' : 'p-3'}`}>{children}</div></main>
+    {bar && hasBar && <div className="tabbar glass m-2 mt-0 flex shrink-0 items-stretch justify-around gap-1 p-1">
+      {barItems.map(n => <button key={n.id} onClick={() => go(n.id)} className={`tab-btn ${active === n.id ? 'tab-btn-on' : ''}`}><BadgeIcon n={n} on={active === n.id} /><span className="truncate">{n.label}</span></button>)}
       {hasMore && <button onClick={() => setDrawer(true)} className="tab-btn"><Menu size={22} strokeWidth={1.75} /><span>{t('nav.more')}</span></button>}
     </div>}
-  </div>;
-  return <div className="flex h-full">
-    <aside className="glass m-3 mr-0 flex w-64 shrink-0 flex-col p-3">{menu}</aside>
-    <main className="flex min-w-0 flex-1 flex-col overflow-hidden"><ConnBanner conn={conn} /><div key={active} className="page-in min-h-0 flex-1 overflow-auto p-3">{children}</div></main>
+    {bar && drawer && <div className="fixed inset-0 z-40" style={{ background: 'var(--scrim)' }} onClick={() => setDrawer(false)}>
+      <aside className="glass glass-solid toast-in m-2 flex h-[calc(100%-1rem)] w-[min(86vw,320px)] flex-col p-3" onClick={e => e.stopPropagation()}>{menu}</aside></div>}
   </div>;
 }
 export { settings };

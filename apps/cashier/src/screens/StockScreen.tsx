@@ -1,8 +1,8 @@
 import { ArrowLeft, ListTree, Plus, Search } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Icon, api, Card, EmptyState, Photo, QtyStepper, LANG_FLAGS, completeNames, digitsOnly, haptic, nextFreeCode, numberCooks, pick, stockLevel, useI18n, useToast, type Cook, type Lang, type MenuItem, type StockRow, type useCatalog } from '@ro/core';
+import { Icon, api, Card, EmptyState, QtyStepper, LANG_FLAGS, cleanCode, compareCode, completeNames, haptic, nextFreeCode, numberCooks, pick, stockLevel, useI18n, useToast, type Cook, type Lang, type MenuItem, type StockRow, type useCatalog } from '@ro/core';
 import { EntryBar, type EntryBox } from './EntryBar';
-import { MenuLists } from './MenuLists';
+import { CategoryList } from './CategoryList';
 import { ProductEditor } from './ProductEditor';
 type Cat = ReturnType<typeof useCatalog>;
 
@@ -11,25 +11,25 @@ type Cat = ReturnType<typeof useCatalog>;
  * Fără materie primă și ingrediente: la „Gata” scade direct numărul de porții al produsului.
  */
 export function StockScreen({ c }: { c: Cat }) {
-  const { t, lang } = useI18n(); const [lists, setLists] = useState(false); const [edit, setEdit] = useState<{ id: string; qty?: boolean } | null>(null);
+  const { t, lang } = useI18n(); const [cats, setCats] = useState(false); const [edit, setEdit] = useState<{ id: string; qty?: boolean } | null>(null);
   const [q, setQ] = useState(''); const [onlyLow, setOnlyLow] = useState(false);
   const cooks = useMemo(() => numberCooks(c.cat.stations), [c.cat.stations]); const rid = c.cat.restaurant!.id;
-  const products = useMemo(() => c.cat.menu.filter(m => m.active).sort((a, b) => (a.code ?? 1e9) - (b.code ?? 1e9) || a.sort - b.sort), [c.cat.menu]);
+  const products = useMemo(() => c.cat.menu.filter(m => m.active).sort((a, b) => compareCode(a, b) || a.sort - b.sort), [c.cat.menu]);
   const stock = useMemo(() => new Map(c.cat.stock.map(s => [s.menu_item_id, s])), [c.cat.stock]);
   const missing = products.filter(m => !stock.has(m.id)).map(m => m.id).join(',');   // produse vechi, fără rând în stoc
   useEffect(() => { if (missing) api.ensureStockRows(missing.split(','), rid).catch(() => {}); }, [missing, rid]);
   const levelOf = (m: MenuItem) => { const s = stock.get(m.id); return s ? stockLevel(s) : 'ok'; };
   const low = products.filter(m => levelOf(m) !== 'ok'); const find = q.trim().toLowerCase();
-  const shown = (onlyLow && low.length ? low : products).filter(m => !find || String(m.code ?? '').startsWith(find) || Object.values(m.names).some(n => n?.toLowerCase().includes(find)));
+  const shown = (onlyLow && low.length ? low : products).filter(m => !find || m.code?.toLowerCase().startsWith(find) || Object.values(m.names).some(n => n?.toLowerCase().includes(find)));
   const kitchenLangs = [...new Set(c.cat.devices.filter(d => d.role === 'kitchen' && d.station_id).map(d => d.lang))].filter(l => l !== lang) as Lang[];   // limbile în care bucătăria vede produsele
   const editing = edit ? c.menuById.get(edit.id) : undefined;
 
-  if (lists) return <div className="space-y-3">
-    <div className="flex items-center gap-2"><button className="btn-ghost !px-3" aria-label={t('common.back')} title={t('common.back')} onClick={() => setLists(false)}><ArrowLeft size={20} strokeWidth={1.9} /></button><div className="h1">{t('prod.lists')}</div></div>
-    <MenuLists c={c} /></div>;
+  if (cats) return <div className="space-y-3">
+    <div className="flex items-center gap-2"><button className="btn-ghost !px-3" aria-label={t('common.back')} title={t('common.back')} onClick={() => setCats(false)}><ArrowLeft size={20} strokeWidth={1.9} /></button><div className="h1">{t('menu.categories')}</div></div>
+    <CategoryList c={c} /></div>;
   return <div className="space-y-3">
     <div className="flex flex-wrap items-center justify-between gap-2"><div className="h1">{t('nav.stock')}</div>
-      <button className="btn-ghost" onClick={() => setLists(true)}><ListTree size={18} strokeWidth={1.75} /> {t('prod.lists')}</button></div>
+      <button className="btn-ghost" onClick={() => setCats(true)}><ListTree size={18} strokeWidth={1.75} /> {t('menu.categories')}</button></div>
     <AddProduct c={c} cooks={cooks} />
     {(products.length > 8 || low.length > 0) && <div className="flex flex-wrap items-center gap-2">
       {products.length > 8 && <label className="relative min-w-[12rem] flex-1"><Search size={18} strokeWidth={1.9} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ocean-ink2" /><input className="input !pl-10" placeholder={t('prod.search')} aria-label={t('prod.search')} value={q} onChange={e => setQ(e.target.value)} /></label>}
@@ -44,7 +44,6 @@ function ProductRow({ m, s, cook, kitchenLangs, refetch, onEdit }: { m: MenuItem
   const { t, lang } = useI18n(); const lvl = s ? stockLevel(s) : 'ok';
   return <Card className="flex flex-wrap items-center gap-x-3 gap-y-2 p-2.5">
     <span className="prod-code">{m.code ?? '?'}</span>
-    {m.photo_path && <Photo path={m.photo_path} className="h-12 w-12 shrink-0 rounded-xl" />}
     <button className="min-w-[8rem] flex-1 text-left" onClick={() => onEdit()}><span className="block text-lg font-bold leading-tight">{pick(m.names, lang)}</span>
       <span className="flex flex-wrap gap-x-3 text-sm text-ocean-ink2">{kitchenLangs.map(l => <span key={l} title={t('menu.kitchenSees')}>{LANG_FLAGS[l]} {pick({ [l]: m.names[l] } as any, l)}</span>)}{cook && <span className="font-semibold text-ocean-700">→ {cook.name}</span>}</span></button>
     {lvl !== 'ok' && <span className="chip chip-warn shrink-0">{t(lvl === 'out' ? 'stock.out' : 'stock.low')}</span>}
@@ -63,9 +62,9 @@ function AddProduct({ c, cooks }: { c: Cat; cooks: Cook[] }) {
   const refs = { code: useRef<HTMLInputElement>(null), name: useRef<HTMLInputElement>(null), qty: useRef<HTMLInputElement>(null) };
   const focus = (b: Box) => { refs[b].current?.focus(); refs[b].current?.select(); };
   const fail = (box: Box, text: string) => { setNote({ box, text }); haptic.warn(); focus(box); return false; };
-  const auto = nextFreeCode(c.cat.menu); const n = code ? +code : auto; const owner = c.cat.menu.find(m => m.code === n);
+  const auto = nextFreeCode(c.cat.menu); const n = code || auto; const owner = c.cat.menu.find(m => m.code === n);
   const taken = owner ? t('menu.codeTaken', { code: n, name: pick(owner.names, lang) }) : null;
-  const checkCode = () => !taken || fail('code', taken); const checkName = () => !!name.trim() || fail('name', t('menu.nameNeeded'));
+  const checkCode = () => (!n ? fail('code', t('menu.codeNeeded')) : !taken || fail('code', taken)); const checkName = () => !!name.trim() || fail('name', t('menu.nameNeeded'));
   async function add() {
     if (busy || !checkCode() || !checkName()) return;
     setBusy(true); setNote(null);
@@ -74,12 +73,12 @@ function AddProduct({ c, cooks }: { c: Cat; cooks: Cook[] }) {
       await api.saveProduct({ names, code: n, station_id: cooks.length === 1 ? cooks[0].id : null, prep_seconds: 600, active: true }, { qty: qty ? +qty : null }, c.cat.restaurant!.id);   // cu mai mulți bucătari, produsul învață din prima comandă la cine merge
       haptic.success(); setAdded(t('prod.added', { code: n, name: name.trim() })); if (failed.length) toast(t('prod.untranslated', { name: name.trim() }), 'info');
       setCode(''); setName(''); setQty(''); focus('code');
-    } catch (e: any) { if (/code_uniq|duplicate key/i.test(e.message)) fail('code', t('menu.codeTaken', { code: n, name: '…' })); else toast(e.message, 'warn'); } finally { setBusy(false); }
+    } catch (e: any) { if (/duplicate key/i.test(e.message)) fail('code', t('menu.codeTaken', { code: n, name: '…' })); else toast(e.message, 'warn'); } finally { setBusy(false); }
   }
   const errorOf = (box: Box, live: string | null = null) => (note?.box === box ? note.text : live); const hint = (s: string) => <span className="text-ocean-ink2">{s}</span>;
   const boxes: EntryBox<Box>[] = [
-    { id: 'code', width: 'w-[5.25rem] md:w-44', label: t('prod.code'), ref: refs.code, value: code, placeholder: String(auto), keys: 'numeric', help: hint(code ? '' : t('prod.codeAuto', { n: auto })), error: errorOf('code', code ? taken : null),
-      onChange: r => { setCode(digitsOnly(r.normalize('NFKC'))); setNote(null); }, onClear: () => setCode(''), onEnter: () => { if (checkCode()) focus('name'); } },
+    { id: 'code', width: 'w-[5.25rem] md:w-44', label: t('prod.code'), ref: refs.code, value: code, placeholder: auto, help: hint(code || !auto ? t('prod.codeHint') : t('prod.codeAuto', { n: auto })), error: errorOf('code', code ? taken : null),
+      onChange: r => { setCode(cleanCode(r)); setNote(null); }, onClear: () => setCode(''), onEnter: () => { if (checkCode()) focus('name'); } },
     { id: 'name', width: 'min-w-0 flex-1', words: true, label: t('prod.name'), ref: refs.name, value: name, placeholder: t('prod.namePh'), help: added && !name && !code ? <span className="font-semibold text-good"><Icon n="check" /> {added}</span> : hint(t('prod.nameHint')), error: errorOf('name'),
       onChange: r => { setName(r.slice(0, 80)); setNote(null); }, onClear: () => setName(''), onEnter: () => { if (checkName()) focus('qty'); } },
     { id: 'qty', width: 'w-[5.25rem] md:w-48', label: t('prod.qty'), ref: refs.qty, value: qty, placeholder: '—', keys: 'numeric', help: hint(t('prod.qtyHint')), error: errorOf('qty'),

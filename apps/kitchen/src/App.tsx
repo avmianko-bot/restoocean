@@ -9,7 +9,7 @@ import { version as APP_VERSION } from '../package.json';   // o singură sursă
 
 export default function App() {
   const s = useSettings();
-  return <I18nProvider lang={s.lang}><ThemeApplier /><ToastProvider corner="bottom"><SessionProvider appVersion={APP_VERSION}><Gate /></SessionProvider></ToastProvider></I18nProvider>;
+  return <I18nProvider lang={s.lang}><ThemeApplier /><ToastProvider corner="bottom" portraitBar><SessionProvider appVersion={APP_VERSION}><Gate /></SessionProvider></ToastProvider></I18nProvider>;
 }
 function Gate() {
   const { loading, error, device, reload } = useSession(); const { t } = useI18n();
@@ -38,11 +38,13 @@ function Main() {
     seenNew.current = ids;
   }, [o.data]); // eslint-disable-line
   useStockAlerts(c.cat.stock.filter(x => myMenu.some(m => m.id === x.menu_item_id)), c.cat.menu, lang, toast, t, tab === 'stock');
+  const newLabels = c.data && o.data?.items.flatMap(i => [...i.removed_ingredient_ids, ...i.extra_ids]).filter(id => !c.labelById.has(id)).join();
+  useEffect(() => { if (newLabels) c.refetch(); }, [newLabels]); // eslint-disable-line -- comanda are o etichetă pe care tableta încă nu o știe: fără reîncărcare, bucătarul nu ar vedea „FĂRĂ CEAPĂ”
   if ((c.loading || o.loading) && !c.data) return <Splash />;
   const pending = o.data ? new Set(o.data.items.filter(i => i.station_id === device!.station_id && i.status === 'pending').map(i => i.order_id)).size : 0;
   const nav: NavItem[] = [{ id: 'orders', pin: true, icon: <ChefHat {...navIcon} />, label: t('nav.orders'), badge: pending }, { id: 'stock', pin: true, icon: <Package {...navIcon} />, label: t('nav.stock') }, { id: 'history', pin: true, icon: <TrendingUp {...navIcon} />, label: t('nav.history') }, { id: 'settings', pin: true, icon: <Settings {...navIcon} />, label: t('nav.settings') }];
   return <Shell title={station?.name ?? t('app.kitchen')} active={tab} onNav={setTab} conn={conn}
-    nav={nav}>
+    nav={nav} portraitBar>
     {tab === 'orders' && !o.data && <SkeletonCards n={3} />}
     {tab === 'orders' && o.data && <OrdersScreen device={device!} station={station} c={c} data={o.data} />}
     {tab === 'stock' && <StockScreen stationId={device!.station_id!} c={c} />}

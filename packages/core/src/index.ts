@@ -2,7 +2,7 @@ export * from './domain/types';
 export * from './domain/rules';
 export * from './i18n';
 export { suggestTranslation } from './i18n/suggest';
-export { translateText, translateOne, completeNames, sourceLang } from './i18n/translate';
+export { translateText, translateOne, completeNames, updateNames, sourceLang } from './i18n/translate';
 export { supabase, configured, ensureSession, signOutAll } from './services/supabase/client';
 export { api } from './services/supabase/api';
 export { notifyLocalChange } from './services/supabase/changes';
@@ -27,4 +27,4 @@ export { SettingsScreen, settingsNavChildren } from './ui/screens/SettingsScreen
 export { PinGate } from './ui/screens/PinGate';
 export { Icon, type IconName } from './ui/components/Icon';
 export * from './changelog';
-export { useIsPhone } from './services/device';
+export { useIsPhone, usePortrait } from './services/device';

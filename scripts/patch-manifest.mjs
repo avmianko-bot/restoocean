@@ -12,6 +12,8 @@ if (!x.includes('AndroidForegroundService')) x = x.replace('</application>', `  
         </service>
     </application>`);
 if (!x.includes('android:showWhenLocked')) x = x.replace(/<activity\b/, '<activity android:showWhenLocked="true" android:turnScreenOn="true"');
+// Programul se întoarce odată cu tableta, pe orizontală și pe vertical, și când rotirea automată e oprită în Android
+if (!x.includes('android:screenOrientation')) x = x.replace(/<activity\b/, '<activity android:screenOrientation="fullSensor"');
 writeFileSync(f, x);
 
 // Versiunea aplicației (din package.json) -> versionName/versionCode (ex. 1.1.0 -> 10100), ca magazinul și actualizările să o recunoască.

@@ -50,3 +50,9 @@ export async function completeNames(names: Partial<Names>, prefer: Lang, again: 
   }));
   return { names: out, failed };
 }
+
+/** Numele schimbate la ceva ce există deja (`was`): dacă e altul în limba ta, limbile pe care nu le-ai atins se traduc din nou, ca bucătarul să nu rămână cu numele vechi. */
+export function updateNames(names: Partial<Names>, prefer: Lang, was: Names) {
+  const renamed = names[prefer]?.trim() !== was[prefer]?.trim();
+  return completeNames(names, prefer, renamed ? ORDER.filter(l => l !== prefer && names[l] === was[l]) : []);
+}

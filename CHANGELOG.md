@@ -1,5 +1,16 @@
 # Istoric versiuni
 
+## 1.9.5 (2026-12-28) – etichete, coduri cu litere, 6 comenzi pe ecran
+- **Etichete (fără / în plus)**: în **Casier › Etichete** (buton nou în meniu) fiecare etichetă are un cod și un nume, de exemplu `30` = „ceapă”. În „Comandă nouă”, la cod, **`12-30`** pune pe produsul 12 eticheta albă „FĂRĂ CEAPĂ”, iar **`12+30`** pune „+ CEAPĂ”. Merg mai multe odată (`12-30+31`), iar `-30` sau `+30` scris singur se pune pe ultimul produs din comandă. Aceleași etichete se pot atinge pe ecran, deasupra produselor. Același produs cu etichete diferite rămâne pe rânduri separate.
+- **Bucătărie**: etichetele apar lângă numele produsului, pe alb; la „+” semnul este verde. O tabletă cu o versiune mai veche nu cunoaște „fără”, de aceea Casierul îi trimite și ca mențiune, în limba ei.
+- **Coduri cu litere**: codul unui produs poate avea cifre și litere (12A, B1), cel mult 8 semne, fără deosebire între litere mari și mici.
+- **6 comenzi pe ecran**: carduri mai scunde și scris mai mic în „Comenzi”, în Casier și pe tabletă. Pe tabletă scrisul se micșorează singur doar cât e nevoie ca primele 6 comenzi să încapă, iar un produs gata se bifează cu o atingere oriunde pe rândul lui. **Setări › Afișaj › Mărime text** schimbă acum tot scrisul, nu doar o parte.
+- **Bara laterală se strânge**: „Strânge bara” (jos, în meniu) lasă doar pictogramele; „»” o aduce înapoi. Alegerea se ține minte pe fiecare dispozitiv.
+- **Tableta pe vertical**: pe orizontală totul este ca înainte; întoarsă pe vertical, programul se întoarce și el, cu meniul jos (`android:screenOrientation="fullSensor"`, pus de `scripts/patch-manifest.mjs`).
+- **Fără poze**: au dispărut din fereastra produsului, din liste și din ambele aplicații. Fișierele vechi din `ro-media` rămân neatinse.
+- „+” nu mai pune produsul în comandă (acum începe o etichetă); produsul intră în comandă cu Enter, ca înainte. Extra-urile vechi au devenit etichete: își păstrează numele și au nevoie doar de un cod.
+- Bază de date: `supabase/letter_codes_and_labels.sql` adaugă `ro_menu_items.code_text` (codurile cu litere; cele numerice rămân în `code`) și `ro_extras.code`, ambele unice pe restaurant, și pune `ro_extras` în publicația Realtime. Nu se șterge și nu se schimbă nimic din ce există; versiunile mai vechi merg în continuare.
+
 ## 1.9.4 (2026-12-28) – cantitate și mai multe produse într-o comandă
 - **Casier › Comandă nouă**: a apărut caseta **Cantitate**, deci ordinea este **Nr. comandă → Cod comandă → Cantitate → Bucătar**. După cantitate, produsul intră în comandă și cursorul așteaptă alt cod; Enter pe codul gol duce la Bucătar, iar Enter acolo trimite toate produsele deodată. Cantitatea goală înseamnă o porție.
 - Același cod scris de două ori se adună pe aceeași linie. Dacă ceri mai multe porții decât sunt în stoc, sub casetă scrie câte mai sunt (comanda se poate trimite oricum).

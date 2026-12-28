@@ -26,8 +26,9 @@
   color-scheme: dark;
 }
 html, body, #root { height: 100%; }
+html { font-size: calc(16px * var(--fs)); }   /* „Mărime text” din Setări: toate mărimile din aplicații sunt în rem sau em, deci se schimbă tot scrisul */
 #root { box-sizing: border-box; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
-body { margin: 0; color: var(--ink); font-size: calc(16px * var(--fs)); -webkit-font-smoothing: antialiased;
+body { margin: 0; color: var(--ink); font-size: 1rem; -webkit-font-smoothing: antialiased;
   background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 50%, var(--bg3) 100%); background-attachment: fixed; overflow: hidden; transition: background-color .3s; }
 .font-readable { letter-spacing: .01em; line-height: 1.5; font-weight: 500; }
 @layer components {
@@ -51,6 +52,7 @@ body { margin: 0; color: var(--ink); font-size: calc(16px * var(--fs)); -webkit-
   /* casetele mari de la „Comandă nouă” și „Produse & stoc”; caseta activă are contur gros, ca să vezi de departe unde scrii */
   .entry-box { @apply text-center text-2xl font-extrabold tabular-nums md:text-4xl; min-height: 60px; }
   .entry-words { @apply text-left text-lg tracking-normal md:text-2xl; }
+  .entry-long { @apply text-lg md:text-2xl; } .entry-longer { @apply text-sm tracking-normal md:text-lg; }   /* mai multe coduri într-o casetă (12-30-33): scris mai mic, ca să se vadă tot */
   .entry-box::placeholder { color: var(--ink2); opacity: .45; }
   .entry-box:focus { border-color: rgb(var(--ac1)); box-shadow: 0 0 0 4px rgb(var(--ac1) / .3); }
   .prod-code { @apply inline-flex h-12 min-w-[3.25rem] shrink-0 items-center justify-center rounded-xl px-2 text-2xl font-extrabold tabular-nums; background: var(--soft-bg); color: var(--soft-fg); }
@@ -59,6 +61,21 @@ body { margin: 0; color: var(--ink); font-size: calc(16px * var(--fs)); -webkit-
   .cook-chip-on, .cook-chip-on:hover { background: rgb(var(--ac2)); color: #fff; }
   .cook-no { @apply inline-flex h-[30px] min-w-[30px] shrink-0 items-center justify-center rounded-full px-1.5 font-extrabold tabular-nums; background: var(--soft-bg); }
   .cook-chip-on .cook-no { background: rgba(255,255,255,.24); }
+  /* eticheta albă de pe un produs („FĂRĂ CEAPĂ”, iar cu semnul pe verde „+ CEAPĂ”) și butoanele cu codurile etichetelor; albă și în tema închisă, și în cea deschisă, unde are contur */
+  .tag { @apply inline-block max-w-full break-words rounded-[.5em] px-[.65em] py-[.1em] text-left text-sm font-extrabold uppercase leading-normal; background: #fff; color: #0a0a0b; letter-spacing: .015em; box-shadow: 0 0 0 1px rgba(12,39,64,.45); }
+  .tag-big { font-size: 1.15em; }
+  .tag-plus { @apply inline-flex items-stretch overflow-hidden py-0 pl-0; } .tag-plus span { @apply py-[.1em]; }
+  .tag-plus i { @apply mr-[.5em] flex shrink-0 items-center px-[.5em] font-extrabold not-italic; background: #15803d; color: #fff; }
+  button.tag:hover { text-decoration: line-through; }
+  .tag-chip { @apply inline-flex min-h-[40px] max-w-full items-center overflow-hidden rounded-xl text-left text-[15px] font-semibold leading-tight; background: var(--soft-bg); color: var(--ink); border: 1px solid var(--glass-border); }
+  .tag-chip button { @apply flex min-w-0 items-center gap-2 self-stretch px-1 transition active:scale-95; }
+  .tag-chip button:hover, button.tag-chip:hover { background: linear-gradient(var(--hover), var(--hover)), var(--soft-bg); }
+  .tag-chip b, .tag-chip i { @apply inline-flex h-[30px] min-w-[30px] shrink-0 items-center justify-center rounded-lg px-1.5 font-extrabold not-italic tabular-nums; background: var(--soft-bg); }
+  .tag-chip-on { background: #fff; color: #0a0a0b; border-color: #fff; box-shadow: 0 0 0 1px rgba(12,39,64,.45); }
+  .tag-chip-on button:hover { background: rgba(12,39,64,.07); }
+  .tag-chip-on b, .tag-chip-on i { background: rgba(12,39,64,.09); }
+  .tag-chip-on [aria-pressed=true] i { background: #0a0a0b; color: #fff; } .tag-chip-on [aria-pressed=true] + button i { color: #0a0a0b; }
+  .tag-chip-on button:last-child[aria-pressed=true] i { background: #15803d; }
   .label { @apply text-sm font-semibold mb-1 block; color: var(--ink2); }
   .chip { @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-semibold; background: var(--soft-bg); color: var(--soft-fg); }
   .chip-warn { background: var(--warn-bg); color: var(--warn-fg); }
@@ -72,6 +89,7 @@ body { margin: 0; color: var(--ink); font-size: calc(16px * var(--fs)); -webkit-
   .nav-group { @apply px-3 pb-1 pt-3 text-xs font-bold uppercase tracking-wider; color: var(--ink2); opacity: .7; }
   .tab-btn { @apply flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-xs font-semibold transition active:scale-95; color: var(--ink2); min-height: 52px; }
   .tab-btn-on { background: linear-gradient(135deg, rgb(var(--ac1)), rgb(var(--ac2))); color: #fff; box-shadow: 0 4px 14px rgb(var(--ac1) / .3); }
+  .nav-item-mini { @apply justify-center px-0; }
   .nav-item:hover { background: var(--hover); }
   .nav-ico { @apply flex w-5 shrink-0 items-center justify-center; }
   .nav-item-on { background: linear-gradient(135deg, rgb(var(--ac1)), rgb(var(--ac2))); color: #fff; box-shadow: 0 4px 14px rgb(var(--ac1) / .3); }
@@ -103,8 +121,8 @@ body { margin: 0; color: var(--ink); font-size: calc(16px * var(--fs)); -webkit-
   .tile-on { border-color: rgb(var(--o500)); background: linear-gradient(rgb(var(--o500) / .13), rgb(var(--o500) / .13)), var(--surface); box-shadow: 0 0 0 1px rgb(var(--o500)), var(--shadow); }
   .tile-off { opacity: .5; }
   .tile-edit { @apply absolute right-2 top-2 flex h-9 w-9 items-center justify-center rounded-xl transition active:scale-90; background: var(--soft-bg); color: var(--soft-fg); }
-  .stepper { @apply inline-flex shrink-0 items-center rounded-2xl p-1; background: var(--soft-bg); }
-  .stepper button { @apply flex h-10 w-10 items-center justify-center rounded-xl transition active:scale-90; color: var(--ink); }
+  .stepper { @apply inline-flex shrink-0 items-center rounded-2xl p-0.5; background: var(--soft-bg); }
+  .stepper button { @apply flex h-9 w-9 items-center justify-center rounded-xl transition active:scale-90; color: var(--ink); }
   .stepper button:hover { background: var(--hover); }
   .stepper b { @apply min-w-[2rem] text-center text-lg font-extrabold tabular-nums; }
   .swatch { @apply relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white transition active:scale-90; border: 1px solid rgba(0,0,0,.12); }

@@ -1,8 +1,13 @@
 import { supabase } from './client';
 import { notifyLocalChange } from './changes';
-import type { Backup, Category, Device, DeviceSettings, Extra, ExtraItem, Lang, MenuItem, NewOrderLine, Order, OrderItem, Release, Station, StockRow, UpdateStatus } from '../../domain/types';
+import type { Backup, Category, Device, DeviceSettings, Label, Lang, MenuItem, Names, NewOrderLine, Order, OrderItem, Release, Station, StockRow, UpdateStatus } from '../../domain/types';
 
 function ok<T>(r: { data: T | null; error: { message: string } | null }): T { if (r.error) throw new Error(r.error.message); return r.data as T; }
+
+/** Codul unui produs stă în două coloane: numerele 1–9999 în `code`, ca aplicațiile mai vechi de 1.9.5 să le vadă în continuare, iar restul (12A, B1) în `code_text`. În aplicație există doar `code`, ca text. */
+type MenuRow = Omit<MenuItem, 'code'> & { code: number | null; code_text?: string | null };
+const fromRow = ({ code_text, ...m }: MenuRow): MenuItem => ({ ...m, code: code_text ?? (m.code == null ? null : String(m.code)) });
+const codeColumns = (code: string | null) => (code && /^[1-9]\d{0,3}$/.test(code) ? { code: +code, code_text: null } : { code: null, code_text: code || null });
 
 export const api = {
   // ---- identitate / împerechere ----
@@ -19,7 +24,7 @@ export const api = {
   // ---- citiri ----
   async list<T>(table: string, order?: string): Promise<T[]> { let q = supabase.from(table).select('*'); if (order) q = q.order(order); return (ok(await q) ?? []) as T[]; },
   stations: () => api.list<Station>('ro_stations', 'sort'), devices: () => api.list<Device>('ro_devices'), categories: () => api.list<Category>('ro_categories', 'sort'),
-  menu: () => api.list<MenuItem>('ro_menu_items', 'sort'), extras: () => api.list<Extra>('ro_extras'), extraItems: () => api.list<ExtraItem>('ro_extra_items'),
+  async menu(): Promise<MenuItem[]> { return (await api.list<MenuRow>('ro_menu_items', 'sort')).map(fromRow); }, labels: () => api.list<Label>('ro_extras'),
   stock: () => api.list<StockRow>('ro_stock'), backups: () => api.list<Backup>('ro_backups', 'created_at'), releases: () => api.list<Release>('ro_releases', 'created_at'),
   updateStatus: () => api.list<UpdateStatus>('ro_update_status'),
   async activeOrders(): Promise<Order[]> { return (ok(await supabase.from('ro_orders').select('*').in('status', ['open', 'complete']).order('created_at')) ?? []) as Order[]; },
@@ -44,18 +49,20 @@ export const api = {
   async upsertMany<T extends object>(table: string, rows: T[]): Promise<any[]> { const r = (ok(await supabase.from(table).upsert(rows as any).select()) ?? []) as any[]; notifyLocalChange(table); return r; },
   async remove(table: string, col: string, id: string) { ok(await supabase.from(table).delete().eq(col, id)); notifyLocalChange(table); },
   /** Salvează un produs (nou sau existent). `stock` = doar ce s-a schimbat la stocul lui; `qty: null` înseamnă că nu se mai numără. */
-  async saveProduct(item: Partial<MenuItem> & { names: MenuItem['names'] }, stock: { qty?: number | null; low_threshold?: number }, restaurant_id: string): Promise<MenuItem> {
+  async saveProduct(item: Partial<MenuItem> & { names: Names; code: string | null }, stock: { qty?: number | null; low_threshold?: number }, restaurant_id: string): Promise<void> {
     const updated_at = new Date().toISOString(); const { qty, ...rest } = stock;
-    const row = await api.upsert('ro_menu_items', { ...item, restaurant_id, updated_at }) as MenuItem;
+    const row = await api.upsert('ro_menu_items', { ...item, ...codeColumns(item.code), restaurant_id, updated_at }) as { id: string };
     if (Object.keys(stock).length) ok(await supabase.from('ro_stock').upsert({ menu_item_id: row.id, restaurant_id, updated_at, ...rest, ...(qty === undefined ? {} : qty === null ? { tracked: false } : { tracked: true, qty }) }, { onConflict: 'menu_item_id' }));
     notifyLocalChange('ro_stock');
-    return row;
   },
   /** Șterge un produs. Dacă apare în comenzi vechi, rândul lui rămâne pentru Istoric, dar nu se mai vede nicăieri, iar codul i se eliberează. */
   async deleteProduct(id: string) {
     try { await api.remove('ro_menu_items', 'id', id); }
-    catch (e: any) { if (!/foreign key/i.test(e.message)) throw e; ok(await supabase.from('ro_menu_items').update({ active: false, code: null, updated_at: new Date().toISOString() }).eq('id', id)); notifyLocalChange('ro_menu_items'); }
+    catch (e: any) { if (!/foreign key/i.test(e.message)) throw e; ok(await supabase.from('ro_menu_items').update({ active: false, code: null, code_text: null, updated_at: new Date().toISOString() }).eq('id', id)); notifyLocalChange('ro_menu_items'); }
   },
+  async saveLabel(label: { id?: string; code: string; names: Names }, restaurant_id: string) { await api.upsert('ro_extras', { ...label, active: true, restaurant_id }); },
+  /** Eticheta dispare din listă și codul i se eliberează; rândul rămâne, ca să se vadă în continuare pe comenzile deja trimise. */
+  async deleteLabel(id: string) { ok(await supabase.from('ro_extras').update({ active: false, code: null }).eq('id', id)); notifyLocalChange('ro_extras'); },
   /** Ajustare atomică (apăsări rapide pe +/− se adună). Returnează noua cantitate. */
   async stockAdd(menu_item_id: string, delta: number): Promise<number> { return Number(ok(await supabase.rpc('ro_stock_add', { p_menu: menu_item_id, p_delta: delta }))); },
   async stockSet(menu_item_id: string, qty: number): Promise<number> { return Number(ok(await supabase.rpc('ro_stock_set', { p_menu: menu_item_id, p_qty: Math.round(qty) }))); },

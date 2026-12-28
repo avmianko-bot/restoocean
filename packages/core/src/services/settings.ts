@@ -2,13 +2,13 @@ import { useSyncExternalStore } from 'react';
 import type { Lang } from '../domain/types';
 
 export interface AppSettings {
-  lang: Lang; fontScale: number; fontStyle: 'modern' | 'readable'; blur: number; keepAwake: boolean;
-  soundOn: boolean; volume: number; soundNew: boolean; soundAlert: boolean; bgNotify: boolean; /** ids butoanelor din bara de jos (telefon), în ordine; null = implicit */ navBar: string[] | null; /** ids butoanelor din meniul lateral, în ordinea aleasă de utilizator; null = ordinea implicită */ navOrder: string[] | null; /** culoarea aplicației (#RRGGBB); null = albastrul Ocean */ accent: string | null; /** tema întunecată: fundal cu nuanța culorii (true) sau negru mat (false) */ darkTint: boolean; theme: 'light' | 'dark' | 'auto'; /** true după ce utilizatorul a ales singur tema (altfel se aplică tema implicită, negru mat) */ themeSet: boolean; haptics: boolean; guideHidden: boolean; ringtone: string;
+  lang: Lang; /** „Mărime text” (1 = normal). Până la 1.9.4 se numea `fontScale` și schimba doar o parte din scris; numele e nou ca o valoare veche să nu mărească deodată tot ecranul */ textScale: number; fontStyle: 'modern' | 'readable'; blur: number; keepAwake: boolean;
+  soundOn: boolean; volume: number; soundNew: boolean; soundAlert: boolean; bgNotify: boolean; /** ids butoanelor din bara de jos (telefon), în ordine; null = implicit */ navBar: string[] | null; /** ids butoanelor din meniul lateral, în ordinea aleasă de utilizator; null = ordinea implicită */ navOrder: string[] | null; /** meniul lateral e strâns: doar pictogramele */ navMini: boolean; /** culoarea aplicației (#RRGGBB); null = albastrul Ocean */ accent: string | null; /** tema întunecată: fundal cu nuanța culorii (true) sau negru mat (false) */ darkTint: boolean; theme: 'light' | 'dark' | 'auto'; /** true după ce utilizatorul a ales singur tema (altfel se aplică tema implicită, negru mat) */ themeSet: boolean; haptics: boolean; guideHidden: boolean; ringtone: string;
   pinEnabled: boolean; pinHash: string | null; updateMode: 'manual' | 'auto';
 }
 export const DEFAULTS: AppSettings = {
-  lang: 'ro', fontScale: 1, fontStyle: 'modern', blur: 14, keepAwake: true,
-  soundOn: true, volume: 0.5, soundNew: true, soundAlert: true, bgNotify: true, navBar: null, navOrder: null, accent: null, darkTint: false, theme: 'dark', themeSet: false, haptics: true, guideHidden: false, ringtone: 'bell', pinEnabled: false, pinHash: null, updateMode: 'manual',
+  lang: 'ro', textScale: 1, fontStyle: 'modern', blur: 14, keepAwake: true,
+  soundOn: true, volume: 0.5, soundNew: true, soundAlert: true, bgNotify: true, navBar: null, navOrder: null, navMini: false, accent: null, darkTint: false, theme: 'dark', themeSet: false, haptics: true, guideHidden: false, ringtone: 'bell', pinEnabled: false, pinHash: null, updateMode: 'manual',
 };
 const KEY = 'restoocean-settings';
 let state: AppSettings = (() => { try { const st = JSON.parse(localStorage.getItem(KEY) || '{}'); if (!st.themeSet) delete st.theme; return { ...DEFAULTS, ...st }; } catch { return { ...DEFAULTS }; } })();

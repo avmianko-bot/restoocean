@@ -1,4 +1,4 @@
-import type { Lang, MenuItem, Names, Order, OrderItem, StockRow, Station } from './types';
+import type { Label, Lang, Marked, Names, Order, OrderItem, Sign, StockRow, Station } from './types';
 
 /** Numele în limba cerută, cu rezervă pe ro (niciodată text gol). */
 export function pick(names: Partial<Names> | null | undefined, lang: Lang): string {
@@ -7,12 +7,57 @@ export function pick(names: Partial<Names> | null | undefined, lang: Lang): stri
 }
 /** Cifrele dintr-un text (fără zerouri la început), maximum `len` cifre. */
 export function digitsOnly(text: string, len = 4): string { return text.replace(/\D/g, '').replace(/^0+/, '').slice(0, len); }
-export interface CodeMatch<T> { /** produsul cu exact acest cod */ item: T | null; /** vreun cod începe cu aceste cifre (mai ai de scris) */ prefix: boolean }
-/** Caută produsul după codul tastat. */
-export function matchCode<T extends { code: number | null }>(text: string, menu: T[]): CodeMatch<T> {
-  const s = digitsOnly(text); if (!s) return { item: null, prefix: false };
-  return { item: menu.find(m => String(m.code) === s) ?? null, prefix: menu.some(m => m.code != null && String(m.code).startsWith(s)) };
+
+type Coded = { code: string | null };
+/** Un cod de produs sau de etichetă, așa cum se salvează și se compară: litere mari fără diacritice și cifre, fără zerouri la început, cel mult 8 semne. */
+export function cleanCode(text: string): string { return text.normalize('NFKD').replace(/\p{M}/gu, '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^0+/, '').slice(0, 8); }
+const byCode = new Intl.Collator('en', { numeric: true });
+/** Ordinea codurilor în liste: 1, 2, 12, 12A, B1; ce nu are cod stă la sfârșit. */
+export function compareCode(a: Coded, b: Coded): number { return a.code === b.code ? 0 : a.code == null ? 1 : b.code == null ? -1 : byCode.compare(a.code, b.code); }
+/** Codul propus pentru ceva nou: numărul de după cel mai mare folosit (codurile cu litere nu se numără), sau `first` dacă nu există niciunul. Gol dacă toate până la 9999 sunt luate. */
+export function nextFreeCode(list: Coded[], first = 1): string {
+  const used = new Set(list.map(m => m.code ?? '').filter(c => /^\d{1,4}$/.test(c)).map(Number));
+  const next = used.size ? Math.max(...used) + 1 : first; const n = next > 9999 ? firstFree(used) : next;
+  return n > 9999 ? '' : String(n);
 }
+export interface CodeMatch<T> { /** exact acest cod */ item: T | null; /** vreun cod începe așa (mai ai de scris) */ prefix: boolean }
+/** Caută un produs sau o etichetă după codul scris. */
+export function matchCode<T extends Coded>(text: string, list: T[]): CodeMatch<T> {
+  const s = cleanCode(text); if (!s) return { item: null, prefix: false };
+  return { item: list.find(m => m.code === s) ?? null, prefix: list.some(m => m.code?.startsWith(s)) };
+}
+/** Ce rămâne scris în caseta „Cod comandă”: codul produsului și, după fiecare minus sau plus, codul unei etichete (12-30+33). Din mai multe semne la rând contează ultimul. */
+export function cleanEntry(raw: string): string {
+  return raw.normalize('NFKC').replace(/[\u2010-\u2015\u2212]/g, '-').split(/([+-])/).map(p => (/^[+-]$/.test(p) ? p : cleanCode(p))).join('').replace(/[+-]+(?=[+-])/g, '').slice(0, 40);
+}
+export interface CodeEntry<P> {
+  code: string;                              // codul de dinainte de primul semn
+  item: P | null;                            // produsul cu exact acest cod
+  tags: { label: Label; sign: Sign }[];      // etichetele găsite, fiecare o singură dată (contează ultimul ei semn)
+  wrong: string | null;                      // primul cod de etichetă care nu există
+  /** nu mai poate deveni un cod bun, orice ai scrie în continuare: greșeala se arată imediat, fără să aștepte Enter */
+  dead: 'code' | 'label' | null;
+}
+/** Citește caseta „Cod comandă”. Fără cod înainte de semn („-30”), etichetele sunt pentru ultimul produs din comandă. */
+export function readEntry<P extends Coded>(text: string, menu: P[], labels: Label[]): CodeEntry<P> {
+  const [code, ...rest] = cleanEntry(text).split(/(?=[+-])/).flatMap((p, i) => (i || !/^[+-]/.test(p) ? [p] : ['', p])); const p = matchCode(code, menu);
+  const out: CodeEntry<P> = { code, item: p.item, tags: [], wrong: null, dead: code && !p.item && (!p.prefix || rest.length) ? 'code' : null };
+  rest.forEach((r, i) => {
+    const tag = r.slice(1); if (!tag) return; const l = matchCode(tag, labels);
+    if (l.item) { out.tags = [...out.tags.filter(g => g.label !== l.item), { label: l.item, sign: r[0] as Sign }]; return; }
+    out.wrong ??= tag; if (!l.prefix || i < rest.length - 1) out.dead ??= 'label';
+  });
+  return out;
+}
+/** Cum e pusă o etichetă pe un produs: cu minus, cu plus sau deloc. */
+export function signOf(x: Marked, id: string): Sign | null { return x.removed_ingredient_ids.includes(id) ? '-' : x.extra_ids.includes(id) ? '+' : null; }
+/** Pune o etichetă pe un produs cu minus sau cu plus (niciodată cu amândouă) ori, cu `null`, o scoate. */
+export function mark<T extends Marked>(x: T, id: string, sign: Sign | null): T {
+  const put = (ids: string[], on: boolean) => [...ids.filter(i => i !== id), ...(on ? [id] : [])];
+  return { ...x, removed_ingredient_ids: put(x.removed_ingredient_ids, sign === '-'), extra_ids: put(x.extra_ids, sign === '+') };
+}
+/** Textul unei etichete, fără semnul lui: „fără” și „+” le pune aplicația, după cum s-a scris în comandă. „fără ceapă” → „ceapă”. */
+export function bareLabel(text: string): string { return text.replace(/^\s*(?:[-+\u2212]|(?:f[ăa]r[ăa]|cu|bez|plus)(?=[\s:])|不要|不加|不放|不含|没有)[\s:]*/iu, '').trim(); }
 
 /** Un bucătar și numărul lui: cifra pe care o scrii la „Comandă nouă” (1, 2, 3…). */
 export interface Cook { id: string; name: string; n: number }
@@ -38,15 +83,6 @@ export function matchCook(text: string, cooks: Cook[]): Cook | null {
   const words = (c: Cook) => plain(c.name).split(/\s+/);
   if (/^\d+$/.test(s)) return cooks.find(c => c.n === +s) ?? cooks.find(c => words(c).includes(s)) ?? null;
   return cooks.find(c => plain(c.name) === s) ?? cooks.find(c => plain(c.name).startsWith(s)) ?? cooks.find(c => words(c).some(w => w.startsWith(s))) ?? null;
-}
-
-/** Următorul cod liber (după cel mai mare folosit; dacă s-a ajuns la 9999, primul gol). 0 dacă toate sunt luate. */
-export function nextFreeCode(menu: { code: number | null }[]): number {
-  const used = new Set<number>(); let max = 0;
-  for (const m of menu) if (m.code != null) { used.add(m.code); if (m.code > max) max = m.code; }
-  if (max < 9999) return max + 1;
-  for (let i = 1; i <= 9999; i++) if (!used.has(i)) return i;
-  return 0;
 }
 
 export function formatTimer(totalSeconds: number): string {

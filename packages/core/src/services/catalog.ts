@@ -1,29 +1,26 @@
-import { useMemo, useEffect, useRef } from 'react';
+import { useMemo } from 'react';
 import { api } from './supabase/api';
 import { useLive } from './supabase/realtime';
-import { prefetchPhotos } from './supabase/storage';
 import { withRealStatus } from '../domain/rules';
-import type { Category, Device, Extra, ExtraItem, MenuItem, Order, OrderItem, Station, StockRow } from '../domain/types';
+import type { Category, Device, Label, MenuItem, Order, OrderItem, Station, StockRow } from '../domain/types';
 
 export interface Catalog {
-  stations: Station[]; devices: Device[]; categories: Category[]; menu: MenuItem[]; extras: Extra[]; extraItems: ExtraItem[]; stock: StockRow[];
+  stations: Station[]; devices: Device[]; categories: Category[]; menu: MenuItem[]; labels: Label[]; stock: StockRow[];
   restaurant: { id: string; name: string; order_number_max: number } | null;
 }
-const EMPTY: Catalog = { stations: [], devices: [], categories: [], menu: [], extras: [], extraItems: [], stock: [], restaurant: null };
+const EMPTY: Catalog = { stations: [], devices: [], categories: [], menu: [], labels: [], stock: [], restaurant: null };
 
-/** Produsele cu stocul lor, bucătarii, tabletele, categoriile și extra-urile — live. Pozele se pre-descarcă în cache local. */
+/** Produsele cu stocul lor, etichetele, bucătarii, tabletele și categoriile — live. `cat.labels` le are și pe cele șterse (`active: false`), pentru comenzile deja trimise. */
 export function useCatalog() {
-  const r = useLive<Catalog>(['ro_stations', 'ro_devices', 'ro_categories', 'ro_menu_items', 'ro_extras', 'ro_extra_items', 'ro_stock', 'ro_restaurants'], async () => {
-    const [stations, devices, categories, menu, extras, extraItems, stock, restaurant] = await Promise.all([
-      api.stations(), api.devices(), api.categories(), api.menu(), api.extras(), api.extraItems(), api.stock(), api.restaurant()]);
-    return { stations, devices, categories, menu, extras, extraItems, stock, restaurant };
+  const r = useLive<Catalog>(['ro_stations', 'ro_devices', 'ro_categories', 'ro_menu_items', 'ro_extras', 'ro_stock', 'ro_restaurants'], async () => {
+    const [stations, devices, categories, menu, labels, stock, restaurant] = await Promise.all([
+      api.stations(), api.devices(), api.categories(), api.menu(), api.labels(), api.stock(), api.restaurant()]);
+    return { stations, devices, categories, menu, labels, stock, restaurant };
   });
   const cat = r.data ?? EMPTY;
-  const photos = useRef('');
-  useEffect(() => { const k = cat.menu.map(m => m.photo_path).join('|'); if (k !== photos.current) { photos.current = k; prefetchPhotos(cat.menu.map(m => m.photo_path)); } }, [cat.menu]);
   const menuById = useMemo(() => new Map(cat.menu.map(m => [m.id, m])), [cat.menu]);
-  const extraById = useMemo(() => new Map(cat.extras.map(i => [i.id, i])), [cat.extras]);
-  return { ...r, cat, menuById, extraById };
+  const labelById = useMemo(() => new Map(cat.labels.map(l => [l.id, l])), [cat.labels]);
+  return { ...r, cat, menuById, labelById };
 }
 
 export interface OrdersData { orders: Order[]; items: OrderItem[] }

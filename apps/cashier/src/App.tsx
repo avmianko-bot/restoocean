@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { ClipboardList, MonitorCog, Package, PlusCircle, Settings, TrendingUp } from 'lucide-react';
+import { ClipboardList, MonitorCog, Package, PlusCircle, Settings, Tag, TrendingUp } from 'lucide-react';
 import { api, I18nProvider, PairingScreen, ReconnectBox, SessionProvider, Shell, Splash, SkeletonCards, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useStockAlerts, useToast, SettingsScreen, navIcon, sound, notifyOrder, useBackgroundService, type Conn, type NavItem } from '@ro/core';
 import { OrdersScreen, closedByHand } from './screens/OrdersScreen';
 import { NewOrderScreen } from './screens/NewOrderScreen';
 import { StationsScreen } from './screens/StationsScreen';
 import { StockScreen } from './screens/StockScreen';
+import { LabelsScreen } from './screens/LabelsScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
 import { SetupGuide } from './screens/SetupGuide';
 import { version as APP_VERSION } from '../package.json';   // o singură sursă: aceeași versiune pe ecran și în installer
@@ -40,7 +41,7 @@ function Main() {
   const active = o.data?.orders.length ?? 0;
   const nav: NavItem[] = [
       { id: 'orders', icon: <ClipboardList {...navIcon} />, label: t('nav.orders'), badge: active, group: t('nav.grp.serve'), pin: true }, { id: 'new', icon: <PlusCircle {...navIcon} />, label: t('nav.newOrder'), group: t('nav.grp.serve'), pin: true },
-      { id: 'stock', icon: <Package {...navIcon} />, label: t('nav.stock'), group: t('nav.grp.admin'), pin: true },
+      { id: 'stock', icon: <Package {...navIcon} />, label: t('nav.stock'), group: t('nav.grp.admin'), pin: true }, { id: 'labels', icon: <Tag {...navIcon} />, label: t('nav.labels'), group: t('nav.grp.admin') },
       { id: 'stations', icon: <MonitorCog {...navIcon} />, label: t('nav.stations'), group: t('nav.grp.admin') }, { id: 'history', icon: <TrendingUp {...navIcon} />, label: t('nav.history'), group: t('nav.grp.admin') },
       { id: 'settings', icon: <Settings {...navIcon} />, label: t('nav.settings'), group: t('nav.settings') }];
   return <Shell title={c.cat.restaurant?.name ?? t('app.cashier')} active={tab} onNav={setTab} conn={conn}
@@ -50,6 +51,7 @@ function Main() {
     {tab === 'new' && <NewOrderScreen c={c} data={o.data} onGo={setTab} />}
     {tab === 'stations' && <StationsScreen c={c} data={o.data} />}
     {tab === 'stock' && <StockScreen c={c} />}
+    {tab === 'labels' && <LabelsScreen c={c} />}
     {tab === 'history' && <HistoryScreen c={c} />}
     {tab.startsWith('settings') && <SettingsScreen kind="cashier" barItems={nav} device={device!} appVersion={APP_VERSION} conn={conn} onRePair={reload} navArrange backupData={() => ({ orders: o.data?.orders ?? [], stock: c.cat.stock })} />}
   </Shell>;

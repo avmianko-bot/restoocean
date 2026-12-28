@@ -1,28 +1,38 @@
 import { Icon } from './Icon';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { formatTimer, pick, timerValue } from '../../domain/rules';
-import type { Extra, Lang, MenuItem, OrderItem } from '../../domain/types';
+import type { Label, Lang, Marked, MenuItem, OrderItem, Sign } from '../../domain/types';
 import { useI18n } from '../../i18n';
 
 /** Ceas comun (1 Hz) pentru cronometre. */
 export function useNow(ms = 1000) { const [n, setN] = useState(Date.now()); useEffect(() => { const i = setInterval(() => setN(Date.now()), ms); return () => clearInterval(i); }, [ms]); return n; }
 
-export function Timer({ item, now, big }: { item: Pick<OrderItem, 'timer_mode' | 'target_seconds' | 'created_at' | 'done_at'>; now: number; big?: boolean }) {
+export function Timer({ item, now }: { item: Pick<OrderItem, 'timer_mode' | 'target_seconds' | 'created_at' | 'done_at'>; now: number }) {
   const { t } = useI18n(); const v = timerValue(item, now);
   const cls = item.done_at ? 'chip-ok' : v.overdue ? 'chip-warn' : '';
-  return <span className={`chip ${cls} font-mono tabular-nums ${big ? '!text-xl !px-3 !py-1' : ''}`} title={v.overdue ? t('order.overdue') : ''}><Icon n="timer" /> {formatTimer(v.seconds)}</span>;
+  return <span className={`chip ${cls} !px-[.6em] !py-[.1em] font-mono !text-[1.1em] tabular-nums`} title={v.overdue ? t('order.overdue') : ''}><Icon n="timer" /> {formatTimer(v.seconds)}</span>;
 }
 
-export interface Lookups { menuById: Map<string, MenuItem>; extraById: Map<string, Extra> }
+/** O etichetă albă, așa cum apare pe produs: cu minus „FĂRĂ CEAPĂ”, cu plus „+ CEAPĂ” (semnul e pe verde, ca bucătarul să vadă de departe că se pune în plus). Cu `onRemove`, o atingere o scoate. */
+export function LabelTag({ text, sign, big, onRemove }: { text: string; sign: Sign; big?: boolean; onRemove?: () => void }) {
+  const { t } = useI18n(); const cls = `tag ${big ? 'tag-big' : ''} ${sign === '+' ? 'tag-plus' : ''}`;
+  const body = sign === '+' ? <><i>+</i><span className="min-w-0">{text}</span></> : t('label.minus', { x: text });
+  return onRemove ? <button type="button" tabIndex={-1} className={cls} title={t('label.remove')} onClick={onRemove}>{body}</button> : <span className={cls}>{body}</span>;
+}
+/** Etichetele unui produs dintr-o comandă, în limba celui care se uită: întâi ce se scoate, apoi ce se pune în plus. Se pun într-un rând care se poate rupe (`flex-wrap`), lângă nume; `big` = pe tableta bucătarului, ca să se vadă de departe. */
+export function LabelTags({ of, byId, lang, big, onRemove }: { of: Marked; byId: Map<string, Label>; lang: Lang; big?: boolean; onRemove?: (id: string) => void }) {
+  const tag = (sign: Sign) => (id: string) => { const l = byId.get(id); return l && <LabelTag key={id} text={pick(l.names, lang)} sign={sign} big={big} onRemove={onRemove && (() => onRemove(id))} />; };
+  return <>{of.removed_ingredient_ids.map(tag('-'))}{of.extra_ids.map(tag('+'))}</>;
+}
 
-/** Un produs dintr-o comandă: doar denumirea (fără poză) în limba tabletei, ce se adaugă și mențiunea. */
-export function OrderItemLine({ oi, lk, lang, compact = false, right }: { oi: OrderItem; lk: Lookups; lang: Lang; compact?: boolean; right?: React.ReactNode }) {
-  const mi = lk.menuById.get(oi.menu_item_id); const extras = oi.extra_ids.map(id => pick(lk.extraById.get(id)?.names, lang)).filter(Boolean);
-  return <div className="flex gap-3">
-    <div className="min-w-0 flex-1">
-      <div className="flex items-start justify-between gap-2"><div className={`font-bold ${compact ? '' : 'text-xl'}`}>{oi.qty > 1 && <span className="mr-1 rounded-lg bg-ocean-500 px-2 text-white">{oi.qty}×</span>}{pick(mi?.names, lang)}</div>{right}</div>
-      {extras.length > 0 && <div className="text-sm font-semibold text-good"><Icon n="plus" /> {extras.join(', ')}</div>}
-      {oi.free_note && <div className="text-sm italic text-ocean-ink2">“{oi.free_note}”</div>}
-    </div>
+export interface Lookups { menuById: Map<string, MenuItem>; labelById: Map<string, Label> }
+
+/** Un produs dintr-o comandă, în limba tabletei: câte porții, numele, etichetele albe și mențiunea; `right` = butonul lui. Mărimile sunt în `em`, ca să se micșoreze împreună cu comanda. */
+export function OrderItemLine({ oi, lk, lang, right }: { oi: OrderItem; lk: Lookups; lang: Lang; right?: ReactNode }) {
+  return <div className="flex items-center justify-between gap-2">
+    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-[.6em] gap-y-[.25em]"><div className="min-w-0 max-w-full break-words text-[1.15em] font-bold leading-tight">{oi.qty > 1 && <span className="mr-[.35em] rounded-[.4em] bg-ocean-500 px-[.35em] text-white">{oi.qty}×</span>}{pick(lk.menuById.get(oi.menu_item_id)?.names, lang)}</div>
+      <LabelTags big of={oi} byId={lk.labelById} lang={lang} />
+      {oi.free_note && <div className="text-[max(12px,.9em)] italic leading-tight text-ocean-ink2">“{oi.free_note}”</div>}</div>
+    {right && <div className="flex shrink-0 items-center gap-2">{right}</div>}
   </div>;
 }
