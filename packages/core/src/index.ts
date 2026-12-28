@@ -2,7 +2,7 @@ export * from './domain/types';
 export * from './domain/rules';
 export * from './i18n';
 export { suggestTranslation } from './i18n/suggest';
-export { translateText, translateOne, fillNames, completeNames, sourceLang } from './i18n/translate';
+export { translateText, translateOne, completeNames, sourceLang } from './i18n/translate';
 export { supabase, configured, ensureSession, signOutAll } from './services/supabase/client';
 export { api } from './services/supabase/api';
 export { notifyLocalChange } from './services/supabase/changes';

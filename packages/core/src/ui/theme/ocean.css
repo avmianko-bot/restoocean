@@ -48,6 +48,17 @@ body { margin: 0; color: var(--ink); font-size: calc(16px * var(--fs)); -webkit-
   .btn-danger { @apply btn; background: var(--bad-bg); color: var(--bad-fg); }
   .input { @apply w-full rounded-2xl px-3.5 py-2.5 outline-none; min-height: 48px; background: var(--field); border: 1px solid rgb(var(--ac1) / .28); color: var(--ink); }
   .input:focus { border-color: rgb(var(--ac1)); box-shadow: 0 0 0 3px rgb(var(--ac1) / .18); }
+  /* casetele mari de la „Comandă nouă” și „Produse & stoc”; caseta activă are contur gros, ca să vezi de departe unde scrii */
+  .entry-box { @apply text-center text-2xl font-extrabold tabular-nums md:text-4xl; min-height: 60px; }
+  .entry-words { @apply text-left text-lg tracking-normal md:text-2xl; }
+  .entry-box::placeholder { color: var(--ink2); opacity: .45; }
+  .entry-box:focus { border-color: rgb(var(--ac1)); box-shadow: 0 0 0 4px rgb(var(--ac1) / .3); }
+  .prod-code { @apply inline-flex h-12 min-w-[3.25rem] shrink-0 items-center justify-center rounded-xl px-2 text-2xl font-extrabold tabular-nums; background: var(--soft-bg); color: var(--soft-fg); }
+  .cook-chip { @apply inline-flex max-w-full items-center gap-2 rounded-full py-1 pl-1 pr-3 text-[15px] font-semibold transition active:scale-95; background: var(--soft-bg); color: var(--soft-fg); min-height: 38px; }
+  .cook-chip:hover { background: linear-gradient(var(--hover), var(--hover)), var(--soft-bg); }
+  .cook-chip-on, .cook-chip-on:hover { background: rgb(var(--ac2)); color: #fff; }
+  .cook-no { @apply inline-flex h-[30px] min-w-[30px] shrink-0 items-center justify-center rounded-full px-1.5 font-extrabold tabular-nums; background: var(--soft-bg); }
+  .cook-chip-on .cook-no { background: rgba(255,255,255,.24); }
   .label { @apply text-sm font-semibold mb-1 block; color: var(--ink2); }
   .chip { @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-semibold; background: var(--soft-bg); color: var(--soft-fg); }
   .chip-warn { background: var(--warn-bg); color: var(--warn-fg); }
@@ -103,6 +114,7 @@ body { margin: 0; color: var(--ink); font-size: calc(16px * var(--fs)); -webkit-
 /* culorile de „chip" din ferestre, în tema întunecată */
 .dark .bg-white\/70, .dark .bg-white\/50 { background-color: rgba(255,255,255,.08); }
 .dark .input { border-color: rgba(255,255,255,.14); } .dark .input:focus { border-color: rgb(var(--ac0)); }
+.input.entry-bad, .input.entry-bad:focus { border-color: var(--bad-fg); }
 .dark ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.2); } .dark .empty-ico { box-shadow: 0 0 0 10px rgba(255,255,255,.04); }
 .dark .bg-teal-100 { background-color: rgba(45,212,191,.16); } .dark .text-teal-900, .dark .text-teal-700 { color: #99F6E4; } .dark .border-teal-300 { border-color: rgba(45,212,191,.45); }
 .dark .bg-pink-100 { background-color: rgba(244,114,182,.18); } .dark .text-pink-900, .dark .text-pink-800, .dark .text-pink-700 { color: #FBCFE8; } .dark .border-pink-300 { border-color: rgba(244,114,182,.45); }

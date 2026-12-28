@@ -1,87 +1,91 @@
-import { useEffect, useState } from 'react';
-import { Icon, QtyStepper, NamesForm, Modal, Segmented, Field, api, Card, EmptyState, Photo, completeNames, pick, rawLevel, stockLevel, useI18n, useToast, Toggle, type Names, type StockItem, type useCatalog } from '@ro/core';
-import { Plus, Trash2, Pencil } from 'lucide-react';
+import { ArrowLeft, ListTree, Plus, Search } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Icon, api, Card, EmptyState, Photo, QtyStepper, LANG_FLAGS, completeNames, digitsOnly, haptic, nextFreeCode, numberCooks, pick, stockLevel, useI18n, useToast, type Cook, type Lang, type MenuItem, type StockRow, type useCatalog } from '@ro/core';
+import { EntryBar, type EntryBox } from './EntryBar';
+import { MenuLists } from './MenuLists';
+import { ProductEditor } from './ProductEditor';
 type Cat = ReturnType<typeof useCatalog>;
-type Tab = 'dishes' | 'raw';
 
+/**
+ * Produse & stoc: singurul loc în care se adaugă și se schimbă ce vinzi. Fiecare produs are codul lui (cel scris la „Comandă nouă”) și câte porții mai sunt.
+ * Fără materie primă și ingrediente: la „Gata” scade direct numărul de porții al produsului.
+ */
 export function StockScreen({ c }: { c: Cat }) {
-  const { t } = useI18n(); const [tab, setTab] = useState<Tab>('dishes');
-  const rid = c.cat.restaurant!.id; const { lang } = useI18n(); const [q, setQ] = useState(''); const [flt, setFlt] = useState<'all' | 'bad'>('all');
-  const lv = [...c.cat.stock.map(stockLevel), ...c.cat.stockItems.map(rawLevel)]; const lowN = lv.filter(x => x === 'low').length, outN = lv.filter(x => x === 'out').length; void lang;
-  // preparatele care nu au rând în stoc (vechi sau create din alte părți) sunt adăugate automat
-  const missing = c.cat.menu.filter(m => !c.cat.stock.some(s => s.menu_item_id === m.id)).map(m => m.id).join(',');
+  const { t, lang } = useI18n(); const [lists, setLists] = useState(false); const [edit, setEdit] = useState<{ id: string; qty?: boolean } | null>(null);
+  const [q, setQ] = useState(''); const [onlyLow, setOnlyLow] = useState(false);
+  const cooks = useMemo(() => numberCooks(c.cat.stations), [c.cat.stations]); const rid = c.cat.restaurant!.id;
+  const products = useMemo(() => c.cat.menu.filter(m => m.active).sort((a, b) => (a.code ?? 1e9) - (b.code ?? 1e9) || a.sort - b.sort), [c.cat.menu]);
+  const stock = useMemo(() => new Map(c.cat.stock.map(s => [s.menu_item_id, s])), [c.cat.stock]);
+  const missing = products.filter(m => !stock.has(m.id)).map(m => m.id).join(',');   // produse vechi, fără rând în stoc
   useEffect(() => { if (missing) api.ensureStockRows(missing.split(','), rid).catch(() => {}); }, [missing, rid]);
+  const levelOf = (m: MenuItem) => { const s = stock.get(m.id); return s ? stockLevel(s) : 'ok'; };
+  const low = products.filter(m => levelOf(m) !== 'ok'); const find = q.trim().toLowerCase();
+  const shown = (onlyLow && low.length ? low : products).filter(m => !find || String(m.code ?? '').startsWith(find) || Object.values(m.names).some(n => n?.toLowerCase().includes(find)));
+  const kitchenLangs = [...new Set(c.cat.devices.filter(d => d.role === 'kitchen' && d.station_id).map(d => d.lang))].filter(l => l !== lang) as Lang[];   // limbile în care bucătăria vede produsele
+  const editing = edit ? c.menuById.get(edit.id) : undefined;
+
+  if (lists) return <div className="space-y-3">
+    <div className="flex items-center gap-2"><button className="btn-ghost !px-3" aria-label={t('common.back')} title={t('common.back')} onClick={() => setLists(false)}><ArrowLeft size={20} strokeWidth={1.9} /></button><div className="h1">{t('prod.lists')}</div></div>
+    <MenuLists c={c} /></div>;
   return <div className="space-y-3">
     <div className="flex flex-wrap items-center justify-between gap-2"><div className="h1">{t('nav.stock')}</div>
-      <Segmented<Tab> value={tab} options={[{ id: 'dishes', label: t('stock.tabDishes') }, { id: 'raw', label: t('stock.tabRaw') }]} onChange={setTab} /></div>
-    <div className="flex flex-wrap items-center gap-2">
-      <span className="chip chip-warn">{t('stock.low')}: {lowN}</span><span className="chip chip-warn">{t('stock.out')}: {outN}</span>
-      <input className="input !min-h-[40px] min-w-[10rem] flex-1" placeholder={t('common.search')} value={q} onChange={e => setQ(e.target.value)} />
-      <Segmented<'all' | 'bad'> value={flt} options={[{ id: 'all', label: t('common.all') }, { id: 'bad', label: t('stock.low') + ' / ' + t('stock.out') }]} onChange={setFlt} /></div>
-    {tab === 'dishes' ? <Dishes c={c} q={q} bad={flt === 'bad'} /> : <Raw c={c} q={q} bad={flt === 'bad'} />}
+      <button className="btn-ghost" onClick={() => setLists(true)}><ListTree size={18} strokeWidth={1.75} /> {t('prod.lists')}</button></div>
+    <AddProduct c={c} cooks={cooks} />
+    {(products.length > 8 || low.length > 0) && <div className="flex flex-wrap items-center gap-2">
+      {products.length > 8 && <label className="relative min-w-[12rem] flex-1"><Search size={18} strokeWidth={1.9} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ocean-ink2" /><input className="input !pl-10" placeholder={t('prod.search')} aria-label={t('prod.search')} value={q} onChange={e => setQ(e.target.value)} /></label>}
+      {low.length > 0 && <button className={`${onlyLow ? 'btn-primary' : 'btn-soft'} !min-h-[48px]`} aria-pressed={onlyLow} onClick={() => setOnlyLow(v => !v)}><Icon n="warn" /> {t('prod.low')}: {low.length}</button>}</div>}
+    <div className="space-y-2">{shown.map(m => <ProductRow key={m.id} m={m} s={stock.get(m.id)} cook={cooks.length > 1 ? cooks.find(k => k.id === m.station_id) : undefined} kitchenLangs={kitchenLangs} refetch={c.refetch} onEdit={qty => setEdit({ id: m.id, qty })} />)}</div>
+    {!products.length ? <EmptyState icon={<Icon n="menu" size={38} />} title={t('empty.noDishes')} hint={t('prod.emptyHint')} /> : !shown.length && <div className="p-6 text-center text-ocean-ink2">{t('prod.noMatch')}</div>}
+    {editing && <ProductEditor key={editing.id} c={c} m={editing} cooks={cooks} focusQty={edit!.qty} onClose={() => setEdit(null)} />}
   </div>;
 }
 
-const match = (names: Names | undefined, q: string, lang: string) => !q.trim() || (pick(names, lang as any) ?? '').toLowerCase().includes(q.trim().toLowerCase());
-function Dishes({ c, q, bad }: { c: Cat; q: string; bad: boolean }) {
-  const { t, lang } = useI18n(); const toast = useToast(); const rid = c.cat.restaurant!.id;
-  const run = (f: Promise<void>) => f.catch(e => toast(e.message, 'warn'));
-  if (!c.cat.menu.length) return <EmptyState icon={<Icon n="menu" size={38} />} title={t('empty.noDishes')} hint={t('empty.noDishesHint')} />;
-  return <>{c.cat.menu.map(m => { const s = c.cat.stock.find(x => x.menu_item_id === m.id); if (!s || !match(m.names, q, lang)) return null; const lvl = stockLevel(s); if (bad && lvl === 'ok') return null;
-    return <Card key={m.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 p-2"><Photo path={m.photo_path} className="h-12 w-12 rounded-xl" />
-      <div className="min-w-0 flex-1"><div className="font-bold">{pick(m.names, lang)}</div><span className={`chip ${lvl === 'ok' ? 'chip-ok' : 'chip-warn'}`}>{lvl === 'out' ? t('stock.out') : lvl === 'low' ? t('stock.low') : <Icon n="check" />}</span></div>
-      <div className="w-44"><Toggle checked={s.tracked} onChange={v => run(api.patchStock(m.id, { tracked: v }))} label={t('stock.tracked')} /></div>
-      <label className="flex items-center gap-2 text-sm">{t('stock.threshold')}<input className="input !min-h-[40px] !w-20" type="number" min={0} value={s.low_threshold} onChange={e => run(api.patchStock(m.id, { low_threshold: +e.target.value }))} /></label>
-      <QtyStepper value={s.qty} onDelta={d => api.stockAdd(m.id, d).then(c.refetch)} onSet={q => api.stockSet(m.id, q).then(c.refetch)} />
-    </Card>; })}</>;
+function ProductRow({ m, s, cook, kitchenLangs, refetch, onEdit }: { m: MenuItem; s?: StockRow; cook?: Cook; kitchenLangs: Lang[]; refetch: () => Promise<void>; onEdit: (qty?: boolean) => void }) {
+  const { t, lang } = useI18n(); const lvl = s ? stockLevel(s) : 'ok';
+  return <Card className="flex flex-wrap items-center gap-x-3 gap-y-2 p-2.5">
+    <span className="prod-code">{m.code ?? '?'}</span>
+    {m.photo_path && <Photo path={m.photo_path} className="h-12 w-12 shrink-0 rounded-xl" />}
+    <button className="min-w-[8rem] flex-1 text-left" onClick={() => onEdit()}><span className="block text-lg font-bold leading-tight">{pick(m.names, lang)}</span>
+      <span className="flex flex-wrap gap-x-3 text-sm text-ocean-ink2">{kitchenLangs.map(l => <span key={l} title={t('menu.kitchenSees')}>{LANG_FLAGS[l]} {pick({ [l]: m.names[l] } as any, l)}</span>)}{cook && <span className="font-semibold text-ocean-700">→ {cook.name}</span>}</span></button>
+    {lvl !== 'ok' && <span className="chip chip-warn shrink-0">{t(lvl === 'out' ? 'stock.out' : 'stock.low')}</span>}
+    <div className="flex justify-end max-md:order-last max-md:w-full">{s?.tracked ? <QtyStepper value={s.qty} onDelta={d => api.stockAdd(m.id, d).then(refetch)} onSet={n => api.stockSet(m.id, n).then(refetch)} />
+      : <button className="btn-ghost" title={t('prod.countHint')} onClick={() => onEdit(true)}>{t('prod.notCounted')}</button>}</div>
+    <button className="btn-soft !px-3" aria-label={t('common.edit')} title={t('common.edit')} onClick={() => onEdit()}><Icon n="edit" /></button>
+  </Card>;
 }
 
-function Raw({ c, q, bad }: { c: Cat; q: string; bad: boolean }) {
+/** Produs nou, din trei Enter: Cod (propus singur) → Nume (se traduce singur pentru bucătari) → Stoc (gol = nu se numără). Restul se schimbă din creion. */
+function AddProduct({ c, cooks }: { c: Cat; cooks: Cook[] }) {
+  type Box = 'code' | 'name' | 'qty';
   const { t, lang } = useI18n(); const toast = useToast();
-  const [edit, setEdit] = useState<Partial<StockItem> | null>(null);
-  const run = (f: Promise<void>) => f.catch(e => toast(e.message, 'warn'));
-  return <>
-    <div className="flex flex-wrap items-center justify-between gap-2"><div className="text-sm text-ocean-ink2">{t('stock.rawHint')}</div>
-      <button className="btn-primary" onClick={() => setEdit({ names: { ro: '', sk: '', 'zh-CN': '' }, unit: 'porții', qty: 0, low_threshold: 5 })}><Plus size={18} /> {t('stock.addRaw')}</button></div>
-    {!c.cat.stockItems.length && <EmptyState icon={<Icon n="box" size={38} />} title={t('common.none')} hint={t('stock.noRaw')} />}
-    {c.cat.stockItems.filter(it => match(it.names, q, lang) && (!bad || rawLevel(it) !== 'ok')).map(it => { const lvl = rawLevel(it); const used = c.cat.itemStock.filter(l => l.stock_item_id === it.id).map(l => pick(c.menuById.get(l.menu_item_id)?.names, lang)).filter(Boolean);
-      return <Card key={it.id} className="flex flex-wrap items-center gap-4 p-3">
-        <div className="min-w-0 flex-1"><div className="font-bold">{pick(it.names, lang)} <span className="font-normal text-ocean-ink2">· {it.unit}</span></div>
-          <div className="flex flex-wrap items-center gap-2"><span className={`chip ${lvl === 'ok' ? 'chip-ok' : 'chip-warn'}`}>{lvl === 'out' ? t('stock.out') : lvl === 'low' ? t('stock.low') : <Icon n="check" />}</span>
-            {used.length > 0 && <span className="text-sm text-ocean-ink2">{used.join(', ')}</span>}</div></div>
-        <QtyStepper decimals value={Number(it.qty)} onDelta={d => api.stockItemAdd(it.id, d).then(c.refetch)} onSet={q => api.adjustStockItem(it.id, q).then(c.refetch)} />
-        <button className="btn-soft" onClick={() => setEdit(it)} aria-label="edit"><Pencil size={18} /></button>
-      </Card>; })}
-    {edit && <RawEditor c={c} item={edit} onClose={() => setEdit(null)} />}
-  </>;
-}
-
-function RawEditor({ c, item, onClose }: { c: Cat; item: Partial<StockItem>; onClose: () => void }) {
-  const { t, lang } = useI18n(); const toast = useToast();
-  const [names, setNames] = useState<Partial<Names>>(item.names ?? {}); const [unit, setUnit] = useState(item.unit ?? 'porții');
-  const [qty, setQty] = useState(item.qty ?? 0); const [thr, setThr] = useState(item.low_threshold ?? 5);
-  const [links, setLinks] = useState<Record<string, number>>(() => Object.fromEntries(c.cat.itemStock.filter(l => l.stock_item_id === item.id).map(l => [l.menu_item_id, l.qty_per_portion])));
-  const [busy, setBusy] = useState(false);
-  async function save() {
-    setBusy(true);
-    try { const full = await completeNames(names, lang); if (!full) { toast(t('menu.translateFail'), 'warn'); return; }
-      await api.saveStockItem({ id: item.id, names: full, unit: unit.trim() || 'buc', qty, low_threshold: thr }, Object.entries(links).filter(([, q]) => q > 0).map(([menu_item_id, qty_per_portion]) => ({ menu_item_id, qty_per_portion })), c.cat.restaurant!.id); onClose(); }
-    catch (e: any) { toast(e.message, 'warn'); } finally { setBusy(false); }
+  const [code, setCode] = useState(''); const [name, setName] = useState(''); const [qty, setQty] = useState('');
+  const [note, setNote] = useState<{ box: Box; text: string } | null>(null); const [busy, setBusy] = useState(false); const [added, setAdded] = useState<string | null>(null);
+  const refs = { code: useRef<HTMLInputElement>(null), name: useRef<HTMLInputElement>(null), qty: useRef<HTMLInputElement>(null) };
+  const focus = (b: Box) => { refs[b].current?.focus(); refs[b].current?.select(); };
+  const fail = (box: Box, text: string) => { setNote({ box, text }); haptic.warn(); focus(box); return false; };
+  const auto = nextFreeCode(c.cat.menu); const n = code ? +code : auto; const owner = c.cat.menu.find(m => m.code === n);
+  const taken = owner ? t('menu.codeTaken', { code: n, name: pick(owner.names, lang) }) : null;
+  const checkCode = () => !taken || fail('code', taken); const checkName = () => !!name.trim() || fail('name', t('menu.nameNeeded'));
+  async function add() {
+    if (busy || !checkCode() || !checkName()) return;
+    setBusy(true); setNote(null);
+    try {
+      const { names, failed } = await completeNames({ [lang]: name.trim() }, lang);
+      await api.saveProduct({ names, code: n, station_id: cooks.length === 1 ? cooks[0].id : null, prep_seconds: 600, active: true }, { qty: qty ? +qty : null }, c.cat.restaurant!.id);   // cu mai mulți bucătari, produsul învață din prima comandă la cine merge
+      haptic.success(); setAdded(t('prod.added', { code: n, name: name.trim() })); if (failed.length) toast(t('prod.untranslated', { name: name.trim() }), 'info');
+      setCode(''); setName(''); setQty(''); focus('code');
+    } catch (e: any) { if (/code_uniq|duplicate key/i.test(e.message)) fail('code', t('menu.codeTaken', { code: n, name: '…' })); else toast(e.message, 'warn'); } finally { setBusy(false); }
   }
-  async function del() { if (!item.id || !confirm(t('common.delete') + '?')) return; try { await api.remove('ro_stock_items', 'id', item.id); onClose(); } catch (e: any) { toast(e.message, 'warn'); } }
-  const ok = !!names.ro?.trim() || !!names.sk?.trim() || !!names['zh-CN']?.trim();   // restul limbilor se traduc automat la salvare
-  return <Modal title={item.id ? pick(item.names, lang) : t('stock.addRaw')} onClose={onClose} wide>
-    <div className="space-y-4">
-      <NamesForm value={names} onChange={setNames} />
-      <div className="flex flex-wrap gap-3"><Field label={t('stock.unit')}><input className="input !w-32" value={unit} onChange={e => setUnit(e.target.value)} list="units" /></Field>
-        <datalist id="units"><option value="porții" /><option value="buc" /><option value="kg" /><option value="l" /></datalist>
-        <Field label={t('stock.qty')}><input className="input !w-28" type="number" min={0} step="any" value={qty} onChange={e => setQty(+e.target.value)} /></Field>
-        <Field label={t('stock.threshold')}><input className="input !w-28" type="number" min={0} step="any" value={thr} onChange={e => setThr(+e.target.value)} /></Field></div>
-      <div><div className="label">{t('stock.usedIn')}</div>
-        <div className="grid gap-2" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(260px,1fr))' }}>{c.cat.menu.map(m => <label key={m.id} className="flex items-center justify-between gap-2 rounded-xl p-2 surface">
-          <span className="truncate font-semibold">{pick(m.names, lang)}</span>
-          <input className="input !w-20" type="number" min={0} step="any" placeholder="0" value={links[m.id] ?? ''} onChange={e => setLinks({ ...links, [m.id]: +e.target.value })} /></label>)}</div></div>
-      <div className="flex justify-between">{item.id ? <button className="btn-danger" onClick={del}><Trash2 size={18} /> {t('common.delete')}</button> : <span />}
-        <button className="btn-primary" disabled={busy || !ok} onClick={save}>{t('common.save')}</button></div>
-    </div></Modal>;
+  const errorOf = (box: Box, live: string | null = null) => (note?.box === box ? note.text : live); const hint = (s: string) => <span className="text-ocean-ink2">{s}</span>;
+  const boxes: EntryBox<Box>[] = [
+    { id: 'code', width: 'w-[5.25rem] md:w-44', label: t('prod.code'), ref: refs.code, value: code, placeholder: String(auto), keys: 'numeric', help: hint(code ? '' : t('prod.codeAuto', { n: auto })), error: errorOf('code', code ? taken : null),
+      onChange: r => { setCode(digitsOnly(r.normalize('NFKC'))); setNote(null); }, onClear: () => setCode(''), onEnter: () => { if (checkCode()) focus('name'); } },
+    { id: 'name', width: 'min-w-0 flex-1', words: true, label: t('prod.name'), ref: refs.name, value: name, placeholder: t('prod.namePh'), help: added && !name && !code ? <span className="font-semibold text-good"><Icon n="check" /> {added}</span> : hint(t('prod.nameHint')), error: errorOf('name'),
+      onChange: r => { setName(r.slice(0, 80)); setNote(null); }, onClear: () => setName(''), onEnter: () => { if (checkName()) focus('qty'); } },
+    { id: 'qty', width: 'w-[5.25rem] md:w-48', label: t('prod.qty'), ref: refs.qty, value: qty, placeholder: '—', keys: 'numeric', help: hint(t('prod.qtyHint')), error: errorOf('qty'),
+      onChange: r => setQty(r.normalize('NFKC').replace(/\D/g, '').slice(0, 5)), onClear: () => setQty(''), onEnter: add },
+  ];
+  const error = boxes.find(b => b.error)?.error;
+  return <EntryBar boxes={boxes} busy={busy} phoneHelp={<div className="text-sm">{error ? <span className="font-semibold text-bad" role="alert">{error}</span> : hint(t('prod.qtyHint'))}</div>}
+    action={<button className="btn-primary btn-lg max-md:w-full md:!min-h-[60px]" disabled={busy} onClick={add}><Plus size={20} strokeWidth={1.9} /> {t('common.add')}</button>} />;
 }

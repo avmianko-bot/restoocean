@@ -15,7 +15,7 @@ import { downloadUpdate, findUpdate, installUpdate } from '../../services/update
 import { useI18n } from '../../i18n';
 import { useIsPhone } from '../../services/device';
 import { APP_INFO } from '../../changelog';
-import { Card, Field, NavOrderList, Segmented, Toggle, orderNav, useToast } from '../components/ui';
+import { Card, Confirm, Field, NavOrderList, Segmented, Toggle, orderNav, useToast } from '../components/ui';
 import { ACCENTS, isHexColor, type AccentPreset } from '../theme/accent';
 import { PinGate } from './PinGate';
 import { LANGS, type Device, type Lang, type Release } from '../../domain/types';
@@ -45,7 +45,7 @@ export function SettingsScreen(p: SettingsProps) {
 }
 function Inner({ kind, device, appVersion, conn, backupData, onRePair, section, barItems, navArrange }: SettingsProps) {
   const { t, lang } = useI18n(); const s = useSettings(); const toast = useToast();
-  const phone = useIsPhone(); const [cat0, setCat] = useState<Cat | null>(null); const cat: Cat | null = section ?? cat0 ?? (phone ? null : 'display');
+  const phone = useIsPhone(); const [cat0, setCat] = useState<Cat | null>(null); const [askReset, setAskReset] = useState(false); const cat: Cat | null = section ?? cat0 ?? (phone ? null : 'display');
   const cats: { id: Cat; icon: ReactNode; label: string }[] = settingsNavChildren(t).map(c => ({ ...c, id: c.id.split(':')[1] as Cat }));
   if (phone && barItems?.length) cats.splice(1, 0, { id: 'bar', icon: <PanelBottom {...IC} />, label: t('set.bar') });
   useEffect(() => { if (Capacitor.isNativePlatform()) (s.keepAwake ? KeepAwake.keepAwake() : KeepAwake.allowSleep()).catch(() => {}); }, [s.keepAwake]);
@@ -72,10 +72,6 @@ function Inner({ kind, device, appVersion, conn, backupData, onRePair, section, 
         <Field label={t('set.fontStyle')}><Segmented value={s.fontStyle} options={[{ id: 'modern', label: t('set.fontModern') }, { id: 'readable', label: t('set.fontReadable') }]} onChange={v => settings.set({ fontStyle: v })} /></Field>
         <Field label={`${t('set.blur')}: ${s.blur}px`}><input type="range" min={0} max={28} step={1} value={s.blur} onChange={e => settings.set({ blur: +e.target.value })} className="w-full" /></Field>
         {Capacitor.isNativePlatform() && <Toggle checked={s.keepAwake} onChange={v => settings.set({ keepAwake: v })} label={t('set.keepAwake')} />}
-        {kind === 'kitchen' && <>
-          <Toggle checked={s.showIngredients} onChange={v => settings.set({ showIngredients: v })} label={t('set.showIngredients')} />
-          {s.showIngredients && <Field label={t('set.ingredientsAs')}><Segmented value={s.ingredientsAs} options={[{ id: 'tags', label: t('set.tags') }, { id: 'list', label: t('set.list') }]} onChange={v => settings.set({ ingredientsAs: v })} /></Field>}
-        </>}
       </>}
       {cat === 'sound' && <>
         <div className="h1">{t('set.sound')}</div>
@@ -99,11 +95,12 @@ function Inner({ kind, device, appVersion, conn, backupData, onRePair, section, 
         <div><b>{t('common.name')}:</b> {device.name ?? '—'} · <b>ID:</b> <span className="font-mono text-sm">{device.id.slice(0, 8)}</span></div>
         <div className="flex flex-wrap gap-2">
           {kind === 'kitchen' && <button className="btn-soft" onClick={async () => { await signOutAll(); onRePair(); }}><RefreshCw {...IC} /> {t('set.rePair')}</button>}
-          <button className="btn-danger" onClick={() => { if (confirm(t('set.resetConfirm'))) settings.reset(); }}><RotateCcw {...IC} /> {t('set.reset')}</button>
+          <button className="btn-danger" onClick={() => setAskReset(true)}><RotateCcw {...IC} /> {t('set.reset')}</button>
         </div>
       </>}
       {cat === 'about' && <AboutSection kind={kind} appVersion={appVersion} />}
       {cat === 'updates' && <UpdatesSection kind={kind} device={device} appVersion={appVersion} toast={toast} />}
+      {askReset && <Confirm danger title={t('set.reset')} text={t('set.resetConfirm')} yes={t('set.reset')} onClose={() => setAskReset(false)} onYes={() => { settings.reset(); setAskReset(false); }} />}
     </Card>
   </div>;
 }

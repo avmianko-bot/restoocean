@@ -13,10 +13,11 @@ export function useLive<T>(tables: string[], load: () => Promise<T>, deps: unkno
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [conn, setConn] = useState<Conn>('connecting');
-  const loadRef = useRef(load); loadRef.current = load;
+  const loadRef = useRef(load); loadRef.current = load; const asked = useRef(0), shown = useRef(0);
 
   const refetch = useCallback(async () => {
-    try { setData(await loadRef.current()); setError(null); } catch (e: any) { setError(e.message ?? String(e)); } finally { setLoading(false); }
+    const n = ++asked.current;   // pe internet lent răspunsurile pot veni în altă ordine: unul mai vechi nu îl acoperă pe cel nou
+    try { const d = await loadRef.current(); if (n > shown.current) { shown.current = n; setData(d); } setError(null); } catch (e: any) { setError(e.message ?? String(e)); } finally { setLoading(false); }
   }, []);
 
   useEffect(() => {

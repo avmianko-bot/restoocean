@@ -7,8 +7,8 @@ export function SetupGuide({ c, orders, onGo }: { c: Cat; orders: Order[]; onGo:
   const sent = orders.length > 0 || localStorage.getItem('ro-last-number') !== null;
   const steps = [
     { id: 'rest', done: true, label: t('guide.s1') },
-    { id: 'menu', done: c.cat.menu.length > 0, label: t('guide.s2'), btn: t('guide.go2') },
-    { id: 'stations', done: c.cat.devices.some(d => d.role === 'kitchen'), label: t('guide.s3'), btn: t('stn.addTablet') },
+    { id: 'stock', done: c.cat.menu.some(m => m.active), label: t('guide.s2'), btn: t('guide.go2') },
+    { id: 'stations', done: c.cat.devices.some(d => d.role === 'kitchen'), label: t('guide.s3'), btn: t(c.cat.stations.length ? 'stn.addTablet' : 'stn.addKitchen') },
     { id: 'new', done: sent, label: t('guide.s4'), btn: t('nav.newOrder') },
   ];
   const done = steps.filter(x => x.done).length; if (done === steps.length) return null;

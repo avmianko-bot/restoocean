@@ -1,22 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChefHat, Package, Settings, TrendingUp } from 'lucide-react';
-import { I18nProvider, PairingScreen, ReconnectBox, SessionProvider, Shell, Splash, SkeletonCards, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useStockAlerts, useRawStockAlerts, rawForStation, useToast, SettingsScreen, navIcon, sound, notifyOrder, useBackgroundService, type Conn, type NavItem } from '@ro/core';
+import { I18nProvider, PairingScreen, ReconnectBox, SessionProvider, Shell, Splash, SkeletonCards, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useStockAlerts, useToast, SettingsScreen, navIcon, sound, notifyOrder, useBackgroundService, type Conn, type NavItem } from '@ro/core';
 import { OrdersScreen } from './screens/OrdersScreen';
 import { StockScreen } from './screens/StockScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
 
-export const APP_VERSION = '1.9.2';
+export const APP_VERSION = '1.9.3';
 
 export default function App() {
   const s = useSettings();
-  return <I18nProvider lang={s.lang}><ThemeApplier /><ToastProvider><SessionProvider appVersion={APP_VERSION}><Gate /></SessionProvider></ToastProvider></I18nProvider>;
+  return <I18nProvider lang={s.lang}><ThemeApplier /><ToastProvider corner="bottom"><SessionProvider appVersion={APP_VERSION}><Gate /></SessionProvider></ToastProvider></I18nProvider>;
 }
 function Gate() {
   const { loading, error, device, reload } = useSession(); const { t } = useI18n();
   if (loading) return <Splash />;
   if (error && error !== 'config') return <ErrorBox message={error} onRetry={reload} />;
   if (!device) return <PairingScreen role="kitchen" onDone={reload} />;
-  if (device.role !== 'kitchen' || !device.station_id) return <ReconnectBox message={t('pair.wrongKitchen')} onDone={reload} />;
+  if (device.role !== 'kitchen') return <ReconnectBox message={t('pair.wrongKitchen')} onDone={reload} />;
+  if (!device.station_id) return <PairingScreen role="kitchen" note={t('pair.removed')} onDone={reload} />;   // bucătarul a fost șters sau tableta scoasă din Casier: se scanează alt cod
   return <Main />;
 }
 function Main() {
@@ -25,8 +26,10 @@ function Main() {
   const c = useCatalog(); const o = useOrders();
   const conn: Conn = c.conn === 'online' && o.conn === 'online' ? 'online' : 'offline';
   const station = c.cat.stations.find(x => x.id === device!.station_id);
-  const myMenu = c.cat.menu.filter(m => m.station_id === device!.station_id);
+  const myMenu = c.cat.menu.filter(m => m.active && m.station_id === device!.station_id);
   useBackgroundService(station?.name ?? t('app.kitchen'), t('notif.running'));
+  const mine = c.cat.devices.find(d => d.id === device!.id); const moved = !!mine && (mine.station_id !== device!.station_id || mine.role !== device!.role);
+  useEffect(() => { if (moved) reload(); }, [moved]); // eslint-disable-line -- Casierul a mutat sau a scos tableta: ecranul se schimbă singur, fără repornire
   const seenNew = useRef<Set<string> | null>(null);
   useEffect(() => {
     if (!o.data) return;
@@ -34,8 +37,7 @@ function Main() {
     if (seenNew.current) for (const id of ids) if (!seenNew.current.has(id) && document.visibilityState !== 'visible') { const ord = o.data.orders.find(z => z.id === id); notifyOrder(t('notif.new'), ord ? `#${ord.number}${ord.table_label ? ' · ' + ord.table_label : ''}` : ''); }
     seenNew.current = ids;
   }, [o.data]); // eslint-disable-line
-  useStockAlerts(c.cat.stock.filter(x => myMenu.some(m => m.id === x.menu_item_id)), c.cat.menu, lang, toast, t);
-  useRawStockAlerts(rawForStation(c.cat.stockItems, c.cat.itemStock, c.cat.menu, device!.station_id), lang, toast, t);
+  useStockAlerts(c.cat.stock.filter(x => myMenu.some(m => m.id === x.menu_item_id)), c.cat.menu, lang, toast, t, tab === 'stock');
   if ((c.loading || o.loading) && !c.data) return <Splash />;
   const pending = o.data ? new Set(o.data.items.filter(i => i.station_id === device!.station_id && i.status === 'pending').map(i => i.order_id)).size : 0;
   const nav: NavItem[] = [{ id: 'orders', pin: true, icon: <ChefHat {...navIcon} />, label: t('nav.orders'), badge: pending }, { id: 'stock', pin: true, icon: <Package {...navIcon} />, label: t('nav.stock') }, { id: 'history', pin: true, icon: <TrendingUp {...navIcon} />, label: t('nav.history') }, { id: 'settings', pin: true, icon: <Settings {...navIcon} />, label: t('nav.settings') }];

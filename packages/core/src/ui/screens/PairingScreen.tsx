@@ -30,8 +30,9 @@ export function ReconnectBox({ message, onDone }: { message: string; onDone: () 
 /**
  * role='kitchen': doar scanarea codului QR de la Casier (scrierea codului e o plasă de siguranță, ascunsă sub un link mic).
  * role='cashier': „Restaurant nou” sau „Am deja restaurant” (cod de la alt Casier). Fără nume de utilizator și parole.
+ * `note`: de ce a ajuns dispozitivul din nou aici (ex. bucătarul lui a fost șters).
  */
-export function PairingScreen({ role, onDone }: { role: 'kitchen' | 'cashier'; onDone: () => void }) {
+export function PairingScreen({ role, note, onDone }: { role: 'kitchen' | 'cashier'; note?: string; onDone: () => void }) {
   const { t } = useI18n(); const s = useSettings();
   const native = Capacitor.isNativePlatform(); const platform = Capacitor.getPlatform();
   const [code, setCode] = useState(''); const [rest, setRest] = useState('');
@@ -61,7 +62,7 @@ export function PairingScreen({ role, onDone }: { role: 'kitchen' | 'cashier'; o
     if (!rest.trim()) return; setBusy(true); setErr(null);
     try {
       await api.createRestaurant(rest.trim(), 'cashier', s.lang);
-      await api.updateRestaurant({ order_number_max: 19 }).catch(() => {}); // numere de comandă 1–19 implicit; se schimbă din Stații & tablete
+      await api.updateRestaurant({ order_number_max: 19 }).catch(() => {}); // numere de comandă 1–19 implicit; se schimbă din Bucătari
       onDone();
     } catch (e: any) { setErr(e.message); } finally { setBusy(false); }
   }
@@ -77,6 +78,7 @@ export function PairingScreen({ role, onDone }: { role: 'kitchen' | 'cashier'; o
   return <div className="flex h-full items-center justify-center overflow-auto p-4">
     <Card className="w-full max-w-md space-y-5 p-6">
       <div className="h1"><span className="inline-flex items-center gap-2"><Waves size={26} strokeWidth={1.75} /> {t('pair.title')}</span></div>
+      {note && <div className="rounded-2xl p-3 text-center font-medium banner-warn" role="status">{note}</div>}
       <Field label={t('set.language')}><Segmented<Lang> compact value={s.lang} options={LANGS} onChange={l => settings.set({ lang: l })} /></Field>
       {role === 'kitchen' ? <>
         <div className="space-y-3 text-center">

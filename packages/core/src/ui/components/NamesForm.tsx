@@ -13,7 +13,7 @@ const ALL: Lang[] = ['ro', 'sk', 'zh-CN'];
  * se completează automat prin traducere (apare marcajul „auto”). Poți corecta oricând; ✨ retraduce o singură limbă.
  * La salvare, limbile rămase goale se traduc tot automat (vezi `completeNames`).
  */
-export function NamesForm({ value, onChange, compact = false }: { value: Partial<Names>; onChange: (n: Partial<Names>) => void; /** doar limba ta; celelalte (traduse automat) se deschid la cerere */ compact?: boolean }) {
+export function NamesForm({ value, onChange, compact = false, autoFocus, onEnter }: { value: Partial<Names>; onChange: (n: Partial<Names>) => void; /** doar limba ta; celelalte (traduse automat) se deschid la cerere */ compact?: boolean; autoFocus?: boolean; /** Enter într-o casetă (ex. salvează) */ onEnter?: () => void }) {
   const { t, lang } = useI18n(); const toast = useToast();
   const [busy, setBusy] = useState<Lang[]>([]);       // limbi în curs de traducere
   const [auto, setAuto] = useState<Lang[]>([]);       // limbi completate automat (nu scrise de om)
@@ -47,7 +47,7 @@ export function NamesForm({ value, onChange, compact = false }: { value: Partial
   return <div className="space-y-2">{shown.map(l => <label key={l} className="block"><span className="label flex items-center gap-1.5">{LANG_FLAGS[l]} {LANGS.find(x => x.id === l)!.label}
       {auto.includes(l) && <span className="chip !px-1.5 !py-0 !text-[11px]">{t('menu.autoTag')}</span>}
       {busy.includes(l) && <span className="flex items-center gap-1 text-xs font-normal normal-case text-ocean-ink2"><Icon n="loader" size={13} className="animate-spin" /> {t('menu.translating')}</span>}</span>
-    <div className="flex gap-2"><input className="input" value={value[l] ?? ''} onBlur={() => blur(l)} onChange={e => edit(l, e.target.value)} />
+    <div className="flex gap-2"><input className="input" autoFocus={autoFocus && l === lang} value={value[l] ?? ''} onBlur={() => blur(l)} onKeyDown={e => { if (e.key === 'Enter' && onEnter && !e.nativeEvent.isComposing) { e.preventDefault(); onEnter(); } }} onChange={e => edit(l, e.target.value)} />
       <button type="button" className="btn-soft shrink-0" title={t('menu.autoTranslate')} aria-label={t('menu.autoTranslate')} disabled={busy.includes(l) || !sourceLang(value, lang, l)}
         onClick={() => { const from = sourceLang(valRef.current, lang, l); if (from) translate([l], from); }}><Icon n="sparkles" /></button></div></label>)}
     {compact && <button type="button" className="flex min-h-[40px] w-full items-center justify-between rounded-2xl px-3.5 text-left text-sm font-semibold surface" onClick={() => setOpen(o => !o)} aria-expanded={open}>

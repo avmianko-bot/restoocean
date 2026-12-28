@@ -3,12 +3,11 @@ import type { Lang } from '../domain/types';
 
 export interface AppSettings {
   lang: Lang; fontScale: number; fontStyle: 'modern' | 'readable'; blur: number; keepAwake: boolean;
-  showIngredients: boolean; ingredientsAs: 'tags' | 'list';
   soundOn: boolean; volume: number; soundNew: boolean; soundAlert: boolean; bgNotify: boolean; /** ids butoanelor din bara de jos (telefon), în ordine; null = implicit */ navBar: string[] | null; /** ids butoanelor din meniul lateral, în ordinea aleasă de utilizator; null = ordinea implicită */ navOrder: string[] | null; /** culoarea aplicației (#RRGGBB); null = albastrul Ocean */ accent: string | null; /** tema întunecată: fundal cu nuanța culorii (true) sau negru mat (false) */ darkTint: boolean; theme: 'light' | 'dark' | 'auto'; /** true după ce utilizatorul a ales singur tema (altfel se aplică tema implicită, negru mat) */ themeSet: boolean; haptics: boolean; guideHidden: boolean; ringtone: string;
   pinEnabled: boolean; pinHash: string | null; updateMode: 'manual' | 'auto';
 }
 export const DEFAULTS: AppSettings = {
-  lang: 'ro', fontScale: 1, fontStyle: 'modern', blur: 14, keepAwake: true, showIngredients: false, ingredientsAs: 'tags',
+  lang: 'ro', fontScale: 1, fontStyle: 'modern', blur: 14, keepAwake: true,
   soundOn: true, volume: 0.5, soundNew: true, soundAlert: true, bgNotify: true, navBar: null, navOrder: null, accent: null, darkTint: false, theme: 'dark', themeSet: false, haptics: true, guideHidden: false, ringtone: 'bell', pinEnabled: false, pinHash: null, updateMode: 'manual',
 };
 const KEY = 'restoocean-settings';

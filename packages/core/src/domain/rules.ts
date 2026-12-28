@@ -1,14 +1,10 @@
-import type { ItemStock, Lang, MenuItem, Names, Order, OrderItem, StockItem, StockRow, Station } from './types';
+import type { Lang, MenuItem, Names, Order, OrderItem, StockRow, Station } from './types';
 
 /** Numele în limba cerută, cu rezervă pe ro (niciodată text gol). */
 export function pick(names: Partial<Names> | null | undefined, lang: Lang): string {
   if (!names) return '';
   return names[lang] || names.ro || names['sk'] || names['zh-CN'] || '';
 }
-export function namesComplete(n: Partial<Names>): boolean {
-  return !!(n.ro?.trim() && n.sk?.trim() && n['zh-CN']?.trim());
-}
-
 /** Cifrele dintr-un text (fără zerouri la început), maximum `len` cifre. */
 export function digitsOnly(text: string, len = 4): string { return text.replace(/\D/g, '').replace(/^0+/, '').slice(0, len); }
 export interface CodeMatch<T> { /** preparatul cu exact acest cod */ item: T | null; /** mai există coduri mai lungi care încep la fel (ex. 1 → 12) */ longer: boolean; /** vreun cod începe cu aceste cifre */ prefix: boolean }
@@ -19,6 +15,43 @@ export function matchCode<T extends { code: number | null }>(text: string, menu:
   for (const m of menu) { if (m.code == null) continue; const c = String(m.code); if (c === s) item = m; else if (c.startsWith(s)) longer = true; }
   return { item, longer, prefix: !!item || longer };
 }
+/** Textul din caseta „Cod comandă”, curățat: codul (cel mult 4 cifre) și, după `*`, numărul de porții. „4x2” devine „4*2”. */
+export function cleanDishText(raw: string): string {
+  const [code, ...rest] = raw.replace(/[xX×]/g, '*').replace(/[^\d*]/g, '').split('*'); const c = digitsOnly(code);
+  return rest.length && c ? `${c}*${rest.join('').slice(0, 2)}` : c;
+}
+/** „12” = o porție din codul 12; „12*3” = trei porții. */
+export function parseDish<T extends { code: number | null }>(text: string, menu: T[]): CodeMatch<T> & { code: string; qty: number } {
+  const [code, qty] = cleanDishText(text).split('*');
+  return { ...matchCode(code, menu), code, qty: Math.min(99, Math.max(1, +(qty || 1))) };
+}
+
+/** Un bucătar și numărul lui: cifra pe care o scrii la „Comandă nouă” (1, 2, 3…). */
+export interface Cook { id: string; name: string; n: number }
+const firstFree = (taken: Set<number>) => { let n = 1; while (taken.has(n)) n++; return n; };
+/** Numărul e `sort` din baza de date; cine nu are unul bun (sau îl are la fel cu altul) primește primul număr liber, ca să nu fie doi la fel. */
+export function numberCooks(stations: Pick<Station, 'id' | 'name' | 'sort'>[]): Cook[] {
+  const taken = new Set<number>(); const out: Cook[] = []; const rest: Cook[] = [];
+  for (const { id, name, sort } of [...stations].sort((a, b) => a.sort - b.sort || (a.id < b.id ? -1 : 1))) {
+    if (Number.isInteger(sort) && sort >= 1 && sort <= 99 && !taken.has(sort)) { taken.add(sort); out.push({ id, name, n: sort }); } else rest.push({ id, name, n: 0 });
+  }
+  for (const c of rest) { c.n = firstFree(taken); taken.add(c.n); out.push(c); }
+  return out.sort((a, b) => a.n - b.n);
+}
+/** Numărul unui bucătar nou: cel din nume („Bucătar 3” → 3), dacă e liber; altfel primul liber. */
+export function nextCookNumber(cooks: Cook[], name = ''): number {
+  const taken = new Set(cooks.map(c => c.n)); const own = Number(/(?:^|\s)(\d{1,2})\s*$/.exec(name)?.[1]);
+  return own >= 1 && !taken.has(own) ? own : firstFree(taken);
+}
+const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+/** Bucătarul din ce s-a scris în casetă: numărul lui sau începutul numelui (fără diacritice, litere mari sau mici). */
+export function matchCook(text: string, cooks: Cook[]): Cook | null {
+  const s = plain(text); if (!s) return null;
+  const words = (c: Cook) => plain(c.name).split(/\s+/);
+  if (/^\d+$/.test(s)) return cooks.find(c => c.n === +s) ?? cooks.find(c => words(c).includes(s)) ?? null;
+  return cooks.find(c => plain(c.name) === s) ?? cooks.find(c => plain(c.name).startsWith(s)) ?? cooks.find(c => words(c).some(w => w.startsWith(s))) ?? null;
+}
+
 /** Următorul cod liber (după cel mai mare folosit; dacă s-a ajuns la 9999, primul gol). 0 dacă toate sunt luate. */
 export function nextFreeCode(menu: { code: number | null }[]): number {
   const used = new Set<number>(); let max = 0;
@@ -70,6 +103,16 @@ export function orderSummary(items: OrderItem[]): { stationsTotal: number; stati
   return { stationsTotal: p.length, stationsDone, stationsWorking: p.length - stationsDone, complete: p.length > 0 && stationsDone === p.length };
 }
 
+/**
+ * Starea unei comenzi active, după produsele ei. Baza de date o trece singură pe „complete”, dar dacă două „Gata” ajung în aceeași clipă
+ * (doi bucătari deodată) niciunul nu îl vede pe celălalt și comanda poate rămâne „open”, deși totul e gata.
+ */
+export function withRealStatus(o: Order, items: OrderItem[]): Order {
+  if ((o.status !== 'open' && o.status !== 'complete') || !items.length) return o;
+  const status = items.every(i => i.status === 'done') ? 'complete' : 'open';
+  return status === o.status ? o : { ...o, status };
+}
+
 /** Comenzile vizibile pe o stație: cele deschise cu cel puțin un preparat al stației, cele mai vechi primele, limitate la max. */
 export function stationQueue(orders: Order[], items: OrderItem[], stationId: string, max: number) {
   const mine = items.filter(i => i.station_id === stationId);
@@ -99,20 +142,4 @@ export function isNewer(a: string, b: string | null | undefined): boolean {
   const x = a.split('.').map(Number), y = b.split('.').map(Number);
   for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); }
   return false;
-}
-
-export function rawLevel(s: Pick<StockItem, 'qty' | 'low_threshold'>): StockLevel { return s.qty <= 0 ? 'out' : s.qty <= s.low_threshold ? 'low' : 'ok'; }
-/** Materiile prime folosite de preparatele unei stații (null = toate stațiile). */
-export function rawForStation(items: StockItem[], links: ItemStock[], menu: MenuItem[], stationId: string | null): StockItem[] {
-  if (!stationId) return items;
-  const mine = new Set(menu.filter(m => m.station_id === stationId).map(m => m.id));
-  const ids = new Set(links.filter(l => mine.has(l.menu_item_id)).map(l => l.stock_item_id));
-  return items.filter(i => ids.has(i.id));
-}
-/** Cel mai slab nivel pentru un preparat: stocul lui sau al unei materii prime folosite. */
-export function dishLevel(menuId: string, stock: StockRow[], items: StockItem[], links: ItemStock[]): StockLevel {
-  const rank = { ok: 0, low: 1, out: 2 } as const; let w: StockLevel = 'ok';
-  const s = stock.find(x => x.menu_item_id === menuId); if (s) w = stockLevel(s);
-  for (const l of links) if (l.menu_item_id === menuId) { const it = items.find(i => i.id === l.stock_item_id); if (!it) continue; const lv = it.qty < l.qty_per_portion ? 'out' : rawLevel(it); if (rank[lv] > rank[w]) w = lv; }
-  return w;
 }

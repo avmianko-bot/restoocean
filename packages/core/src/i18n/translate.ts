@@ -1,4 +1,3 @@
-import { namesComplete } from '../domain/rules';
 import type { Lang, Names } from '../domain/types';
 import { suggestTranslation } from './suggest';
 
@@ -39,18 +38,15 @@ export async function translateOne(text: string, from: Lang, to: Lang): Promise<
   return null;
 }
 
-/** Completează limbile lipsă (și pe cele din `overwrite`) pornind de la limba sursă. */
-export async function fillNames(names: Partial<Names>, prefer: Lang, overwrite: Lang[] = []): Promise<{ names: Partial<Names>; failed: Lang[] }> {
-  const src = sourceLang(names, prefer); const out: Partial<Names> = { ...names }; const failed: Lang[] = [];
-  if (!src) return { names: out, failed: ORDER.filter(l => !out[l]?.trim()) };
-  const targets = ORDER.filter(l => l !== src && (!names[l]?.trim() || overwrite.includes(l)));
-  await Promise.all(targets.map(async l => { const r = await translateText(names[src]!, src, l); if (r) out[l] = r; else failed.push(l); }));
+/**
+ * Numele în toate cele 3 limbi: ce lipsește (și limbile din `again`, când s-a schimbat numele) se traduce automat.
+ * Dacă traducerea nu merge, produsul se poate salva oricum: limba rămâne cum era sau primește textul original, iar `failed` spune care.
+ */
+export async function completeNames(names: Partial<Names>, prefer: Lang, again: Lang[] = []): Promise<{ names: Names; failed: Lang[] }> {
+  const src = sourceLang(names, prefer); const text = src ? names[src]!.trim() : ''; const failed: Lang[] = [];
+  const out: Names = { ro: names.ro?.trim() ?? '', sk: names.sk?.trim() ?? '', 'zh-CN': names['zh-CN']?.trim() ?? '' };
+  if (src) await Promise.all(ORDER.filter(l => l !== src && (!out[l] || again.includes(l))).map(async l => {
+    const r = await translateOne(text, src, l); if (r) out[l] = r.text; else { failed.push(l); out[l] ||= text; }
+  }));
   return { names: out, failed };
-}
-
-/** Numele complete în toate cele 3 limbi (traduse automat unde lipsesc) sau null dacă nu s-a putut. */
-export async function completeNames(names: Partial<Names>, prefer: Lang): Promise<Names | null> {
-  if (namesComplete(names)) return names as Names;
-  const r = await fillNames(names, prefer);
-  return namesComplete(r.names) ? (r.names as Names) : null;
 }

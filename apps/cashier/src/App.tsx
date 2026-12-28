@@ -1,18 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import { ClipboardList, MonitorCog, Package, PlusCircle, Settings, TrendingUp, UtensilsCrossed } from 'lucide-react';
-import { I18nProvider, PairingScreen, ReconnectBox, SessionProvider, Shell, Splash, SkeletonCards, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useStockAlerts, useRawStockAlerts, useToast, SettingsScreen, navIcon, sound, notifyOrder, useBackgroundService, type Conn, type NavItem } from '@ro/core';
-import { OrdersScreen } from './screens/OrdersScreen';
+import { ClipboardList, MonitorCog, Package, PlusCircle, Settings, TrendingUp } from 'lucide-react';
+import { api, I18nProvider, PairingScreen, ReconnectBox, SessionProvider, Shell, Splash, SkeletonCards, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useStockAlerts, useToast, SettingsScreen, navIcon, sound, notifyOrder, useBackgroundService, type Conn, type NavItem } from '@ro/core';
+import { OrdersScreen, closedByHand } from './screens/OrdersScreen';
 import { NewOrderScreen } from './screens/NewOrderScreen';
-import { MenuScreen } from './screens/MenuScreen';
 import { StationsScreen } from './screens/StationsScreen';
 import { StockScreen } from './screens/StockScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
 import { SetupGuide } from './screens/SetupGuide';
 
-export const APP_VERSION = '1.9.2';
+export const APP_VERSION = '1.9.3';
 export default function App() {
   const s = useSettings();
-  return <I18nProvider lang={s.lang}><ThemeApplier /><ToastProvider><SessionProvider appVersion={APP_VERSION}><Gate /></SessionProvider></ToastProvider></I18nProvider>;
+  return <I18nProvider lang={s.lang}><ThemeApplier /><ToastProvider corner="bottom"><SessionProvider appVersion={APP_VERSION}><Gate /></SessionProvider></ToastProvider></I18nProvider>;
 }
 function Gate() {
   const { loading, error, device, reload } = useSession(); const { t } = useI18n();
@@ -28,29 +27,28 @@ function Main() {
   const c = useCatalog(); const o = useOrders();
   const conn: Conn = c.conn === 'online' && o.conn === 'online' ? 'online' : 'offline';
   useBackgroundService(t('app.cashier'), t('notif.running'));
-  useStockAlerts(c.cat.stock, c.cat.menu, lang, toast, t);
-  useRawStockAlerts(c.cat.stockItems, lang, toast, t);
+  useStockAlerts(c.cat.stock, c.cat.menu, lang, toast, t, tab === 'stock');
   const prevComplete = useRef<Set<string> | null>(null);
-  useEffect(() => { // notificare blândă când o comandă devine completă (prima încărcare nu notifică)
+  useEffect(() => { // notificare blândă când o comandă devine completă (prima încărcare nu notifică); „Servită” o închide direct din notificare
     if (!o.data) return;
     const now = new Set(o.data.orders.filter(x => x.status === 'complete').map(x => x.id));
-    if (prevComplete.current) for (const id of now) if (!prevComplete.current.has(id)) { const ord = o.data.orders.find(z => z.id === id)!; toast(`#${ord.number} — ${t('order.complete')}`, 'ok'); sound.newOrder(); if (document.visibilityState !== 'visible') notifyOrder(t('notif.done'), `#${ord.number}`); }
+    if (prevComplete.current) for (const id of prevComplete.current) if (!now.has(id)) toast.dismiss(`ready-${id}`);   // servită din „Comenzi” sau scoasă din „Gata”
+    if (prevComplete.current) for (const id of now) if (!prevComplete.current.has(id) && !closedByHand.has(id)) { const ord = o.data.orders.find(z => z.id === id)!; toast(`#${ord.number} · ${t('order.toServe')}`, 'ok', { ms: 60000, tag: `ready-${id}`, action: { label: t('order.served'), run: () => api.setOrderStatus(id, 'served').catch(e => toast(e.message, 'warn')) } }); sound.newOrder(); if (document.visibilityState !== 'visible') notifyOrder(t('notif.done'), `#${ord.number}`); }
     prevComplete.current = now;
   }, [o.data?.orders]); // eslint-disable-line
   if ((c.loading || o.loading) && !c.data) return <Splash />;
   const active = o.data?.orders.length ?? 0;
   const nav: NavItem[] = [
       { id: 'orders', icon: <ClipboardList {...navIcon} />, label: t('nav.orders'), badge: active, group: t('nav.grp.serve'), pin: true }, { id: 'new', icon: <PlusCircle {...navIcon} />, label: t('nav.newOrder'), group: t('nav.grp.serve'), pin: true },
-      { id: 'stock', icon: <Package {...navIcon} />, label: t('nav.stock'), group: t('nav.grp.admin'), pin: true }, { id: 'menu', icon: <UtensilsCrossed {...navIcon} />, label: t('nav.menu'), group: t('nav.grp.admin') },
+      { id: 'stock', icon: <Package {...navIcon} />, label: t('nav.stock'), group: t('nav.grp.admin'), pin: true },
       { id: 'stations', icon: <MonitorCog {...navIcon} />, label: t('nav.stations'), group: t('nav.grp.admin') }, { id: 'history', icon: <TrendingUp {...navIcon} />, label: t('nav.history'), group: t('nav.grp.admin') },
       { id: 'settings', icon: <Settings {...navIcon} />, label: t('nav.settings'), group: t('nav.settings') }];
   return <Shell title={c.cat.restaurant?.name ?? t('app.cashier')} active={tab} onNav={setTab} conn={conn}
     nav={nav} arrangeable footer={<div className="px-2 pb-1 pt-0.5 text-xs text-ocean-ink2">{t('app.cashier')} · v{APP_VERSION}</div>}>
     {tab === 'orders' && !o.data && <SkeletonCards n={3} />}
     {tab === 'orders' && o.data && <div className="space-y-3"><SetupGuide c={c} orders={o.data.orders} onGo={setTab} /><OrdersScreen c={c} data={o.data} /></div>}
-    {tab === 'new' && <NewOrderScreen c={c} orders={o.data?.orders ?? []} />}
-    {tab === 'menu' && <MenuScreen c={c} />}
-    {tab === 'stations' && <StationsScreen c={c} />}
+    {tab === 'new' && <NewOrderScreen c={c} data={o.data} onGo={setTab} />}
+    {tab === 'stations' && <StationsScreen c={c} data={o.data} />}
     {tab === 'stock' && <StockScreen c={c} />}
     {tab === 'history' && <HistoryScreen c={c} />}
     {tab.startsWith('settings') && <SettingsScreen kind="cashier" barItems={nav} device={device!} appVersion={APP_VERSION} conn={conn} onRePair={reload} navArrange backupData={() => ({ orders: o.data?.orders ?? [], stock: c.cat.stock })} />}

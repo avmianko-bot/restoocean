@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react';
-import { Icon, useIsPhone, api, Card, EmptyState, OrderItemLine, Progress, Timer, haptic, pick, sound, stationQueue, timerValue, useI18n, useNow, useSettings, useToast, type Device, type OrdersData, type Station, type useCatalog } from '@ro/core';
+import { Icon, useIsPhone, api, Card, EmptyState, OrderItemLine, Progress, Timer, haptic, pick, sound, stationQueue, timerValue, useI18n, useNow, useToast, type Device, type OrdersData, type Station, type useCatalog } from '@ro/core';
 
 type Cat = ReturnType<typeof useCatalog>;
 export function OrdersScreen({ device, station, c, data }: { device: Device; station?: Station; c: Cat; data: OrdersData }) {
-  const { t, lang } = useI18n(); const s = useSettings(); const now = useNow(); const toast = useToast(); const phone = useIsPhone();
+  const { t, lang } = useI18n(); const now = useNow(); const toast = useToast(); const phone = useIsPhone();
   const max = station?.max_visible_orders ?? 9;
   const { visible, waiting } = stationQueue(data.orders, data.items, device.station_id!, max);
   const seen = useRef<Set<string> | null>(null); const alerted = useRef<Set<string>>(new Set());
@@ -20,7 +20,12 @@ export function OrdersScreen({ device, station, c, data }: { device: Device; sta
     }
   }, [now]); // eslint-disable-line
 
-  async function done(ids: string[], v: boolean) { if (v) haptic.success(); else haptic.tap(); try { await Promise.all(ids.map(id => api.setItemDone(id, v))); if (v) sound.done(); } catch (e: any) { toast(e.message, 'warn'); } }
+  /** „Gata” pentru produsele alese. Comanda terminată dispare de pe ecran, așa că o apăsare din greșeală se anulează din notificare. */
+  async function done(ids: string[], v: boolean, number: number) {
+    if (v) haptic.success(); else haptic.tap();
+    try { await api.setItemsDone(ids, v); if (!v) return toast.dismiss('done'); sound.done(); toast(`#${number} · ${t('order.done')}`, 'ok', { ms: 10000, tag: 'done', action: { label: t('common.undo'), run: () => done(ids, false, number) } }); }
+    catch (e: any) { toast(e.message, 'warn'); }
+  }
   if (!visible.length) return <div className="flex h-full items-center justify-center"><EmptyState icon={<Icon n="waves" size={38} />} title={t('order.noOrders')} hint={t('order.noOrdersKitchen')} /></div>;
   const cols = phone ? 1 : visible.length <= 1 ? 1 : visible.length <= 4 ? 2 : 3;
   return <div className="flex h-full flex-col gap-2">
@@ -38,13 +43,13 @@ export function OrdersScreen({ device, station, c, data }: { device: Device; sta
               <div className="text-sm">{new Date(order.created_at).toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit', hour12: false })} · <b className={late ? 'text-bad' : warn ? 'text-warnc' : 'text-good'}>{mins} min</b></div></div></div>
           {items.length > 1 && <div className="flex items-center gap-2"><div className="flex-1"><Progress value={doneMine} max={items.length} tone={allMineDone ? 'ok' : late ? 'late' : warn ? 'warn' : undefined} /></div><span className="text-xs font-bold text-ocean-ink2">{doneMine}/{items.length}</span></div>}
           <div className="space-y-2">{items.map(i => <div key={i.id} className={`rounded-xl p-2 ${i.status === 'done' ? 'opacity-50' : ''} surface`}>
-            <OrderItemLine oi={i} lk={c} lang={lang} showIngredients={s.showIngredients} asList={s.ingredientsAs === 'list'} right={<div className="flex shrink-0 items-center gap-2"><Timer item={i} now={now} big />{items.length > 1 && <button className={i.status === 'done' ? 'btn-ghost !min-h-[44px] !px-3' : 'btn-ok !min-h-[44px] !px-4'} aria-label="done" onClick={() => done([i.id], i.status !== 'done')}><Icon n={i.status === 'done' ? 'undo' : 'check'} /></button>}</div>} /></div>)}</div>
+            <OrderItemLine oi={i} lk={c} lang={lang} right={<div className="flex shrink-0 items-center gap-2"><Timer item={i} now={now} big />{items.length > 1 && <button className={i.status === 'done' ? 'btn-ghost !min-h-[44px] !px-3' : 'btn-ok !min-h-[44px] !px-4'} aria-label="done" onClick={() => done([i.id], i.status !== 'done', order.number)}><Icon n={i.status === 'done' ? 'undo' : 'check'} /></button>}</div>} /></div>)}</div>
           {byStation.size > 0 && <div className="space-y-1 pt-1 text-sm" style={{ borderTop: '1px solid var(--glass-border)' }}>
             <div className="section-label pt-1">{t('order.others')}</div>
-            {[...byStation].map(([sid, list]) => { const ok = list.every(i => i.status === 'done'); return <div key={sid ?? 'x'} className="flex items-center justify-between gap-2"><span className="min-w-0 truncate text-ocean-ink2"><b className="text-ocean-ink">{c.cat.stations.find(x => x.id === sid)?.name ?? '—'}</b> · {list.map(i => pick(c.menuById.get(i.menu_item_id)?.names, lang)).join(', ')}</span>
+            {[...byStation].map(([sid, list]) => { const ok = list.every(i => i.status === 'done'); return <div key={sid ?? 'x'} className="flex items-center justify-between gap-2"><span className="min-w-0 truncate text-ocean-ink2"><b className="text-ocean-ink">{c.cat.stations.find(x => x.id === sid)?.name ?? t('stn.gone')}</b> · {list.map(i => pick(c.menuById.get(i.menu_item_id)?.names, lang)).join(', ')}</span>
               <span className={`chip shrink-0 ${ok ? 'chip-ok' : 'chip-warn'}`}>{ok ? <><Icon n="check" /> {t('order.done')}</> : t('order.working')}</span></div>; })}</div>}
-          {allMineDone ? <button className="btn-ghost mt-auto" onClick={() => done(items.map(i => i.id), false)}><Icon n="undo" /> {t('order.undo')}</button>
-            : <button className="btn-ok btn-lg mt-auto !min-h-[64px] !text-xl" onClick={() => done(pendingIds, true)}><Icon n="check" /> {pendingIds.length > 1 ? t('order.markAll') : t('order.markDone')}</button>}
+          {allMineDone ? <button className="btn-ghost mt-auto" onClick={() => done(items.map(i => i.id), false, order.number)}><Icon n="undo" /> {t('order.undo')}</button>
+            : <button className="btn-ok btn-lg mt-auto !min-h-[64px] !text-xl" onClick={() => done(pendingIds, true, order.number)}><Icon n="check" /> {pendingIds.length > 1 ? t('order.markAll') : t('order.markDone')}</button>}
         </Card>;
       })}
     </div></div></div>;

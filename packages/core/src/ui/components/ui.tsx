@@ -1,6 +1,7 @@
 import { ArrowUpDown, ChevronDown, ChevronUp, Menu, RotateCcw, UtensilsCrossed, Waves, X } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
-import { createContext, useCallback, useContext, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { useI18n } from '../../i18n';
 import { photoUrl } from '../../services/supabase/storage';
 import type { Conn } from '../../services/supabase/realtime';
@@ -79,12 +80,25 @@ export function Segmented<T extends string>({ value, options, onChange, compact 
   return <div className="seg inline-flex max-w-full flex-wrap rounded-xl p-1">{options.map(o => <button key={o.id} type="button" onClick={() => onChange(o.id)} className={`inline-flex items-center justify-center gap-1.5 rounded-lg ${compact ? 'px-3' : 'px-4'} py-2 font-semibold ${value === o.id ? 'seg-on' : 'text-ocean-ink2'}`} style={{ minHeight: 40 }}>{o.label}</button>)}</div>;
 }
 export function Modal({ title, onClose, children, wide, footer }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean; /** zonă fixă jos (ex. butonul principal), care rămâne vizibilă când conținutul derulează */ footer?: ReactNode }) {
-  return <div className="fixed inset-0 z-40 flex items-center justify-center p-4" style={{ background: 'var(--scrim)' }} onClick={onClose}>
+  // direct în <body>: într-un card cu efect de sticlă (tema luminoasă) o fereastră „fixed” s-ar așeza în card, nu peste tot ecranul
+  return createPortal(<div className="fixed inset-0 z-40 flex items-center justify-center p-4" style={{ background: 'var(--scrim)' }} onClick={onClose}>
     <div className={`glass glass-solid toast-in flex max-h-[92vh] w-full flex-col overflow-hidden ${wide ? 'max-w-4xl' : 'max-w-xl'}`} onClick={e => e.stopPropagation()}>
       <div className="flex shrink-0 items-center justify-between gap-3 px-5 pb-3 pt-5"><div className="h1 min-w-0">{title}</div><button className="btn-ghost !min-h-[40px] !px-2.5" onClick={onClose} aria-label="close"><X size={20} strokeWidth={1.75} /></button></div>
       <div className="min-h-0 flex-1 overflow-auto px-5 pb-5">{children}</div>
       {footer && <div className="shrink-0 px-5 py-4" style={{ borderTop: '1px solid var(--glass-border)' }}>{footer}</div>}
-    </div></div>;
+    </div></div>, document.body);
+}
+
+/**
+ * Întrebare de siguranță, în fereastra aplicației. Înlocuiește `confirm()` din browser: în programul Windows, după o fereastră `confirm()`
+ * casetele de text pot rămâne fără cursor până schimbi fereastra, iar la „Comandă nouă” se lucrează doar din tastatură.
+ */
+export function Confirm({ title, text, yes, onYes, onClose, danger, disabled, children }: { title: string; text?: string; yes: string; onYes: () => void | Promise<unknown>; onClose: () => void; danger?: boolean; disabled?: boolean; children?: ReactNode }) {
+  const { t } = useI18n(); const [busy, setBusy] = useState(false);
+  const run = async () => { setBusy(true); try { await onYes(); } finally { setBusy(false); } };
+  return <Modal title={title} onClose={onClose} footer={<div className="flex flex-wrap justify-end gap-2"><button className="btn-ghost" autoFocus onClick={onClose}>{t('common.back')}</button>
+    <button className={danger ? 'btn-danger' : 'btn-primary'} disabled={busy || disabled} onClick={run}>{yes}</button></div>}>
+    <div className="space-y-4">{text && <div className="text-ocean-ink2">{text}</div>}{children}</div></Modal>;
 }
 
 /** Poză cu cache local; dacă lipsește sau nu se încarcă, pictogramă neutră (fără eroare). */
@@ -97,17 +111,30 @@ export function Photo({ path, className = '', alt = '' }: { path: string | null 
 }
 
 // ---- notificări blânde ----
-type Toast = { id: number; text: string; tone: 'info' | 'warn' | 'ok' };
+type Tone = 'info' | 'warn' | 'ok';
+/** `ms` = cât rămâne pe ecran (0 = până o închizi); `action` = un buton chiar pe notificare (ex. „Servită”); `tag` = o notificare nouă cu aceeași etichetă o înlocuiește pe cea veche. */
+export interface ToastOptions { ms?: number; tag?: string; action?: { label: string; run: () => void } }
+type Toast = { id: number; text: string; tone: Tone; tag?: string; action?: ToastOptions['action'] };
 const TOAST_TONE = { info: 'toast-info', warn: 'toast-warn', ok: 'toast-ok' } as const; // nume întregi, ca Tailwind să nu le elimine
-const ToastCtx = createContext<(text: string, tone?: Toast['tone']) => void>(() => {});
+const TOAST_MS = { ok: 5000, info: 8000, warn: 20000 } as const;   // toate dispar singure, ca să nu acopere butoanele; ce e în neregulă rămâne vizibil pe comandă sau la stoc
+/** `toast(text, ton, opțiuni)`; `toast.dismiss(tag)` închide notificarea cu acea etichetă (ex. comanda a fost servită din alt loc). */
+export type ToastFn = ((text: string, tone?: Tone, opts?: ToastOptions) => void) & { dismiss: (tag: string) => void };
+const ToastCtx = createContext<ToastFn>(Object.assign(() => {}, { dismiss: () => {} }));
 export const useToast = () => useContext(ToastCtx);
-export function ToastProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<Toast[]>([]); const { t } = useI18n();
-  const push = useCallback((text: string, tone: Toast['tone'] = 'info') => { setItems(x => [...x, { id: Date.now() + Math.random(), text, tone }].slice(-4)); }, []);
+/** `corner="bottom"`: pe calculator notificările stau jos, în stânga, peste meniul lateral (aceeași lățime), ca să nu acopere casetele și listele. */
+export function ToastProvider({ children, corner = 'top' }: { children: ReactNode; corner?: 'top' | 'bottom' }) {
+  const [items, setItems] = useState<Toast[]>([]); const { t } = useI18n(); const phone = useIsPhone();
+  const drop = useCallback((id: number) => setItems(x => x.filter(y => y.id !== id)), []);
+  const push = useMemo<ToastFn>(() => Object.assign((text: string, tone: Tone = 'info', opts: ToastOptions = {}) => {
+    const id = Date.now() + Math.random(); const ms = opts.ms ?? TOAST_MS[tone];
+    setItems(x => [...x.filter(y => !opts.tag || y.tag !== opts.tag), { id, text, tone, tag: opts.tag, action: opts.action }].slice(-4)); if (ms) setTimeout(() => drop(id), ms);
+  }, { dismiss: (tag: string) => setItems(x => (x.some(y => y.tag === tag) ? x.filter(y => y.tag !== tag) : x)) }), [drop]);
   return <ToastCtx.Provider value={push}>{children}
-    <div className="pointer-events-none fixed right-3 top-3 z-50 flex w-[min(92vw,380px)] flex-col gap-2">
-      {items.map(i => <div key={i.id} className={`glass toast-in ${TOAST_TONE[i.tone]} pointer-events-auto flex items-center justify-between gap-3 p-3`}>
-        <span className="font-medium">{i.text}</span><button className="btn-ghost !min-h-[36px] !px-3 !py-1" onClick={() => setItems(x => x.filter(y => y.id !== i.id))}>{t('common.ok')}</button></div>)}
+    <div className={`pointer-events-none fixed z-50 flex flex-col gap-2 ${corner === 'bottom' && !phone ? 'bottom-3 left-3 w-64' : 'right-3 top-3 w-[min(92vw,380px)]'}`}>
+      {items.map(i => <div key={i.id} className={`glass toast-in ${TOAST_TONE[i.tone]} pointer-events-auto flex items-center justify-between gap-2 p-2.5 pl-3.5`}>
+        <span className="min-w-0 flex-1 font-medium">{i.text}</span>
+        {i.action && <button className="btn-ok !min-h-[36px] !px-3 !py-1" onClick={() => { i.action!.run(); drop(i.id); }}>{i.action.label}</button>}
+        <button className="btn-ghost !min-h-[36px] shrink-0 !px-2 !py-1" aria-label={t('common.ok')} title={t('common.ok')} onClick={() => drop(i.id)}><X size={16} strokeWidth={2} /></button></div>)}
     </div></ToastCtx.Provider>;
 }
 
