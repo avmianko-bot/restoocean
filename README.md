@@ -10,7 +10,7 @@ URL-ul și cheia publică sunt deja în `apps/*/.env` (cheia „publishable” e
 
 ## 0. O singură setare în panoul Supabase (nu se poate face din cod)
 **Authentication → Sign In / Providers → „Allow anonymous sign-ins” = ON.** Dispozitivele se autentifică anonim, iar codul QR le leagă de restaurant.
-Pe planul gratuit Supabase, proiectul se oprește singur după o perioadă fără activitate (apare „Failed to fetch”): îl repornești din panou (Restore project).
+Pe planul gratuit Supabase, proiectul se oprește singur după vreo 7 zile fără activitate (apare „Failed to fetch”): îl repornești din panou (Restore project). Ca să nu se mai întâmple, workflow-ul „Server mereu pornit” (`.github/workflows/server-pornit.yml`, pe ramura `main`) îi pune câteva întrebări de trei ori pe zi.
 
 ## 1. Cerințe pe calculatorul tău Windows
 - Node.js 24 LTS sau mai nou (cerut de Capacitor 9), Git opțional
@@ -41,8 +41,7 @@ npm run apk:kitchen     # -> release/RestoOcean-Bucatarie.apk
 ```
 **Casierul nu are APK**: rulează doar ca program Windows (`RestoOcean-Casier-Setup-<versiune>.exe`, vezi secțiunea 3).
 Prima rulare adaugă platforma Android (`cap add android`). Pe tabletă: permite „Instalare din surse necunoscute”.
-Pentru `AndroidManifest.xml` adaugă (o singură dată, după `cap add android`): `<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>`
-(necesar ca actualizările APK din Setări → Actualizări să poată porni instalatorul) și `<uses-permission android:name="android.permission.CAMERA"/>` (necesar pentru scanarea codului QR).
+Permisiunile din `AndroidManifest.xml` (camera pentru codul QR, instalarea actualizărilor) le pune `scripts/patch-manifest.mjs`, după `cap add android`.
 Bucătărie: instalează `RestoOcean-Bucatarie.apk` pe 2, 3 sau mai multe tablete; fiecare se conectează separat, scanând un cod QR.
 
 ## 5. Prima pornire (conectare)
@@ -57,21 +56,31 @@ Nu există conturi cu nume și parolă: totul se conectează cu **cod QR** sau c
 Conturile vechi cu nume și parolă (tabelul `ro_logins`, funcția `ro_login`) nu mai sunt folosite de aplicații; rămân în baza de date până le ștergi tu din Supabase.
 
 ## 6. Actualizări
-- **Casier**: instalezi noul `RestoOcean-Casier-Setup-<versiune>.exe` peste cel vechi.
-- **Bucătărie**: instalezi noul `RestoOcean-Bucatarie.apk` pe fiecare tabletă.
-- Pe tabletă, **Setări → Actualizări** (*Manual* sau *Automat*) funcționează doar dacă există o versiune înregistrată în tabelul `ro_releases`. Publicarea prin ZIP din Consola PC a fost scoasă odată cu Consola (nicio versiune nu fusese publicată vreodată).
-- Înainte de fiecare versiune nouă: crește `version` în `apps/cashier/package.json` și `apps/kitchen/package.json`. De acolo vin și versiunea afișată în aplicații, și cea a installer-ului și a APK-ului.
-- Copiile de siguranță ale setărilor se văd în **Casier → Bucătari → Backup-uri**.
+De la versiunea 2.0.0 aplicațiile se actualizează dintr-un buton. Caută singure ultima versiune publicată la [Releases](https://github.com/avmianko-bot/restoocean/releases/latest) și arată sus **„Versiunea X e gata de instalat”**:
+- **Casier**: „Actualizează” descarcă noul program de instalare, îi verifică amprenta SHA-256, îl instalează peste cel vechi și pornește din nou. Nu trebuie făcut nimic altceva.
+- **Bucătărie**: „Actualizează” descarcă aplicația, apoi Android mai cere o apăsare pe „Actualizează”. Prima dată Android poate cere voie: „Permite din această sursă”.
+- O tabletă mai veche de 2.0.0 nu are butonul: Casierul arată un cod QR cu aplicația nouă („Cum o actualizez”).
+
+**Cum publici o versiune nouă**
+1. Crește `version` în `apps/cashier/package.json` și `apps/kitchen/package.json`; de acolo vin versiunea din aplicații, a installer-ului și a APK-ului. Scrie noutățile în `packages/core/src/changelog.ts`, apoi `node scripts/gen-store.mjs`.
+2. Rulezi manual workflow-ul **Build RestoOcean**. Construiește ambele aplicații, probează pe Windows butonul de actualizare și lasă fișierele într-o versiune privată (draft).
+3. La **Releases** deschizi versiunea privată, îi pui eticheta `v<versiune>` și apeși **Publish release**. În cel mult 3 ore, aplicațiile deschise o găsesc singure; la o pornire nouă, imediat.
+
+APK-ul trebuie semnat mereu cu aceeași cheie (secretele `ANDROID_KEYSTORE_B64` și `ANDROID_KEYSTORE_PASSWORD`), altfel Android nu îl instalează peste cel vechi. Tabelul `ro_releases` și bucket-ul `ro-releases` au rămas de la o variantă mai veche și nu mai sunt folosite.
+
+**Copia de siguranță** (produse, etichete, bucătari, categorii, setări) se face singură și se găsește în **Casier → Setări → Copie de siguranță**.
 
 ## 7. Cum merg numărul comenzii (1–19), codurile și bucătarii
 **Comandă nouă** se completează doar din tastatură: **Nr. comandă ⏎**, apoi **Cod comandă ⏎ Cantitate ⏎** pentru fiecare produs. Când nu mai e nimic de adăugat, **⏎** pe codul gol duce la **Bucătar**, iar **⏎** acolo trimite toată comanda.
-- **Nr. comandă**: dacă nu scrii nimic, se folosește următorul număr liber. Dacă numărul e la o comandă gata de servit, aceea se închide singură și numărul se refolosește.
+- **Nr. comandă**: dacă nu scrii nimic, se folosește următorul număr liber. Dacă numărul e la o comandă încă în lucru, produsele se **adaugă** la ea; dacă e la una gata de servit, aceea se închide singură și numărul se refolosește. Litera **P** (sau butonul de dedesubt) pune semnul **„La pachet”**.
 - **Cod comandă**: codul produsului. Același cod scris de două ori se adună. Produsele se pot adăuga și cu o atingere; creionul de pe produs deschide opțiunile (porții, etichete, mențiune).
+- **Variante**: litera de după cod adaugă alt produs pe același rând: `12E` = produsul 12 împreună cu produsul E. E trebuie să fie și el în listă, cu un cod format doar din litere.
 - **Etichete**: după codul produsului, minus și codul etichetei înseamnă „fără”, iar plus înseamnă „în plus”: `12-30` = produsul 12 „FĂRĂ CEAPĂ”, `12+30` = produsul 12 „+ CEAPĂ”. Merg mai multe odată (`12-30+31`). Un `-30` sau `+30` scris singur se pune pe ultimul produs din comandă. Bucătarul le vede pe alb, lângă numele produsului, în limba lui.
 - **Cantitate**: câte porții (cel mult 99); goală înseamnă una. Dacă sunt mai multe decât în stoc, scrie dedesubt câte mai sunt, dar comanda se poate trimite.
 - **Bucătar**: numărul lui (1, 2, 3) sau numele. Dacă nu scrii nimic, produsul merge la bucătarul lui; un produs fără bucătar ține minte la cine a mers prima dată. Săgeata de lângă numele bucătarului, în listă, trimite doar acel produs la altcineva.
 - Backspace pe o casetă goală se întoarce la cea dinainte, Esc o golește. Pe tastatura numerică merg și „*” (sare la cantitate), „-” și „+” (etichete). „Corectează” ia înapoi ultima comandă, cât timp bucătarul nu a terminat nimic din ea.
+- **Fără internet** comanda așteaptă la „Comenzi” și pleacă singură când revine legătura.
 
 **Bucătarii** se adaugă, se redenumesc și se șterg din **Casier → Bucătari** (în baza de date sunt rândurile din `ro_stations`). La ștergere alegi cine îi preia produsele și comenzile în lucru; ce a gătit rămâne în Istoric, iar tableta lui cere singură alt cod QR.
 Fiecare tabletă vede produsele în limba ei (ex. bucătarul în chineză, casierul în slovacă) din numele salvate la produs; limbile lipsă se traduc automat la salvare (serviciu online gratuit, doar numele pleacă pe internet; traducerea se poate corecta din creion).
-Numărul maxim al comenzilor (implicit 19) se schimbă în Casier → Bucătari → „Numere de comandă”. Fiecare bucătar primește doar produsele lui, cu același număr mare `#N`, plus starea celorlalți bucătari. Pe tabletă încap 6 comenzi pe ecran: scrisul se micșorează singur doar cât e nevoie. Câte comenzi se arată cel mult (3–9) se alege la fiecare bucătar, din „Editează”. Pentru și mai mult loc, „Strânge bara” lasă din meniu doar pictogramele, în ambele aplicații. Tableta merge pe orizontală și pe vertical. „Gata” scade stocul (din greșeală? se anulează 10 secunde din notificare); când toți bucătarii sunt gata, Casierul vede „Gata de servit” și închide comanda cu „Servită”.
+Numărul maxim al comenzilor (implicit 19) se schimbă în Casier → Bucătari → „Numere de comandă”. Fiecare bucătar primește doar produsele lui, cu același număr mare `#N`, plus starea celorlalți bucătari. Pe tabletă încap 6 comenzi pe ecran: scrisul se micșorează singur doar cât e nevoie. Câte comenzi se arată cel mult (3–9) se alege la fiecare bucătar, din „Editează”. Pentru și mai mult loc, „Strânge bara” lasă din meniu doar pictogramele, în ambele aplicații. Tableta merge pe orizontală și pe vertical. O comandă nouă sună până este atinsă, iar sus stă totalul de gătit din fiecare produs. „Gata” scade stocul (din greșeală? se anulează 10 secunde din notificare, apoi din „Ultimele terminate”); când toți bucătarii sunt gata, Casierul vede „Gata de servit” și închide comanda cu „Servită”.

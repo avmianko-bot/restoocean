@@ -25,6 +25,7 @@ jobs:
       - name: Casierul de probă, cu o versiune mai nouă
         if: github.event_name == 'workflow_dispatch'
         working-directory: apps/cashier
+        shell: bash
         run: npx electron-builder --win nsis --x64 --publish never -c.extraMetadata.version=99.0.0 -c.directories.output=release-proba
       - name: Proba butonului „Actualizează”
         if: github.event_name == 'workflow_dispatch'

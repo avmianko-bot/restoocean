@@ -10,9 +10,9 @@ export const APP_INFO: Record<AppKind, AppInfo> = {
     name: 'RestoOcean Casier',
     tagline: { ro: 'Comenzi rapide, direct în bucătărie', sk: 'Rýchle objednávky priamo do kuchyne', 'zh-CN': '快速下单,直达厨房' },
     description: {
-      ro: 'Aplicația casierului: scrii numărul comenzii, codul, cantitatea și bucătarul, cu Enter după fiecare, iar comanda ajunge pe tableta lui. Un minus sau un plus după cod pune o etichetă („fără ceapă”, „+ ceapă”). Vezi pe loc ce e gata, ții produsele și stocul pe un singur ecran, adaugi sau ștergi bucătari când vrei (tableta se conectează cu un cod QR) și păstrezi copii de siguranță.',
-      sk: 'Aplikácia pre pokladňu: napíšete číslo objednávky, kód jedla, množstvo a kuchára, po každom stlačíte Enter a objednávka je na jeho tablete. Mínus alebo plus za kódom pridá štítok („bez: cibuľa“, „+ cibuľa“). Hneď vidíte, čo je hotové, jedlá a zásoby máte na jednej obrazovke, kuchárov pridávate alebo mažete kedykoľvek (tablet sa pripojí QR kódom) a uchovávate zálohy.',
-      'zh-CN': '收银员应用:依次输入订单号、菜品代码、数量和厨师,每项后按回车,订单即送到该厨师的平板。在代码后加减号或加号即可贴标签(“不要洋葱”“+ 洋葱”)。实时查看完成情况,菜品与库存在同一页面,可随时添加或删除厨师(平板扫码连接),并保留备份。',
+      ro: 'Aplicația casierului: scrii numărul comenzii, codul, cantitatea și bucătarul, cu Enter după fiecare, iar comanda ajunge pe tableta lui. Un minus sau un plus după cod pune o etichetă („fără ceapă”, „+ ceapă”). Vezi pe loc ce e gata, ții produsele și stocul pe un singur ecran, adaugi sau ștergi bucătari când vrei (tableta se conectează cu un cod QR) și păstrezi copii de siguranță. Când pică internetul, comenzile așteaptă și pleacă singure, iar versiunile noi se instalează dintr-un buton.',
+      sk: 'Aplikácia pre pokladňu: napíšete číslo objednávky, kód jedla, množstvo a kuchára, po každom stlačíte Enter a objednávka je na jeho tablete. Mínus alebo plus za kódom pridá štítok („bez: cibuľa“, „+ cibuľa“). Hneď vidíte, čo je hotové, jedlá a zásoby máte na jednej obrazovke, kuchárov pridávate alebo mažete kedykoľvek (tablet sa pripojí QR kódom) a uchovávate zálohy. Keď vypadne internet, objednávky počkajú a odídu samy, a nové verzie nainštalujete jedným tlačidlom.',
+      'zh-CN': '收银员应用:依次输入订单号、菜品代码、数量和厨师,每项后按回车,订单即送到该厨师的平板。在代码后加减号或加号即可贴标签(“不要洋葱”“+ 洋葱”)。实时查看完成情况,菜品与库存在同一页面,可随时添加或删除厨师(平板扫码连接),并保留备份。断网时订单会等待并自动发送,新版本一键安装。',
     },
     whatsNew: [
       { ro: 'Actualizare dintr-un buton: când apare o versiune nouă, Casierul îți spune, iar tu apeși „Actualizează”. Te anunță și când o tabletă a rămas la o versiune veche', sk: 'Aktualizácia jedným tlačidlom: keď vyjde nová verzia, Pokladňa vám to povie a vy stlačíte „Aktualizovať“. Upozorní vás aj na tablet so starou verziou', 'zh-CN': '一键更新:有新版本时收银台会提示,点“更新”即可。平板版本过旧时也会提醒' },
@@ -31,9 +31,9 @@ export const APP_INFO: Record<AppKind, AppInfo> = {
     name: 'RestoOcean Bucătărie',
     tagline: { ro: 'Comenzile tale, clare și la timp', sk: 'Vaše objednávky, prehľadne a načas', 'zh-CN': '您的订单,清晰及时' },
     description: {
-      ro: 'Aplicația bucătarului: vezi pe tabletă doar comenzile trimise ție, cu etichete („fără ceapă”, „+ ceapă”), mențiuni și cronometru, apeși „Gata” când ai terminat și vezi câte porții mai sunt. Se conectează doar scanând un cod QR din Casier. Funcționează în română, slovacă și chineză.',
-      sk: 'Aplikácia pre kuchára: na tablete vidíte len objednávky poslané vám, so štítkami („bez: cibuľa“, „+ cibuľa“), poznámkami a časovačom, po dokončení stlačíte „Hotovo“ a vidíte, koľko porcií zostáva. Pripája sa len naskenovaním QR kódu z pokladne. Funguje v rumunčine, slovenčine a čínštine.',
-      'zh-CN': '厨师应用:平板上只显示发给你的订单(含“不要洋葱”“+ 洋葱”等标签、备注和计时),完成后点“完成”,并可查看剩余份数。只需扫描收银台的二维码即可连接。支持罗马尼亚语、斯洛伐克语和中文。',
+      ro: 'Aplicația bucătarului: vezi pe tabletă doar comenzile trimise ție, cu etichete („fără ceapă”, „+ ceapă”), mențiuni și cronometru, apeși „Gata” când ai terminat și vezi câte porții mai sunt. Sunetul se repetă până atingi comanda nouă, iar sus vezi cât ai de gătit în total. Se conectează doar scanând un cod QR din Casier. Funcționează în română, slovacă și chineză.',
+      sk: 'Aplikácia pre kuchára: na tablete vidíte len objednávky poslané vám, so štítkami („bez: cibuľa“, „+ cibuľa“), poznámkami a časovačom, po dokončení stlačíte „Hotovo“ a vidíte, koľko porcií zostáva. Zvuk sa opakuje, kým sa novej objednávky nedotknete, a hore vidíte, koľko treba spolu navariť. Pripája sa len naskenovaním QR kódu z pokladne. Funguje v rumunčine, slovenčine a čínštine.',
+      'zh-CN': '厨师应用:平板上只显示发给你的订单(含“不要洋葱”“+ 洋葱”等标签、备注和计时),完成后点“完成”,并可查看剩余份数。新订单提示音会重复直到你点一下,顶部显示一共要做多少。只需扫描收银台的二维码即可连接。支持罗马尼亚语、斯洛伐克语和中文。',
     },
     whatsNew: [
       { ro: 'Sunetul comenzii noi se repetă până o atingi', sk: 'Zvuk novej objednávky sa opakuje, kým sa jej nedotknete', 'zh-CN': '新订单提示音会重复,直到你点一下该订单' },

@@ -1,5 +1,23 @@
 # Istoric versiuni
 
+## 2.0.0 (2026-12-29) – actualizare dintr-un buton, comenzi fără internet, 12E, „La pachet”
+- **Actualizare dintr-un buton**: Casierul și tableta caută singure (la pornire și din 3 în 3 ore) ultima versiune publicată pe GitHub, în repo-ul acesta, și arată sus „Versiunea X e gata de instalat”. În Casier, „Actualizează” descarcă programul de instalare, îi verifică amprenta SHA-256, îl instalează peste cel vechi și repornește programul (`electron/update.cjs`). Pe tabletă descarcă fișierul `.apk` și deschide fereastra Android, unde se apasă încă o dată „Actualizează”. „×” amână anunțul până a doua zi; se poate instala oricând din Setări › Versiune. După actualizare, o fereastră arată o singură dată ce e nou.
+- **Tabletă rămasă în urmă**: Casierul spune care tabletă are o versiune veche și arată un cod QR cu aplicația nouă.
+- **Fără internet**: comanda se salvează pe calculator, apare la „Comenzi” ca „în așteptare” și pleacă singură când revine legătura; nu se dublează nici dacă răspunsul s-a pierdut pe drum. Programul pornește și fără internet, cu ce știa ultima dată. Pe tabletă comenzile rămân pe ecran, iar „Gata” ajunge la Casier când revine.
+- **Variante cu literă**: `12E` pune pe un singur rând produsul 12 împreună cu produsul E („Pšeničné rezance + Kuracie”). Merg și mai multe litere, și etichete după ele (`12E-30`).
+- **Produs adăugat la o comandă trimisă**: numărul unei comenzi în lucru nu mai e refuzat; produsele noi ajung la aceeași comandă, cu semnul „ADĂUGAT” pe tabletă.
+- **„La pachet”**: butonul de sub numărul comenzii sau litera P. Bucătarul vede un semn galben.
+- **„S-a terminat”**: oprește un produs fără să se numere stocul, din Casier sau de pe tabletă; „Îl am din nou” îl pornește. Un produs oprit nu se poate comanda.
+- **Bucătărie**: sunetul comenzii noi se repetă din 6 în 6 secunde până este atinsă; „Total de gătit” adună sus același produs din toate comenzile; „Ultimele terminate” aduce înapoi o comandă la care s-a apăsat „Gata” din greșeală, cât timp nu a fost servită. Tableta nu mai cere locația.
+- **Istoric pe zile**: azi, ieri, săptămâna, luna, tot sau orice zi, cu cele mai vândute produse sus; „Azi” începe la miezul nopții.
+- **Copie de siguranță completă** (Setări › Copie de siguranță): produsele, etichetele, bucătarii, categoriile și setările. Se face singură în fiecare zi în care se schimbă ceva; „Refă totul” le pune la loc, iar înainte păstrează starea de atunci. Se poate salva și ca fișier.
+- **Comenzi întârziate**: minutele după care o comandă se face galbenă și roșie se aleg din Setări și sunt la fel pe toate aparatele.
+- **Setări mai scurte**, fără texte tehnice. Volumul schimbă acum și sunetul comenzilor.
+- **Traduceri**: programul recunoaște limba în care e scris un nume, oricare ar fi limba aplicației, deci un nume slovac scris cu programul în română se traduce corect în chineză.
+- Build: Casierul are și programul de instalare (`.exe`) la versiunea de pe GitHub, iar butonul „Actualizează” este probat de fiecare dată pe Windows (`scripts/proba-actualizare.mjs`).
+- Bază de date: `supabase/version_2_0_0.sql` adaugă `ro_orders.takeaway`, `ro_stock.stopped`, `ro_restaurants.warn_minutes` și `late_minutes`, funcțiile `ro_send_order` (trimite sau adaugă, fără dubluri) și `ro_sales` (vânzări pe zile) și pune `ro_restaurants` în publicația Realtime. Nu se șterge și nu se schimbă nimic din ce există; versiunile mai vechi merg în continuare.
+- Workflow-ul „Server mereu pornit” întreabă baza de date de trei ori pe zi, ca planul gratuit Supabase să nu o mai pună pe pauză.
+
 ## 1.9.5 (2026-12-28) – etichete, coduri cu litere, 6 comenzi pe ecran
 - **Etichete (fără / în plus)**: în **Casier › Etichete** (buton nou în meniu) fiecare etichetă are un cod și un nume, de exemplu `30` = „ceapă”. În „Comandă nouă”, la cod, **`12-30`** pune pe produsul 12 eticheta albă „FĂRĂ CEAPĂ”, iar **`12+30`** pune „+ CEAPĂ”. Merg mai multe odată (`12-30+31`), iar `-30` sau `+30` scris singur se pune pe ultimul produs din comandă. Aceleași etichete se pot atinge pe ecran, deasupra produselor. Același produs cu etichete diferite rămâne pe rânduri separate.
 - **Bucătărie**: etichetele apar lângă numele produsului, pe alb; la „+” semnul este verde. O tabletă cu o versiune mai veche nu cunoaște „fără”, de aceea Casierul îi trimite și ca mențiune, în limba ei.
