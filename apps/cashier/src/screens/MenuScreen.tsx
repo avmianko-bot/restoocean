@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { Capacitor } from '@capacitor/core';
 import { Icon, api, Card, Field, Modal, NamesForm, Photo, Segmented, Toggle, LANG_FLAGS, completeNames, nextFreeCode, digitsOnly, pick, uploadMenuPhoto, useI18n, useToast, type Lang, type Extra, type Ingredient, type IngredientGroup, type Category, type MenuItem, type Names, type useCatalog } from '@ro/core';
@@ -93,12 +93,20 @@ function ItemEditor({ c, init, onClose }: { c: Cat; init: Partial<MenuItem>; onC
 }
 
 /** Listă generică cu nume în 3 limbi (ingrediente, grupe, categorii, extra). */
-function NamedList<T extends { id: string; names: Names }>({ title, rows, onSave, onDelete, extra }: { title: string; rows: T[]; onSave: (r: Partial<T> & { names: Names }) => Promise<void>; onDelete: (id: string) => Promise<void>; extra?: (r: Partial<T>, set: (r: Partial<T>) => void) => React.ReactNode }) {
+function NamedList<T extends { id: string; names: Names }>({ title, rows, onSave, onDelete, extra, onMove, hint }: { title: string; rows: T[]; onSave: (r: Partial<T> & { names: Names }) => Promise<void>; onDelete: (id: string) => Promise<void>; extra?: (r: Partial<T>, set: (r: Partial<T>) => void) => React.ReactNode; /** dacă există, rândurile au săgeți sus/jos și ordinea se salvează */ onMove?: (id: string, dir: -1 | 1) => Promise<void>; hint?: string }) {
   const { t, lang } = useI18n(); const toast = useToast(); const [edit, setEdit] = useState<(Partial<T> & { names: Partial<Names> }) | null>(null);
-  const [saving, setSaving] = useState(false);
+  const [saving, setSaving] = useState(false); const [moving, setMoving] = useState(false);
+  async function move(id: string, dir: -1 | 1) { if (!onMove || moving) return; setMoving(true); try { await onMove(id, dir); } catch (e: any) { toast(e.message, 'warn'); } finally { setMoving(false); } }
   async function save() { if (!edit) return; setSaving(true); try { const names = await completeNames(edit.names, lang); if (!names) return toast(t('menu.translateFail'), 'warn'); await onSave({ ...edit, names } as any); setEdit(null); } catch (e: any) { toast(e.message, 'warn'); } finally { setSaving(false); } }
   return <div className="space-y-2"><div className="flex items-center justify-between"><div className="h2">{title}</div><button className="btn-primary" onClick={() => setEdit({ names: { ro: '', sk: '', 'zh-CN': '' } } as any)}><Icon n="plus" /> {t('common.add')}</button></div>
-    <div className="flex flex-wrap gap-2">{rows.map(r => <button key={r.id} className="chip !px-4 !py-2 !text-base" onClick={() => setEdit(r as any)}>{pick(r.names, lang)}</button>)}{!rows.length && <span className="text-ocean-ink2">{t('common.none')}</span>}</div>
+    {hint && !!rows.length && <div className="text-sm text-ocean-ink2">{hint}</div>}
+    {onMove
+      ? <div className="space-y-2">{rows.map((r, i) => <div key={r.id} className="flex items-center gap-2 rounded-xl p-1.5 surface">
+          <button className="min-h-[44px] min-w-0 flex-1 truncate px-2 text-left text-base font-semibold" onClick={() => setEdit(r as any)}>{pick(r.names, lang)}</button>
+          <button className="btn-soft !min-h-[44px] !px-3" aria-label={t('menu.moveUp')} title={t('menu.moveUp')} disabled={moving || i === 0} onClick={() => move(r.id, -1)}><ChevronUp size={20} strokeWidth={2} /></button>
+          <button className="btn-soft !min-h-[44px] !px-3" aria-label={t('menu.moveDown')} title={t('menu.moveDown')} disabled={moving || i === rows.length - 1} onClick={() => move(r.id, 1)}><ChevronDown size={20} strokeWidth={2} /></button></div>)}
+        {!rows.length && <span className="text-ocean-ink2">{t('common.none')}</span>}</div>
+      : <div className="flex flex-wrap gap-2">{rows.map(r => <button key={r.id} className="chip !px-4 !py-2 !text-base" onClick={() => setEdit(r as any)}>{pick(r.names, lang)}</button>)}{!rows.length && <span className="text-ocean-ink2">{t('common.none')}</span>}</div>}
     {edit && <Modal title={title} onClose={() => setEdit(null)}><div className="space-y-3"><NamesForm value={edit.names} onChange={n => setEdit({ ...edit, names: n })} />{extra?.(edit as any, r => setEdit(r as any))}
       <div className="flex justify-between"><div>{(edit as any).id && <button className="btn-danger" onClick={async () => { if (confirm(t('common.delete') + '?')) { await onDelete((edit as any).id); setEdit(null); } }}><Icon n="trash" /></button>}</div>
         <div className="flex gap-2"><button className="btn-ghost" onClick={() => setEdit(null)}>{t('common.cancel')}</button><button className="btn-primary" disabled={saving} onClick={save}>{t('common.save')}</button></div></div></div></Modal>}
@@ -111,7 +119,16 @@ function Ingredients({ c }: { c: Cat }) {
       extra={(r, set) => <Field label={t('ing.group')}><select className="input" value={r.group_id ?? ''} onChange={e => set({ ...r, group_id: e.target.value || null })}><option value="">—</option>{c.cat.groups.map(g => <option key={g.id} value={g.id}>{pick(g.names, lang)}</option>)}</select></Field>} /></Card></div>;
 }
 function Categories({ c }: { c: Cat }) { const { t, lang } = useI18n(); const rid = c.cat.restaurant!.id;
-  return <Card className="p-4"><NamedList<Category> title={t('menu.category')} rows={c.cat.categories} onSave={r => api.upsert('ro_categories', { ...r, restaurant_id: rid })} onDelete={id => api.remove('ro_categories', 'id', id)}
+  const cats = c.cat.categories;
+  // Ordinea nouă se numerotează 1, 2, 3… și se salvează dintr-o singură cerere (doar rândurile care s-au schimbat).
+  async function move(id: string, dir: -1 | 1) {
+    const list = [...cats]; const i = list.findIndex(x => x.id === id); const j = i + dir; if (i < 0 || j < 0 || j >= list.length) return;
+    [list[i], list[j]] = [list[j], list[i]];
+    const rows = list.map((x, k) => ({ id: x.id, restaurant_id: rid, names: x.names, sort: k + 1, was: x.sort })).filter(x => x.was !== x.sort).map(({ was, ...x }) => x);
+    if (rows.length) await api.upsertMany('ro_categories', rows);
+  }
+  return <Card className="p-4"><NamedList<Category> title={t('menu.category')} rows={cats} hint={t('menu.orderHint')} onMove={move}
+    onSave={r => api.upsert('ro_categories', { ...r, restaurant_id: rid, ...((r as any).id ? {} : { sort: cats.reduce((m, x) => Math.max(m, x.sort), 0) + 1 }) })} onDelete={id => api.remove('ro_categories', 'id', id)}
     extra={(r, set) => <Field label={t('common.station')}><select className="input" value={r.default_station_id ?? ''} onChange={e => set({ ...r, default_station_id: e.target.value || null })}><option value="">—</option>{c.cat.stations.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>} /></Card>; void lang; }
 function Extras({ c }: { c: Cat }) { const { t } = useI18n(); const rid = c.cat.restaurant!.id;
   return <Card className="p-4"><NamedList<Extra> title={t('menu.extras')} rows={c.cat.extras} onSave={r => api.upsert('ro_extras', { active: true, ...r, restaurant_id: rid })} onDelete={id => api.remove('ro_extras', 'id', id)} /></Card>; }

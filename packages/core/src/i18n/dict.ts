@@ -62,6 +62,7 @@ const ro: D = {
   'stn.orderNumbersHint': 'Comenzile primesc numere de la 1 până la maximul ales și se reiau când se eliberează.', 'stn.otherDevice': 'Alt dispozitiv', 'stn.pickStation': 'Pentru ce stație este tableta?',
   'stn.scanHint': 'Pe tabletă deschide Bucătărie și scanează codul. Tableta va primi comenzile pentru „{name}”.', 'stn.scanHintCashier': 'Pe celălalt calculator, la prima pornire alege „Am deja restaurant” și scrie codul.', 'stn.stationName': 'Numele stației (ex. Bucătar, Wok, Supe)',
   'stn.tabBackups': 'Backup-uri', 'stn.tabTablets': 'Tablete', 'stn.tablet': 'Tabletă',
+  'menu.moveUp': 'Mută mai sus', 'menu.moveDown': 'Mută mai jos', 'menu.orderHint': 'Ordinea de aici este și ordinea din „Comandă nouă”. Apasă pe nume ca să editezi.',
 };
 const sk: D = {
   'app.cashier': 'RestoOcean Pokladňa', 'app.kitchen': 'RestoOcean Kuchyňa', 
@@ -124,6 +125,7 @@ const sk: D = {
   'stn.orderNumbersHint': 'Objednávky dostávajú čísla od 1 po zvolené maximum a po uvoľnení sa opakujú.', 'stn.otherDevice': 'Iné zariadenie', 'stn.pickStation': 'Pre ktorú stanicu je tablet?',
   'stn.scanHint': 'Na tablete otvorte Kuchyňu a naskenujte kód. Tablet bude dostávať objednávky pre „{name}“.', 'stn.scanHintCashier': 'Na druhom počítači pri prvom spustení zvoľte „Reštaurácia už existuje“ a zadajte kód.', 'stn.stationName': 'Názov stanice (napr. Kuchár, Wok, Polievky)',
   'stn.tabBackups': 'Zálohy', 'stn.tabTablets': 'Tablety', 'stn.tablet': 'Tablet',
+  'menu.moveUp': 'Posunúť vyššie', 'menu.moveDown': 'Posunúť nižšie', 'menu.orderHint': 'Poradie tu je aj poradie v „Nová objednávka“. Ťuknutím na názov upravíte.',
 };
 const zh: D = {
   'app.cashier': 'RestoOcean 收银', 'app.kitchen': 'RestoOcean 厨房', 
@@ -181,5 +183,6 @@ const zh: D = {
   'stn.orderNumbersHint': '订单编号从 1 到所设最大值,释放后重新使用。', 'stn.otherDevice': '其他设备', 'stn.pickStation': '这台平板属于哪个工位?',
   'stn.scanHint': '在平板上打开“厨房”应用并扫描此码。平板将接收“{name}”的订单。', 'stn.scanHintCashier': '在另一台电脑上首次启动时选择“已有餐厅”并输入此代码。', 'stn.stationName': '工位名称(如 厨师、炒锅、汤)',
   'stn.tabBackups': '备份', 'stn.tabTablets': '平板', 'stn.tablet': '平板',
+  'menu.moveUp': '上移', 'menu.moveDown': '下移', 'menu.orderHint': '这里的顺序就是“新订单”中的顺序。点击名称可编辑。',
 };
 export const DICT: Record<Lang, D> = { ro, sk, 'zh-CN': zh };

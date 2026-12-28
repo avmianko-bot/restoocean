@@ -36,6 +36,8 @@ export const api = {
 
   // ---- meniu (Casier / Admin) ----
   async upsert<T extends object>(table: string, row: T): Promise<any> { return ok(await supabase.from(table).upsert(row as any).select().single()); },
+  /** Salvează mai multe rânduri dintr-o singură cerere (ex. noua ordine a categoriilor). */
+  async upsertMany<T extends object>(table: string, rows: T[]): Promise<any[]> { return (ok(await supabase.from(table).upsert(rows as any).select()) ?? []) as any[]; },
   async remove(table: string, col: string, id: string) { ok(await supabase.from(table).delete().eq(col, id)); },
   async saveMenuItem(item: Partial<MenuItem> & { names: MenuItem['names'] }, ingredientIds: string[], restaurantId: string): Promise<MenuItem> {
     const row = await api.upsert('ro_menu_items', { ...item, restaurant_id: restaurantId, updated_at: new Date().toISOString() }) as MenuItem;

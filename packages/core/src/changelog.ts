@@ -15,6 +15,7 @@ export const APP_INFO: Record<AppKind, AppInfo> = {
       'zh-CN': '收银员应用:按桌号下单,菜品自动送到对应工位(也可手动选择),实时查看进度,管理菜单和库存,一键添加厨房平板(显示二维码供扫描),并保留备份。',
     },
     whatsNew: [
+      { ro: 'Categoriile se mută sus sau jos din Meniu › Categorie, iar aceeași ordine apare în „Comandă nouă”; o categorie nouă se adaugă la sfârșit', sk: 'Kategórie sa posúvajú nahor alebo nadol v Menu › Kategória a rovnaké poradie je aj v „Nová objednávka“; nová kategória sa pridá na koniec', 'zh-CN': '分类可在 菜单 › 分类 中上下移动,“新订单”中的顺序与此一致;新分类添加在末尾' },
       { ro: 'Doar două aplicații: Casier și Bucătărie. Consola a dispărut; copiile de siguranță și numerele comenzilor sunt acum în Casier › Stații & tablete', sk: 'Len dve aplikácie: Pokladňa a Kuchyňa. Konzola zmizla; zálohy a čísla objednávok sú teraz v Pokladňa › Stanice a tablety', 'zh-CN': '只剩两个应用:收银台和厨房。控制台已取消;备份和订单编号现在位于 收银台 › 工位与平板' },
       { ro: 'Conectare simplă: „Adaugă tabletă de bucătărie” alege sau creează stația și arată pe loc codul QR; tableta îl scanează și gata, fără nume și parolă', sk: 'Jednoduché pripojenie: „Pridať kuchynský tablet“ vyberie alebo vytvorí stanicu a hneď ukáže QR kód; tablet ho naskenuje a hotovo, bez mena a hesla', 'zh-CN': '连接更简单:“添加厨房平板”选择或新建工位并立即显示二维码;平板扫码即可,无需用户名和密码' },
       { ro: 'La prima pornire alegi clar: „Restaurant nou” sau „Am deja restaurant” (cu cod de la alt Casier)', sk: 'Pri prvom spustení si jasne vyberiete: „Nová reštaurácia“ alebo „Reštaurácia už existuje“ (s kódom z inej pokladne)', 'zh-CN': '首次启动时清楚选择:“新餐厅”或“已有餐厅”(使用另一台收银机的代码)' },

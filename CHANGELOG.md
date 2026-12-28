@@ -1,5 +1,9 @@
 # Istoric versiuni
 
+## 1.9.1 (2026-12-28)
+- **Casier › Meniu › Categorie**: fiecare categorie are săgeți sus / jos; ordinea se salvează și este aceeași în „Comandă nouă”. O categorie nouă se adaugă la sfârșit.
+- Build-ul din GitHub Actions (rulat manual) creează acum și o versiune privată (draft) cu `RestoOcean-Casier-<versiune>-Windows.zip`, `RestoOcean-Bucatarie.apk` și `SHA256.txt`, ușor de descărcat de colaboratori.
+
 ## 1.9.0 (2026-12-28) – două aplicații, conectare și comenzi mai simple
 - **Doar două aplicații: Casier și Bucătărie.** Consola PC a fost scoasă (folderul `apps/console`, build-ul `.exe` și scripturile ei). Ce era util a mers în Casier: **Backup-uri** (Casier › Stații & tablete › Backup-uri) și **numărul maxim al comenzilor** (Casier › Stații & tablete › Numere de comandă). Au dispărut din produs: panoul „Tablou de bord”, vizualizarea doar-citire a meniului, administrarea separată a stațiilor și **publicarea de actualizări prin ZIP** (Casierul, fiind „cashier”, oricum nu avea voie să publice; nicio versiune nu fusese publicată vreodată).
 - **Fără conturi cu nume și parolă.** Dispozitivele se conectează doar cu **cod QR** sau cod scris (10 minute, o singură folosință). S-au scos: ecranele „Autentificare / Conturi”, parola de consolă și câmpurile de nume/parolă din Casier și Bucătărie. Tabelul `ro_logins` și funcția `ro_login` rămân în baza de date, nefolosite, până le ștergi tu.

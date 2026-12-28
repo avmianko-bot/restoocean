@@ -57,3 +57,31 @@ jobs:
           name: RestoOcean-${{ matrix.name }}-apk
           path: release/RestoOcean-${{ matrix.name }}.apk
           if-no-files-found: error
+
+  # La rulare manuală: adună fișierele într-o versiune privată (draft), vizibilă doar colaboratorilor, cu Casierul deja în zip.
+  draft-release:
+    if: github.event_name == 'workflow_dispatch'
+    needs: [cashier-exe, android-apk]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: out }
+      - name: Casierul în zip și SHA256
+        run: |
+          mkdir pack
+          exe=$(ls out/RestoOcean-Casier-exe/RestoOcean-Casier-Setup-*.exe)
+          ver=$(basename "$exe" .exe | sed 's/.*Setup-//')
+          zip -j "pack/RestoOcean-Casier-$ver-Windows.zip" "$exe"
+          cp out/RestoOcean-Bucatarie-apk/RestoOcean-Bucatarie.apk pack/
+          (sha256sum "$exe"; cd pack && sha256sum *) | sed -E 's#  .*/#  #' > SHA256.txt
+          mv SHA256.txt pack/
+          echo "VER=$ver" >> "$GITHUB_ENV"
+      - name: Versiune privată (draft) cu fișierele
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$VER-build.${{ github.run_number }}" pack/* --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" \
+            --title "RestoOcean $VER (build ${{ github.run_number }})" \
+            --notes "Fișiere construite automat din ramura ${{ github.ref_name }}, commit ${GITHUB_SHA::7}. Versiune privată (draft): o văd doar colaboratorii."
