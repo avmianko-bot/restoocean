@@ -1,5 +1,11 @@
 # Istoric versiuni
 
+## 1.9.4 (2026-12-28) – cantitate și mai multe produse într-o comandă
+- **Casier › Comandă nouă**: a apărut caseta **Cantitate**, deci ordinea este **Nr. comandă → Cod comandă → Cantitate → Bucătar**. După cantitate, produsul intră în comandă și cursorul așteaptă alt cod; Enter pe codul gol duce la Bucătar, iar Enter acolo trimite toate produsele deodată. Cantitatea goală înseamnă o porție.
+- Același cod scris de două ori se adună pe aceeași linie. Dacă ceri mai multe porții decât sunt în stoc, sub casetă scrie câte mai sunt (comanda se poate trimite oricum).
+- „*” și „+” nu se mai scriu în caseta de cod: „*” sare la cantitate, iar „+” pune produsul în comandă și așteaptă alt cod.
+- **Bucătărie**: nicio schimbare.
+
 ## 1.9.3 (2026-12-28) – comandă din trei casete, bucătari care se șterg, stoc simplu
 - **Casier › Comandă nouă**: trei casete, completate doar din tastatură: **Nr. comandă → Cod comandă → Bucătar**. Enter trece la următoarea, iar la Bucătar trimite. Masa nu se mai cere. Numărul și bucătarul sunt propuse singure (Enter le acceptă); bucătarul se scrie cu numărul lui (1, 2, 3) sau cu numele. „1+2” = două produse, „4*2” = două porții. Se trece mai departe doar cu Enter, iar un Enter ținut apăsat nu trimite singur. „Corectează” ia înapoi ultima comandă cât timp bucătarul nu a terminat nimic din ea. Numărul unei comenzi gata de servit se poate refolosi (comanda veche se închide singură). Comanda începută rămâne când te uiți pe alt ecran.
 - **Casier › Bucătari** (fost „Stații & tablete”): fiecare bucătar are un card cu numărul, tabletele și produsele lui; orice bucătar și orice tabletă se pot șterge. La ștergere alegi cine preia produsele și comenzile în lucru, ce a gătit rămâne în Istoric la „Bucătar șters”, iar tableta trece singură la ecranul de conectare. Singurul bucătar nu se poate șterge cât are comenzi în lucru. În baza de date bucătarii sunt tot rândurile din `ro_stations`.

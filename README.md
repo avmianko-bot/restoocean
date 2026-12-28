@@ -63,11 +63,12 @@ Conturile vechi cu nume și parolă (tabelul `ro_logins`, funcția `ro_login`) n
 - Copiile de siguranță ale setărilor se văd în **Casier → Bucătari → Backup-uri**.
 
 ## 7. Cum merg numărul comenzii (1–19), codurile și bucătarii
-**Comandă nouă** se completează doar din tastatură: **Nr. comandă ⏎ Cod comandă ⏎ Bucătar ⏎** și comanda a plecat.
+**Comandă nouă** se completează doar din tastatură: **Nr. comandă ⏎**, apoi **Cod comandă ⏎ Cantitate ⏎** pentru fiecare produs. Când nu mai e nimic de adăugat, **⏎** pe codul gol duce la **Bucătar**, iar **⏎** acolo trimite toată comanda.
 - **Nr. comandă**: dacă nu scrii nimic, se folosește următorul număr liber. Dacă numărul e la o comandă gata de servit, aceea se închide singură și numărul se refolosește.
-- **Cod comandă**: codul produsului. „+” adaugă încă un produs (`1+2`), iar „*” înseamnă porții (`4*2`). Produsele se pot adăuga și cu o atingere; creionul de pe produs deschide opțiunile (porții, extra, mențiune).
+- **Cod comandă**: codul produsului. Același cod scris de două ori se adună. Produsele se pot adăuga și cu o atingere; creionul de pe produs deschide opțiunile (porții, extra, mențiune).
+- **Cantitate**: câte porții (cel mult 99); goală înseamnă una. Dacă sunt mai multe decât în stoc, scrie dedesubt câte mai sunt, dar comanda se poate trimite.
 - **Bucătar**: numărul lui (1, 2, 3) sau numele. Dacă nu scrii nimic, produsul merge la bucătarul lui; un produs fără bucătar ține minte la cine a mers prima dată. Săgeata de lângă numele bucătarului, în listă, trimite doar acel produs la altcineva.
-- Backspace pe o casetă goală se întoarce la cea dinainte, Esc o golește. „Corectează” ia înapoi ultima comandă, cât timp bucătarul nu a terminat nimic din ea.
+- Backspace pe o casetă goală se întoarce la cea dinainte, Esc o golește. Pe tastatura numerică merg și „*” (sare la cantitate) și „+” (pune produsul în comandă). „Corectează” ia înapoi ultima comandă, cât timp bucătarul nu a terminat nimic din ea.
 
 **Bucătarii** se adaugă, se redenumesc și se șterg din **Casier → Bucătari** (în baza de date sunt rândurile din `ro_stations`). La ștergere alegi cine îi preia produsele și comenzile în lucru; ce a gătit rămâne în Istoric, iar tableta lui cere singură alt cod QR.
 Fiecare tabletă vede produsele în limba ei (ex. bucătarul în chineză, casierul în slovacă) din numele salvate la produs; limbile lipsă se traduc automat la salvare (serviciu online gratuit, doar numele pleacă pe internet; traducerea se poate corecta din creion).

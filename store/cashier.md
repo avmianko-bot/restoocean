@@ -1,15 +1,15 @@
-# RestoOcean Casier · versiunea 1.9.3
+# RestoOcean Casier · versiunea 1.9.4
 
-Fișier: `RestoOcean-Casier-Setup-1.9.3.exe` (doar Windows) · ID pachet: `com.restoocean.casier`
+Fișier: `RestoOcean-Casier-Setup-1.9.4.exe` (doar Windows) · ID pachet: `com.restoocean.casier`
 
 ## Română
 **Comenzi rapide, direct în bucătărie**
 
-Aplicația casierului: scrii numărul comenzii, codul produsului și bucătarul, cu Enter după fiecare, iar comanda ajunge pe tableta lui. Vezi pe loc ce e gata, ții produsele și stocul pe un singur ecran, adaugi sau ștergi bucătari când vrei (tableta se conectează cu un cod QR) și păstrezi copii de siguranță.
+Aplicația casierului: scrii numărul comenzii, codul, cantitatea și bucătarul, cu Enter după fiecare, iar comanda ajunge pe tableta lui. Vezi pe loc ce e gata, ții produsele și stocul pe un singur ecran, adaugi sau ștergi bucătari când vrei (tableta se conectează cu un cod QR) și păstrezi copii de siguranță.
 
-### Ce e nou în 1.9.3
-- Comandă nouă cu trei casete: Nr. comandă, Cod comandă, Bucătar. Enter te duce la următoarea, iar la Bucătar trimite comanda; masa nu se mai cere
-- Mai multe produse într-o comandă: „1+2” trimite produsele 1 și 2, iar „4*2” înseamnă două porții din produsul 4. Dacă ai greșit, „Corectează” ia înapoi ultima comandă
+### Ce e nou în 1.9.4
+- Comandă nouă cu patru casete: Nr. comandă, Cod comandă, Cantitate, Bucătar. Enter te duce la următoarea, iar la Bucătar trimite comanda; masa nu se mai cere
+- Mai multe produse într-o comandă: după cantitate scrii alt cod; când ai terminat, Enter pe caseta goală te duce la bucătar. Dacă ai greșit, „Corectează” ia înapoi ultima comandă
 - Fiecare bucătar are numărul lui (1, 2, 3) și se poate șterge oricând din „Bucătari”, la fel și tabletele; alt bucătar îi preia produsele și comenzile în lucru
 - „Stoc” și „Meniu & poze” sunt acum un singur ecran, „Produse & stoc”: scrii codul, numele și câte porții ai, cu Enter după fiecare. Fără materie primă și fără ingrediente
 - Când o comandă e gata, o închizi cu „Servită” chiar din notificare; „E deja servită” închide și o comandă la care bucătarul a uitat să apese „Gata”
@@ -22,11 +22,11 @@ Aplicația casierului: scrii numărul comenzii, codul produsului și bucătarul,
 ## Slovenčina
 **Rýchle objednávky priamo do kuchyne**
 
-Aplikácia pre pokladňu: napíšete číslo objednávky, kód jedla a kuchára, po každom stlačíte Enter a objednávka je na jeho tablete. Hneď vidíte, čo je hotové, jedlá a zásoby máte na jednej obrazovke, kuchárov pridávate alebo mažete kedykoľvek (tablet sa pripojí QR kódom) a uchovávate zálohy.
+Aplikácia pre pokladňu: napíšete číslo objednávky, kód jedla, množstvo a kuchára, po každom stlačíte Enter a objednávka je na jeho tablete. Hneď vidíte, čo je hotové, jedlá a zásoby máte na jednej obrazovke, kuchárov pridávate alebo mažete kedykoľvek (tablet sa pripojí QR kódom) a uchovávate zálohy.
 
-### Čo je nové v 1.9.3
-- Nová objednávka s tromi políčkami: Č. objednávky, Kód jedla, Kuchár. Enter vás posunie ďalej a pri políčku Kuchár objednávku odošle; stôl sa už nezadáva
-- Viac jedál v jednej objednávke: „1+2“ pošle jedlá 1 a 2, „4*2“ znamená dve porcie jedla 4. Ak ste sa pomýlili, „Opraviť“ vezme poslednú objednávku späť
+### Čo je nové v 1.9.4
+- Nová objednávka so štyrmi políčkami: Č. objednávky, Kód jedla, Množstvo, Kuchár. Enter vás posunie ďalej a pri políčku Kuchár objednávku odošle; stôl sa už nezadáva
+- Viac jedál v jednej objednávke: po množstve napíšete ďalší kód; keď skončíte, Enter v prázdnom políčku vás posunie ku kuchárovi. Ak ste sa pomýlili, „Opraviť“ vezme poslednú objednávku späť
 - Každý kuchár má svoje číslo (1, 2, 3) a kedykoľvek ho môžete vymazať v „Kuchári“, rovnako aj tablety; jeho jedlá a rozrobené objednávky prevezme iný kuchár
 - Zásoby a menu sú teraz na jednej obrazovke „Jedlá a zásoby“: napíšete kód, názov a počet porcií, po každom Enter. Bez surovín a bez ingrediencií
 - Hotovú objednávku uzavriete tlačidlom „Podaná“ priamo v upozornení; „Už je podaná“ uzavrie aj objednávku, pri ktorej kuchár zabudol stlačiť „Hotovo“
@@ -39,11 +39,11 @@ Aplikácia pre pokladňu: napíšete číslo objednávky, kód jedla a kuchára,
 ## 简体中文
 **快速下单,直达厨房**
 
-收银员应用:依次输入订单号、菜品代码和厨师,每项后按回车,订单即送到该厨师的平板。实时查看完成情况,菜品与库存在同一页面,可随时添加或删除厨师(平板扫码连接),并保留备份。
+收银员应用:依次输入订单号、菜品代码、数量和厨师,每项后按回车,订单即送到该厨师的平板。实时查看完成情况,菜品与库存在同一页面,可随时添加或删除厨师(平板扫码连接),并保留备份。
 
-### 新增内容 · 1.9.3
-- 新订单只有三个输入框:订单号、菜品代码、厨师。按回车进入下一项,在“厨师”处按回车即发送;不再需要桌号
-- 一单多道菜:“1+2”发送 1 号和 2 号菜,“4*2”表示 4 号菜两份。写错了可用“更正”收回上一单
+### 新增内容 · 1.9.4
+- 新订单有四个输入框:订单号、菜品代码、数量、厨师。按回车进入下一项,在“厨师”处按回车即发送;不再需要桌号
+- 一单多道菜:输入数量后可继续输入下一个代码;全部输完后,在空框中按回车即可选择厨师。写错了可用“更正”收回上一单
 - 每位厨师都有自己的编号(1、2、3),可随时在“厨师”中删除,平板也一样;其菜品和进行中的订单由另一位厨师接手
 - 库存与菜单合并为一个页面“菜品与库存”:输入代码、名称和份数,每项后按回车。不再有原料和配料
 - 订单完成后,可直接在通知中点“已上菜”关闭;若厨师忘记点“完成”,用“其实已上菜”也能关闭

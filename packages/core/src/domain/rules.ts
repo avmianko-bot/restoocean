@@ -7,23 +7,11 @@ export function pick(names: Partial<Names> | null | undefined, lang: Lang): stri
 }
 /** Cifrele dintr-un text (fără zerouri la început), maximum `len` cifre. */
 export function digitsOnly(text: string, len = 4): string { return text.replace(/\D/g, '').replace(/^0+/, '').slice(0, len); }
-export interface CodeMatch<T> { /** preparatul cu exact acest cod */ item: T | null; /** mai există coduri mai lungi care încep la fel (ex. 1 → 12) */ longer: boolean; /** vreun cod începe cu aceste cifre */ prefix: boolean }
-/** Caută preparatul după codul tastat. `longer` spune dacă trebuie să mai aștepți cifre înainte să treci mai departe. */
+export interface CodeMatch<T> { /** produsul cu exact acest cod */ item: T | null; /** vreun cod începe cu aceste cifre (mai ai de scris) */ prefix: boolean }
+/** Caută produsul după codul tastat. */
 export function matchCode<T extends { code: number | null }>(text: string, menu: T[]): CodeMatch<T> {
-  const s = digitsOnly(text); let item: T | null = null; let longer = false;
-  if (!s) return { item, longer, prefix: false };
-  for (const m of menu) { if (m.code == null) continue; const c = String(m.code); if (c === s) item = m; else if (c.startsWith(s)) longer = true; }
-  return { item, longer, prefix: !!item || longer };
-}
-/** Textul din caseta „Cod comandă”, curățat: codul (cel mult 4 cifre) și, după `*`, numărul de porții. „4x2” devine „4*2”. */
-export function cleanDishText(raw: string): string {
-  const [code, ...rest] = raw.replace(/[xX×]/g, '*').replace(/[^\d*]/g, '').split('*'); const c = digitsOnly(code);
-  return rest.length && c ? `${c}*${rest.join('').slice(0, 2)}` : c;
-}
-/** „12” = o porție din codul 12; „12*3” = trei porții. */
-export function parseDish<T extends { code: number | null }>(text: string, menu: T[]): CodeMatch<T> & { code: string; qty: number } {
-  const [code, qty] = cleanDishText(text).split('*');
-  return { ...matchCode(code, menu), code, qty: Math.min(99, Math.max(1, +(qty || 1))) };
+  const s = digitsOnly(text); if (!s) return { item: null, prefix: false };
+  return { item: menu.find(m => String(m.code) === s) ?? null, prefix: menu.some(m => m.code != null && String(m.code).startsWith(s)) };
 }
 
 /** Un bucătar și numărul lui: cifra pe care o scrii la „Comandă nouă” (1, 2, 3…). */

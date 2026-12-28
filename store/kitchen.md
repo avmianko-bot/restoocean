@@ -1,4 +1,4 @@
-# RestoOcean Bucătărie · versiunea 1.9.3
+# RestoOcean Bucătărie · versiunea 1.9.4
 
 Fișier: `RestoOcean-Bucatarie.apk` · ID pachet: `com.restoocean.bucatarie`
 
@@ -7,7 +7,7 @@ Fișier: `RestoOcean-Bucatarie.apk` · ID pachet: `com.restoocean.bucatarie`
 
 Aplicația bucătarului: vezi pe tabletă doar comenzile trimise ție, cu extra, mențiuni și cronometru, apeși „Gata” când ai terminat și vezi câte porții mai sunt. Se conectează doar scanând un cod QR din Casier. Funcționează în română, slovacă și chineză.
 
-### Ce e nou în 1.9.3
+### Ce e nou în 1.9.4
 - „Gata” apăsat din greșeală se poate anula 10 secunde, din notificare; comanda revine pe ecran și stocul la loc
 - Stoc mai simplu: doar produsele tale, cu codul lor și câte porții mai sunt; fără materie primă și fără ingrediente
 - Reparat: „Gata toate” anunță casierul de fiecare dată, și la comenzile cu mai multe produse
@@ -22,7 +22,7 @@ Aplicația bucătarului: vezi pe tabletă doar comenzile trimise ție, cu extra,
 
 Aplikácia pre kuchára: na tablete vidíte len objednávky poslané vám, s extra, poznámkami a časovačom, po dokončení stlačíte „Hotovo“ a vidíte, koľko porcií zostáva. Pripája sa len naskenovaním QR kódu z pokladne. Funguje v rumunčine, slovenčine a čínštine.
 
-### Čo je nové v 1.9.3
+### Čo je nové v 1.9.4
 - Omylom stlačené „Hotovo“ možno 10 sekúnd vrátiť priamo v upozornení; objednávka sa vráti na obrazovku a zásoby na pôvodný stav
 - Jednoduchšie zásoby: len vaše jedlá s ich kódom a počtom zostávajúcich porcií; bez surovín a bez ingrediencií
 - Opravené: „Všetko hotové“ vždy upozorní pokladňu, aj pri objednávkach s viacerými jedlami
@@ -37,7 +37,7 @@ Aplikácia pre kuchára: na tablete vidíte len objednávky poslané vám, s ext
 
 厨师应用:平板上只显示发给你的订单(含加料、备注和计时),完成后点“完成”,并可查看剩余份数。只需扫描收银台的二维码即可连接。支持罗马尼亚语、斯洛伐克语和中文。
 
-### 新增内容 · 1.9.3
+### 新增内容 · 1.9.4
 - 误点“完成”后 10 秒内可在通知中撤销;订单重新显示,库存也会恢复
 - 库存更简单:只显示你的菜品、代码和剩余份数;不再有原料和配料
 - 已修复:“全部完成”每次都会通知收银台,多道菜的订单也一样
