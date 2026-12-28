@@ -7,8 +7,8 @@ import { StationsScreen } from './screens/StationsScreen';
 import { StockScreen } from './screens/StockScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
 import { SetupGuide } from './screens/SetupGuide';
+import { version as APP_VERSION } from '../package.json';   // o singură sursă: aceeași versiune pe ecran și în installer
 
-export const APP_VERSION = '1.9.3';
 export default function App() {
   const s = useSettings();
   return <I18nProvider lang={s.lang}><ThemeApplier /><ToastProvider corner="bottom"><SessionProvider appVersion={APP_VERSION}><Gate /></SessionProvider></ToastProvider></I18nProvider>;

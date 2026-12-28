@@ -59,7 +59,7 @@ Conturile vechi cu nume și parolă (tabelul `ro_logins`, funcția `ro_login`) n
 - **Casier**: instalezi noul `RestoOcean-Casier-Setup-<versiune>.exe` peste cel vechi.
 - **Bucătărie**: instalezi noul `RestoOcean-Bucatarie.apk` pe fiecare tabletă.
 - Pe tabletă, **Setări → Actualizări** (*Manual* sau *Automat*) funcționează doar dacă există o versiune înregistrată în tabelul `ro_releases`. Publicarea prin ZIP din Consola PC a fost scoasă odată cu Consola (nicio versiune nu fusese publicată vreodată).
-- Înainte de fiecare APK nou: crește `APP_VERSION` în `apps/<app>/src/App.tsx` și `versionCode`/`versionName` în `android/app/build.gradle`.
+- Înainte de fiecare versiune nouă: crește `version` în `apps/cashier/package.json` și `apps/kitchen/package.json`. De acolo vin și versiunea afișată în aplicații, și cea a installer-ului și a APK-ului.
 - Copiile de siguranță ale setărilor se văd în **Casier → Bucătari → Backup-uri**.
 
 ## 7. Cum merg numărul comenzii (1–19), codurile și bucătarii

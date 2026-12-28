@@ -4,8 +4,8 @@ import { I18nProvider, PairingScreen, ReconnectBox, SessionProvider, Shell, Spla
 import { OrdersScreen } from './screens/OrdersScreen';
 import { StockScreen } from './screens/StockScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
+import { version as APP_VERSION } from '../package.json';   // o singură sursă: aceeași versiune pe ecran și în APK
 
-export const APP_VERSION = '1.9.3';
 
 export default function App() {
   const s = useSettings();
