@@ -1,6 +1,6 @@
 # Istoric versiuni
 
-## Neversionat – două aplicații, conectare și comenzi mai simple
+## 1.9.0 (2026-12-28) – două aplicații, conectare și comenzi mai simple
 - **Doar două aplicații: Casier și Bucătărie.** Consola PC a fost scoasă (folderul `apps/console`, build-ul `.exe` și scripturile ei). Ce era util a mers în Casier: **Backup-uri** (Casier › Stații & tablete › Backup-uri) și **numărul maxim al comenzilor** (Casier › Stații & tablete › Numere de comandă). Au dispărut din produs: panoul „Tablou de bord”, vizualizarea doar-citire a meniului, administrarea separată a stațiilor și **publicarea de actualizări prin ZIP** (Casierul, fiind „cashier”, oricum nu avea voie să publice; nicio versiune nu fusese publicată vreodată).
 - **Fără conturi cu nume și parolă.** Dispozitivele se conectează doar cu **cod QR** sau cod scris (10 minute, o singură folosință). S-au scos: ecranele „Autentificare / Conturi”, parola de consolă și câmpurile de nume/parolă din Casier și Bucătărie. Tabelul `ro_logins` și funcția `ro_login` rămân în baza de date, nefolosite, până le ștergi tu.
 - **Bucătărie**: un singur ecran cu butonul mare „Scanează codul QR” (fără file, fără nume de stație); legătura „Camera nu merge? Scrie codul” rămâne ca plasă de siguranță. Aplicația acceptă doar coduri de bucătărie, iar un dispozitiv conectat greșit primește ecranul „Dispozitiv conectat greșit › Conectează din nou”.
@@ -8,9 +8,9 @@
 - **Casier, prima pornire**: două alegeri clare, „Restaurant nou” și „Am deja restaurant” (cu cod de la alt Casier). Restaurantele noi pornesc cu numere de comandă 1–19.
 - **Casier › Comandă nouă**: nr. comenzii (1–19) → cod preparat → „către cine” se vede mereu. Un preparat fără stație nu mai „dispare”: Casierul cere să alegi destinatarul (o ține minte pentru data viitoare) și comanda nu pleacă fără destinatar. După trimitere rămâi pe „Comandă nouă” („Comanda #N a plecat către …”).
 - **Casier › Meniu › Preparat nou**: formular scurt — nume (în limba ta; traducerile automate sunt strânse), poză și „Se trimite către”; restul (cod, categorie, timp, ingrediente, activ) e în „Mai multe opțiuni”. Buton nou „Salvează și adaugă altul”.
-- Versiunea rămâne 1.8.1 (neschimbată).
+- Versiunea este acum 1.9.0 și se vede în Setări › Despre; APK-ul și Setup-ul vechi (1.8.1) se înlocuiesc prin instalarea celor noi (aplicațiile nu se actualizează singure).
 
-## Neversionat – redesign simplu și premium (Casier și Bucătărie)
+## 1.9.0 (2026-12-28) – redesign simplu și premium (Casier și Bucătărie)
 - **Casier › Comandă nouă**: o atingere pe un preparat îl adaugă (pe plăcuță apare „2×”); creionul deschide opțiunile (fără / extra / mențiune), iar stația și cronometrul sunt sub „Avansat”. Liniile din comandă au − / + (la 1, − scoate linia). Masa se alege dintr-un panou care se deschide la nevoie, iar „Introducere rapidă” se poate strânge (închisă implicit pe telefon). În fereastra de opțiuni, butonul „Adaugă la comandă” rămâne mereu vizibil.
 - **Casier › Comenzi**: „Anulează comanda” e doar o iconiță lângă starea comenzii; „Marchează servită” apare numai când comanda e gata.
 - **Bucătărie › Comenzi**: carduri aliniate pe rânduri, butonul „Gata” mereu jos pe card, celelalte stații într-o secțiune discretă, bifa pe fiecare preparat apare doar când comanda are mai multe preparate.
