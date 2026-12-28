@@ -1,13 +1,16 @@
-# RestoOcean Casier · versiunea 1.9.1
+# RestoOcean Casier · versiunea 1.9.2
 
-Fișier: `RestoOcean-Casier-Setup-1.9.1.exe` (doar Windows) · ID pachet: `com.restoocean.casier`
+Fișier: `RestoOcean-Casier-Setup-1.9.2.exe` (doar Windows) · ID pachet: `com.restoocean.casier`
 
 ## Română
 **Comenzi rapide, direct în bucătărie**
 
 Aplicația casierului: iei comenzi pe masă, preparatele ajung automat la stația potrivită (sau o alegi manual), urmărești progresul în timp real, gestionezi meniul și stocul, adaugi o tabletă de bucătărie cu un singur buton (apare un cod QR de scanat) și păstrezi copii de siguranță.
 
-### Ce e nou în 1.9.1
+### Ce e nou în 1.9.2
+- Aranjezi meniul cum vrei: „Aranjează meniul” (jos, în meniul din stânga) sau Setări › Afișaj mută cu săgeți Comenzi, Comandă nouă, Setări și toate celelalte butoane
+- Alegi culoarea aplicației (Setări › Afișaj): 8 culori gata făcute sau orice altă culoare, iar fundalul temei întunecate poate fi negru sau colorat
+- Reparat: categoriile, ingredientele și extra-urile se actualizează pe loc după salvare
 - Categoriile se mută sus sau jos din Meniu › Categorie, iar aceeași ordine apare în „Comandă nouă”; o categorie nouă se adaugă la sfârșit
 - Doar două aplicații: Casier și Bucătărie. Consola a dispărut; copiile de siguranță și numerele comenzilor sunt acum în Casier › Stații & tablete
 - Conectare simplă: „Adaugă tabletă de bucătărie” alege sau creează stația și arată pe loc codul QR; tableta îl scanează și gata, fără nume și parolă
@@ -38,7 +41,10 @@ Aplicația casierului: iei comenzi pe masă, preparatele ajung automat la stați
 
 Aplikácia pre pokladňu: zadávate objednávky podľa stola, jedlá idú automaticky na správnu stanicu (alebo ju vyberiete ručne), sledujete postup v reálnom čase, spravujete menu a zásoby, jedným tlačidlom pridáte kuchynský tablet (zobrazí sa QR kód na naskenovanie) a uchovávate zálohy.
 
-### Čo je nové v 1.9.1
+### Čo je nové v 1.9.2
+- Menu si usporiadate podľa seba: „Usporiadať menu“ (dole v ľavom paneli) alebo Nastavenia › Zobrazenie presúva šípkami Objednávky, Nová objednávka, Nastavenia a všetky ostatné tlačidlá
+- Vyberiete si farbu aplikácie (Nastavenia › Zobrazenie): 8 hotových farieb alebo ľubovoľnú inú; pozadie tmavej témy môže byť čierne alebo farebné
+- Opravené: kategórie, ingrediencie a extra sa po uložení hneď aktualizujú
 - Kategórie sa posúvajú nahor alebo nadol v Menu › Kategória a rovnaké poradie je aj v „Nová objednávka“; nová kategória sa pridá na koniec
 - Len dve aplikácie: Pokladňa a Kuchyňa. Konzola zmizla; zálohy a čísla objednávok sú teraz v Pokladňa › Stanice a tablety
 - Jednoduché pripojenie: „Pridať kuchynský tablet“ vyberie alebo vytvorí stanicu a hneď ukáže QR kód; tablet ho naskenuje a hotovo, bez mena a hesla
@@ -69,7 +75,10 @@ Aplikácia pre pokladňu: zadávate objednávky podľa stola, jedlá idú automa
 
 收银员应用:按桌号下单,菜品自动送到对应工位(也可手动选择),实时查看进度,管理菜单和库存,一键添加厨房平板(显示二维码供扫描),并保留备份。
 
-### 新增内容 · 1.9.1
+### 新增内容 · 1.9.2
+- 菜单顺序随你安排:左侧菜单底部的“调整菜单顺序”或 设置 › 显示 中可用箭头移动“订单”“新订单”“设置”等所有按钮
+- 可选择应用颜色(设置 › 显示):8 种现成颜色或任意自定义颜色,深色主题背景可选黑色或彩色
+- 已修复:分类、配料和加料保存后立即更新
 - 分类可在 菜单 › 分类 中上下移动,“新订单”中的顺序与此一致;新分类添加在末尾
 - 只剩两个应用:收银台和厨房。控制台已取消;备份和订单编号现在位于 收银台 › 工位与平板
 - 连接更简单:“添加厨房平板”选择或新建工位并立即显示二维码;平板扫码即可,无需用户名和密码

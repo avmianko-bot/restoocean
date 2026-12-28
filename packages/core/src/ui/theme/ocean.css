@@ -2,19 +2,21 @@
 /* ===== Teme: luminoasă (implicit) și întunecată (clasa .dark pe <html>) ===== */
 :root {
   --blur: 14px; --fs: 1; --sea: #0EA5E9;
+  /* accentul aplicației (trei nuanțe, ca triplete RGB); se poate schimba din Setări › Afișaj › Culoarea aplicației */
+  --ac0: 56 189 248; --ac1: 14 165 233; --ac2: 2 132 199;
   --ink: #0C2740; --ink2: #2B547E;
-  --o50: 232 246 251; --o100: 216 239 248; --o200: 191 227 242; --o500: 14 165 233; --o600: 2 132 199; --o700: 7 89 133;
+  --o50: 232 246 251; --o100: 216 239 248; --o200: 191 227 242; --o500: var(--ac1); --o600: var(--ac2); --o700: 7 89 133;
   --bg1: #E8F6FB; --bg2: #D8EFF8; --bg3: #E5F4FA;
-  --glass: rgba(255,255,255,.62); --glass-solid: rgba(255,255,255,.94); --glass-border: rgba(14,165,233,.22); --shadow: 0 1px 2px rgba(12,39,64,.05), 0 16px 36px -18px rgba(12,39,64,.22);
+  --glass: rgba(255,255,255,.62); --glass-solid: rgba(255,255,255,.94); --glass-border: rgb(var(--ac1) / .22); --shadow: 0 1px 2px rgba(12,39,64,.05), 0 16px 36px -18px rgba(12,39,64,.22);
   --surface: rgba(255,255,255,.58); --field: rgba(255,255,255,.8); --hover: rgba(255,255,255,.65);
-  --soft-bg: rgba(14,165,233,.12); --soft-fg: #075985; --seg-on: #ffffff;
+  --soft-bg: rgb(var(--ac1) / .12); --soft-fg: #075985; --seg-on: #ffffff;
   --warn-bg: rgba(245,196,81,.25); --warn-fg: #7A5A0B; --ok-bg: rgba(20,184,166,.18); --ok-fg: #0F766E; --bad-bg: rgba(244,114,182,.14); --bad-fg: #9D174D;
-  --info-box: rgba(14,165,233,.08); --scrim: rgba(12,39,64,.35); --thumb-bd: #0EA5E9;
+  --info-box: rgb(var(--ac1) / .08); --scrim: rgba(12,39,64,.35); --thumb-bd: #0EA5E9;
   color-scheme: light;
 }
 .dark { /* negru mat: gri neutru, fără nuanță albastră; accentul (butoane active, cifre) rămâne albastru Ocean */
   --ink: #F2F2F3; --ink2: #A6A6AD;
-  --o50: 22 22 24; --o100: 30 30 33; --o200: 54 54 59; --o500: 14 165 233; --o600: 2 132 199; --o700: 125 211 252;
+  --o50: 22 22 24; --o100: 30 30 33; --o200: 54 54 59; --o500: var(--ac1); --o600: var(--ac2); --o700: 125 211 252;
   --bg1: #060607; --bg2: #09090B; --bg3: #060607;
   --glass: rgba(30,30,34,.62); --glass-solid: rgba(19,19,21,.98); --glass-border: rgba(255,255,255,.10); --shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 18px 40px -20px rgba(0,0,0,.9);
   --surface: rgba(255,255,255,.05); --field: rgba(255,255,255,.07); --hover: rgba(255,255,255,.08);
@@ -39,13 +41,13 @@ body { margin: 0; color: var(--ink); font-size: calc(16px * var(--fs)); -webkit-
   .toast-ok { background: linear-gradient(var(--ok-bg), var(--ok-bg)), var(--glass-solid) !important; color: var(--ok-fg); }
   .btn { @apply inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-2.5 font-semibold transition active:scale-[.97] disabled:opacity-50 select-none; min-height: 46px; }
   .btn-lg { min-height: 60px; font-size: 1.125rem; padding-left: 1.25rem; padding-right: 1.25rem; }
-  .btn-primary { @apply btn text-white; background: linear-gradient(135deg,#0EA5E9,#0284C7); box-shadow: 0 10px 22px -8px rgba(2,132,199,.65), inset 0 1px 0 rgba(255,255,255,.28); }
+  .btn-primary { @apply btn text-white; background: linear-gradient(135deg, rgb(var(--ac1)), rgb(var(--ac2))); box-shadow: 0 10px 22px -8px rgb(var(--ac2) / .65), inset 0 1px 0 rgba(255,255,255,.28); }
   .btn-soft { @apply btn; background: var(--soft-bg); color: var(--soft-fg); }
   .btn-ghost { @apply btn; background: var(--surface); border: 1px solid var(--glass-border); color: var(--ink2); }
   .btn-ok { @apply btn text-white; background: linear-gradient(135deg,#1FC7B4,#0B8A7E); box-shadow: 0 10px 22px -8px rgba(13,148,136,.6), inset 0 1px 0 rgba(255,255,255,.25); }
   .btn-danger { @apply btn; background: var(--bad-bg); color: var(--bad-fg); }
-  .input { @apply w-full rounded-2xl px-3.5 py-2.5 outline-none; min-height: 48px; background: var(--field); border: 1px solid rgba(14,165,233,.28); color: var(--ink); }
-  .input:focus { border-color: #0EA5E9; box-shadow: 0 0 0 3px rgba(14,165,233,.18); }
+  .input { @apply w-full rounded-2xl px-3.5 py-2.5 outline-none; min-height: 48px; background: var(--field); border: 1px solid rgb(var(--ac1) / .28); color: var(--ink); }
+  .input:focus { border-color: rgb(var(--ac1)); box-shadow: 0 0 0 3px rgb(var(--ac1) / .18); }
   .label { @apply text-sm font-semibold mb-1 block; color: var(--ink2); }
   .chip { @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-semibold; background: var(--soft-bg); color: var(--soft-fg); }
   .chip-warn { background: var(--warn-bg); color: var(--warn-fg); }
@@ -58,11 +60,11 @@ body { margin: 0; color: var(--ink); font-size: calc(16px * var(--fs)); -webkit-
   .nav-item { @apply flex w-full items-center gap-3 rounded-2xl px-3.5 text-left font-semibold transition-colors; min-height: 46px; color: var(--ink2); }
   .nav-group { @apply px-3 pb-1 pt-3 text-xs font-bold uppercase tracking-wider; color: var(--ink2); opacity: .7; }
   .tab-btn { @apply flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-xs font-semibold transition active:scale-95; color: var(--ink2); min-height: 52px; }
-  .tab-btn-on { background: linear-gradient(135deg,#0EA5E9,#0284C7); color: #fff; box-shadow: 0 4px 14px rgba(14,165,233,.3); }
+  .tab-btn-on { background: linear-gradient(135deg, rgb(var(--ac1)), rgb(var(--ac2))); color: #fff; box-shadow: 0 4px 14px rgb(var(--ac1) / .3); }
   .nav-item:hover { background: var(--hover); }
   .nav-ico { @apply flex w-5 shrink-0 items-center justify-center; }
-  .nav-item-on { background: linear-gradient(135deg,#0EA5E9,#0284C7); color: #fff; box-shadow: 0 4px 14px rgba(14,165,233,.3); }
-  .nav-item-on:hover { background: linear-gradient(135deg,#0EA5E9,#0284C7); }
+  .nav-item-on { background: linear-gradient(135deg, rgb(var(--ac1)), rgb(var(--ac2))); color: #fff; box-shadow: 0 4px 14px rgb(var(--ac1) / .3); }
+  .nav-item-on:hover { background: linear-gradient(135deg, rgb(var(--ac1)), rgb(var(--ac2))); }
   .nav-item-parent { background: var(--soft-bg); color: var(--soft-fg); }
   .nav-item-sub { min-height: 40px; font-weight: 600; font-size: .95em; }
   .nav-sub { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .22s ease; }
@@ -70,8 +72,8 @@ body { margin: 0; color: var(--ink); font-size: calc(16px * var(--fs)); -webkit-
   .set-card { @apply flex w-full items-center gap-3.5 rounded-2xl p-3.5 text-left transition-colors; color: var(--ink); }
   .set-card:hover { background: var(--hover); }
   .set-ico { @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-xl; background: var(--soft-bg); color: var(--soft-fg); }
-  .set-card-on { background: linear-gradient(135deg,#38BDF8,#0284C7); color: #fff; box-shadow: 0 8px 22px rgba(14,165,233,.32); }
-  .set-card-on:hover { background: linear-gradient(135deg,#38BDF8,#0284C7); }
+  .set-card-on { background: linear-gradient(135deg, rgb(var(--ac0)), rgb(var(--ac2))); color: #fff; box-shadow: 0 8px 22px rgb(var(--ac1) / .32); }
+  .set-card-on:hover { background: linear-gradient(135deg, rgb(var(--ac0)), rgb(var(--ac2))); }
   .set-card-on .set-ico { background: rgba(255,255,255,.22); color: #fff; }
   .h1 { @apply text-2xl font-extrabold tracking-tight; color: var(--ink); } .h2 { @apply text-lg font-bold; color: var(--ink); }
   /* stări de comandă, aceleași în toate aplicațiile: nou / în lucru / întârziat / gata */
@@ -79,7 +81,7 @@ body { margin: 0; color: var(--ink); font-size: calc(16px * var(--fs)); -webkit-
   .st-late { box-shadow: 0 0 0 2px rgba(244,114,182,.8), var(--shadow); }
   .st-ready { box-shadow: 0 0 0 2px rgba(20,184,166,.8), var(--shadow); }
   .progress { height: 6px; border-radius: 999px; background: var(--soft-bg); overflow: hidden; }
-  .progress > i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg,#38BDF8,#0284C7); transition: width .4s ease; }
+  .progress > i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, rgb(var(--ac0)), rgb(var(--ac2))); transition: width .4s ease; }
   .progress-ok > i { background: linear-gradient(90deg,#2DD4BF,#0D9488); } .progress-late > i { background: linear-gradient(90deg,#F9A8D4,#DB2777); } .progress-warn > i { background: linear-gradient(90deg,#FCD34D,#F59E0B); }
   .skeleton { background: linear-gradient(100deg, var(--surface) 30%, var(--hover) 50%, var(--surface) 70%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; border-radius: 1rem; }
   /* numere de comandă mari, cu cifre de aceeași lățime */
@@ -94,11 +96,13 @@ body { margin: 0; color: var(--ink); font-size: calc(16px * var(--fs)); -webkit-
   .stepper button { @apply flex h-10 w-10 items-center justify-center rounded-xl transition active:scale-90; color: var(--ink); }
   .stepper button:hover { background: var(--hover); }
   .stepper b { @apply min-w-[2rem] text-center text-lg font-extrabold tabular-nums; }
-  .empty-ico { @apply flex h-20 w-20 items-center justify-center rounded-full; background: var(--soft-bg); color: var(--soft-fg); box-shadow: 0 0 0 10px rgba(14,165,233,.06); }
+  .swatch { @apply relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white transition active:scale-90; border: 1px solid rgba(0,0,0,.12); }
+  .swatch-on { box-shadow: 0 0 0 3px var(--glass-solid), 0 0 0 5px var(--ink); }
+  .empty-ico { @apply flex h-20 w-20 items-center justify-center rounded-full; background: var(--soft-bg); color: var(--soft-fg); box-shadow: 0 0 0 10px rgb(var(--ac1) / .06); }
 }
 /* culorile de „chip" din ferestre, în tema întunecată */
 .dark .bg-white\/70, .dark .bg-white\/50 { background-color: rgba(255,255,255,.08); }
-.dark .input { border-color: rgba(255,255,255,.14); } .dark .input:focus { border-color: #38BDF8; }
+.dark .input { border-color: rgba(255,255,255,.14); } .dark .input:focus { border-color: rgb(var(--ac0)); }
 .dark ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.2); } .dark .empty-ico { box-shadow: 0 0 0 10px rgba(255,255,255,.04); }
 .dark .bg-teal-100 { background-color: rgba(45,212,191,.16); } .dark .text-teal-900, .dark .text-teal-700 { color: #99F6E4; } .dark .border-teal-300 { border-color: rgba(45,212,191,.45); }
 .dark .bg-pink-100 { background-color: rgba(244,114,182,.18); } .dark .text-pink-900, .dark .text-pink-800, .dark .text-pink-700 { color: #FBCFE8; } .dark .border-pink-300 { border-color: rgba(244,114,182,.45); }
@@ -107,7 +111,7 @@ body { margin: 0; color: var(--ink); font-size: calc(16px * var(--fs)); -webkit-
 input[type=range] { -webkit-appearance: none; appearance: none; height: 8px; border-radius: 999px; background: var(--soft-bg); outline: none; cursor: pointer; }
 input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 4px solid var(--thumb-bd); box-shadow: 0 2px 8px rgba(12,39,64,.3); }
 input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 4px solid var(--thumb-bd); box-shadow: 0 2px 8px rgba(12,39,64,.3); }
-::-webkit-scrollbar { width: 8px; height: 8px; } ::-webkit-scrollbar-thumb { background: rgba(14,165,233,.3); border-radius: 8px; }
+::-webkit-scrollbar { width: 8px; height: 8px; } ::-webkit-scrollbar-thumb { background: rgb(var(--ac1) / .3); border-radius: 8px; }
 /* mișcare: apariții și tranziții fine; se oprește dacă utilizatorul cere mai puțină mișcare */
 @keyframes slideIn { from { transform: translateY(-12px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes cardIn { from { transform: translateY(10px) scale(.985); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -126,6 +130,6 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
 .desktop .st-new.card-in { animation: newPulse 1.8s ease-in-out 4; }
 .dark.desktop { --glass: #131315; --glass-solid: #131315; --glass-border: rgba(255,255,255,.09); --shadow: 0 0 0 0 transparent; --bg1: #080809; --bg2: #080809; --bg3: #080809; }
 .dark.desktop .glass { backdrop-filter: none; -webkit-backdrop-filter: none; }
-.dark.desktop .btn-primary, .dark.desktop .nav-item-on, .dark.desktop .nav-item-on:hover, .dark.desktop .tab-btn-on, .dark.desktop .set-card-on, .dark.desktop .set-card-on:hover { background: #0284C7; box-shadow: none; }
+.dark.desktop .btn-primary, .dark.desktop .nav-item-on, .dark.desktop .nav-item-on:hover, .dark.desktop .tab-btn-on, .dark.desktop .set-card-on, .dark.desktop .set-card-on:hover { background: rgb(var(--ac2)); box-shadow: none; }
 .dark.desktop .btn-ok { background: #0D9488; box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .toast-in, .card-in, .page-in, .st-new, .skeleton { animation: none !important; } .btn, .tab-btn { transition: none; } }

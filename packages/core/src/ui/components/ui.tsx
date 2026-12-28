@@ -1,4 +1,4 @@
-import { ChevronDown, Menu, UtensilsCrossed, Waves, X } from 'lucide-react';
+import { ArrowUpDown, ChevronDown, ChevronUp, Menu, RotateCcw, UtensilsCrossed, Waves, X } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { createContext, useCallback, useContext, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { useI18n } from '../../i18n';
@@ -7,6 +7,7 @@ import type { Conn } from '../../services/supabase/realtime';
 import { settings, useSettings } from '../../services/settings';
 import { fontFamilyFor } from '../../i18n';
 import { useIsPhone } from '../../services/device';
+import { applyAccent } from '../theme/accent';
 
 /** Tema: luminoasă, întunecată sau automată (întunecat seara, între 19:00 și 07:00). */
 export function isDarkNow(theme: 'light' | 'dark' | 'auto', d = new Date()) { return theme === 'dark' || (theme === 'auto' && (d.getHours() >= 19 || d.getHours() < 7)); }
@@ -22,7 +23,7 @@ export function ThemeApplier() {
     document.body.classList.toggle('no-blur', s.blur < 2);
   }, [s.blur, s.fontScale, s.fontStyle, s.lang]);
   useEffect(() => { if (s.theme !== 'auto') return; const i = setInterval(() => setTick(x => x + 1), 60000); return () => clearInterval(i); }, [s.theme]);
-  useEffect(() => { document.documentElement.classList.toggle('dark', isDarkNow(s.theme)); }, [s.theme, tick]);
+  useEffect(() => { const dark = isDarkNow(s.theme); document.documentElement.classList.toggle('dark', dark); applyAccent(s.accent, dark, s.darkTint); }, [s.theme, s.accent, s.darkTint, tick]);
   // pe calculator (Windows .exe) fără sticlă transparentă și fără tranziții; pe Android (APK) rămân
   useEffect(() => { document.documentElement.classList.toggle('desktop', !Capacitor.isNativePlatform()); }, []);
   return null;
@@ -32,9 +33,9 @@ export function ThemeApplier() {
 export function Splash({ label }: { label?: string }) {
   const { t } = useI18n();
   return <div className="flex h-full flex-col items-center justify-center gap-5">
-    <div className="flex h-24 w-24 items-center justify-center rounded-3xl text-white" style={{ background: 'linear-gradient(135deg,#38BDF8,#0284C7)', animation: 'splashWave 2.2s ease-in-out infinite', boxShadow: '0 18px 50px rgba(14,165,233,.45)' }}><Waves size={52} strokeWidth={1.6} /></div>
+    <div className="flex h-24 w-24 items-center justify-center rounded-3xl text-white" style={{ background: 'linear-gradient(135deg, rgb(var(--ac0)), rgb(var(--ac2)))', animation: 'splashWave 2.2s ease-in-out infinite', boxShadow: '0 18px 50px rgb(var(--ac1) / .45)' }}><Waves size={52} strokeWidth={1.6} /></div>
     <div className="text-center"><div className="text-2xl font-extrabold tracking-tight">RestoOcean</div><div className="text-ocean-ink2">{label ?? t('common.loading')}</div></div>
-    <div className="relative h-1.5 w-40 overflow-hidden rounded-full" style={{ background: 'var(--soft-bg)' }}><div className="absolute inset-y-0 left-0 w-1/3 rounded-full" style={{ background: 'linear-gradient(90deg,#38BDF8,#0284C7)', animation: 'splashBar 1.3s ease-in-out infinite' }} /></div>
+    <div className="relative h-1.5 w-40 overflow-hidden rounded-full" style={{ background: 'var(--soft-bg)' }}><div className="absolute inset-y-0 left-0 w-1/3 rounded-full" style={{ background: 'linear-gradient(90deg, rgb(var(--ac0)), rgb(var(--ac2)))', animation: 'splashBar 1.3s ease-in-out infinite' }} /></div>
   </div>;
 }
 /** Bloc care „sclipește" cât se încarcă datele. */
@@ -115,10 +116,29 @@ export interface NavItem { id: string; label: string; icon: ReactNode; badge?: n
 const NAV_ICON = { size: 20, strokeWidth: 1.75 } as const;
 export const navIcon = NAV_ICON;
 
+/** Ordinea butoanelor din meniu aleasă de utilizator (`navOrder`); cele noi sau necunoscute rămân la sfârșit, în ordinea implicită. */
+export function orderNav<T extends { id: string }>(nav: T[], order: string[] | null | undefined): T[] {
+  if (!order?.length) return nav;
+  const rank = new Map(order.map((id, i) => [id, i] as const));
+  return nav.map((n, i) => ({ n, k: rank.get(n.id) ?? order.length + i })).sort((a, b) => a.k - b.k).map(x => x.n);
+}
+/** Lista butoanelor din meniu, cu săgeți sus/jos: în meniul lateral („Aranjează meniul”) și în Setări › Afișaj. */
+export function NavOrderList({ nav }: { nav: { id: string; label: string; icon: ReactNode }[] }) {
+  const { t } = useI18n(); const st = useSettings(); const list = orderNav(nav, st.navOrder);
+  const move = (id: string, d: -1 | 1) => { const ids = list.map(n => n.id); const i = ids.indexOf(id), j = i + d; if (i < 0 || j < 0 || j >= ids.length) return; [ids[i], ids[j]] = [ids[j], ids[i]]; settings.set({ navOrder: ids }); };
+  return <div className="space-y-1.5">
+    {list.map((n, i) => <div key={n.id} className="flex items-center gap-1.5 rounded-xl p-1 pl-2 surface">
+      <span className="nav-ico">{n.icon}</span><span className="min-w-0 flex-1 break-words text-[15px] font-semibold leading-tight">{n.label}</span>
+      <button className="btn-soft !min-h-[40px] !w-9 shrink-0 !rounded-xl !px-0" aria-label={t('menu.moveUp')} title={t('menu.moveUp')} disabled={i === 0} onClick={() => move(n.id, -1)}><ChevronUp size={18} strokeWidth={2} /></button>
+      <button className="btn-soft !min-h-[40px] !w-9 shrink-0 !rounded-xl !px-0" aria-label={t('menu.moveDown')} title={t('menu.moveDown')} disabled={i === list.length - 1} onClick={() => move(n.id, 1)}><ChevronDown size={18} strokeWidth={2} /></button></div>)}
+    {st.navOrder && <button className="btn-ghost !min-h-[40px] w-full" onClick={() => settings.set({ navOrder: null })}><RotateCcw size={16} strokeWidth={1.75} /> {t('nav.arrangeReset')}</button>}
+  </div>;
+}
 /** Layout adaptiv: pe tabletă/PC meniu lateral fix; pe telefon bară sus + meniu care se deschide peste ecran. */
-export function Shell({ title, nav, active, onNav, conn, children, footer }: { title: string; nav: NavItem[]; active: string; onNav: (id: string) => void; conn: Conn; children: ReactNode; footer?: ReactNode }) {
+export function Shell({ title, nav, active, onNav, conn, children, footer, arrangeable }: { title: string; nav: NavItem[]; active: string; onNav: (id: string) => void; conn: Conn; children: ReactNode; footer?: ReactNode; /** utilizatorul poate muta butoanele din meniu (butonul „Aranjează meniul”) */ arrangeable?: boolean }) {
   const { t } = useI18n(); const st = useSettings(); const phone = useIsPhone();
-  const [open, setOpen] = useState<Record<string, boolean>>({}); const [drawer, setDrawer] = useState(false);
+  const [open, setOpen] = useState<Record<string, boolean>>({}); const [drawer, setDrawer] = useState(false); const [arrange, setArrange] = useState(false);
+  const ordered = arrangeable ? orderNav(nav, st.navOrder) : nav; const custom = !!arrangeable && !!st.navOrder?.length;   // cu ordine proprie dispar titlurile de grup (Servire / Administrare)
   const isOpen = (n: NavItem) => open[n.id] ?? false;
   const go = (id: string) => { onNav(id); if (phone) setDrawer(false); };
   const press = (n: NavItem) => {
@@ -129,14 +149,17 @@ export function Shell({ title, nav, active, onNav, conn, children, footer }: { t
   };
   useEffect(() => { const p = nav.find(n => n.children?.some(c => c.id === active)); if (p) setOpen(o => (o[p.id] ? o : { ...o, [p.id]: true })); }, [active]); // eslint-disable-line
   useEffect(() => { if (!phone) setDrawer(false); }, [phone]);
+  useEffect(() => { if (!drawer && phone) setArrange(false); }, [drawer, phone]);
   const status = <div className="mt-2 flex items-center gap-2 px-2 text-sm text-ocean-ink2"><span className={`h-2.5 w-2.5 rounded-full ${conn === 'online' ? 'bg-teal-500' : 'bg-amber-400'}`} />{conn === 'online' ? t('common.online') : t('common.offline').replace('…', '')}</div>;
   const menu = <>
     <div className="flex items-center gap-2.5 px-2 py-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ocean-500 text-white"><Waves {...NAV_ICON} /></span><div className="h2 min-w-0 flex-1 truncate !text-base leading-tight">{title}</div>
       {phone && <button className="btn-ghost !min-h-[40px] !px-2.5" aria-label="close" onClick={() => setDrawer(false)}><X size={20} strokeWidth={1.75} /></button>}</div>
-    <nav className="flex flex-1 flex-col gap-1 overflow-auto">{nav.map((n, idx) => {
+    {arrange ? <div className="flex flex-1 flex-col gap-3 overflow-auto"><div className="px-1 text-sm text-ocean-ink2">{t('nav.arrangeHint')}</div><NavOrderList nav={nav} />
+      <button className="btn-primary !min-h-[44px]" onClick={() => setArrange(false)}>{t('nav.arrangeDone')}</button></div>
+    : <nav className="flex flex-1 flex-col gap-1 overflow-auto">{ordered.map((n, idx) => {
       const childActive = !!n.children?.some(c => c.id === active); const on = active === n.id; const exp = isOpen(n);
       return <div key={n.id}>
-        {n.group && n.group !== nav[idx - 1]?.group && <div className="nav-group">{n.group}</div>}
+        {!custom && n.group && n.group !== ordered[idx - 1]?.group && <div className="nav-group">{n.group}</div>}
         <button onClick={() => press(n)} aria-expanded={n.children ? exp : undefined} className={`nav-item ${on ? 'nav-item-on' : childActive ? 'nav-item-parent' : ''}`}>
           <span className="nav-ico">{n.icon}</span><span className="flex-1 truncate">{n.label}</span>
           {!!n.badge && <span className={`rounded-full px-2 text-sm ${on ? 'bg-white/30' : 'bg-ocean-500 text-white'}`}>{n.badge}</span>}
@@ -145,10 +168,11 @@ export function Shell({ title, nav, active, onNav, conn, children, footer }: { t
         {n.children && <div className={`nav-sub ${exp ? 'nav-sub-open' : ''}`}><div className="overflow-hidden"><div className="ml-5 mt-1 flex flex-col gap-0.5 border-l border-ocean-200 pl-2">
           {n.children.map(c => <button key={c.id} onClick={() => go(c.id)} tabIndex={exp ? 0 : -1} className={`nav-item nav-item-sub ${active === c.id ? 'nav-item-on' : ''}`}><span className="nav-ico">{c.icon}</span><span className="flex-1 truncate">{c.label}</span></button>)}
         </div></div></div>}
-      </div>; })}</nav>
+      </div>; })}</nav>}
+    {arrangeable && !arrange && <button className="nav-item !min-h-[40px] text-sm" style={{ opacity: .85 }} onClick={() => setArrange(true)}><span className="nav-ico"><ArrowUpDown size={16} strokeWidth={1.75} /></span><span className="flex-1 truncate">{t('nav.arrange')}</span></button>}
     {status}{footer}
   </>;
-  const barItems = st.navBar ? st.navBar.map(id => nav.find(n => n.id === id)).filter((n): n is NavItem => !!n) : nav.filter(n => n.pin);
+  const barItems = st.navBar ? st.navBar.map(id => nav.find(n => n.id === id)).filter((n): n is NavItem => !!n) : ordered.filter(n => n.pin);
   const hasBar = barItems.length > 0; const hasMore = nav.some(n => !barItems.includes(n));
   const cur = nav.flatMap(n => [n, ...(n.children ?? [])]).find(n => n.id === active);
   if (phone) return <div className="flex h-full flex-col">

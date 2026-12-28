@@ -63,6 +63,10 @@ const ro: D = {
   'stn.scanHint': 'Pe tabletă deschide Bucătărie și scanează codul. Tableta va primi comenzile pentru „{name}”.', 'stn.scanHintCashier': 'Pe celălalt calculator, la prima pornire alege „Am deja restaurant” și scrie codul.', 'stn.stationName': 'Numele stației (ex. Bucătar, Wok, Supe)',
   'stn.tabBackups': 'Backup-uri', 'stn.tabTablets': 'Tablete', 'stn.tablet': 'Tabletă',
   'menu.moveUp': 'Mută mai sus', 'menu.moveDown': 'Mută mai jos', 'menu.orderHint': 'Ordinea de aici este și ordinea din „Comandă nouă”. Apasă pe nume ca să editezi.',
+  'nav.arrange': 'Aranjează meniul', 'nav.arrangeHint': 'Apasă săgețile ca să muți fiecare buton unde vrei.', 'nav.arrangeDone': 'Gata', 'nav.arrangeReset': 'Ordinea inițială', 'nav.arrangeTitle': 'Ordinea butoanelor din meniu',
+  'nav.arrangeSettingsHint': 'Mută Comenzi, Comandă nouă, Setări și celelalte butoane unde îți e mai comod.',
+  'set.accent': 'Culoarea aplicației', 'set.accentCustom': 'Altă culoare', 'set.accentHint': 'Se schimbă butoanele, meniul și accentele; în tema luminoasă și fundalul capătă nuanța culorii.', 'set.darkBg': 'Fundalul temei întunecate', 'set.darkBgBlack': 'Negru', 'set.darkBgTint': 'Colorat',
+  'acc.ocean': 'Albastru', 'acc.green': 'Verde', 'acc.orange': 'Portocaliu', 'acc.red': 'Roșu', 'acc.violet': 'Violet', 'acc.pink': 'Roz', 'acc.gold': 'Auriu', 'acc.graphite': 'Grafit',
 };
 const sk: D = {
   'app.cashier': 'RestoOcean Pokladňa', 'app.kitchen': 'RestoOcean Kuchyňa', 
@@ -126,6 +130,10 @@ const sk: D = {
   'stn.scanHint': 'Na tablete otvorte Kuchyňu a naskenujte kód. Tablet bude dostávať objednávky pre „{name}“.', 'stn.scanHintCashier': 'Na druhom počítači pri prvom spustení zvoľte „Reštaurácia už existuje“ a zadajte kód.', 'stn.stationName': 'Názov stanice (napr. Kuchár, Wok, Polievky)',
   'stn.tabBackups': 'Zálohy', 'stn.tabTablets': 'Tablety', 'stn.tablet': 'Tablet',
   'menu.moveUp': 'Posunúť vyššie', 'menu.moveDown': 'Posunúť nižšie', 'menu.orderHint': 'Poradie tu je aj poradie v „Nová objednávka“. Ťuknutím na názov upravíte.',
+  'nav.arrange': 'Usporiadať menu', 'nav.arrangeHint': 'Šípkami presuniete každé tlačidlo, kam chcete.', 'nav.arrangeDone': 'Hotovo', 'nav.arrangeReset': 'Pôvodné poradie', 'nav.arrangeTitle': 'Poradie tlačidiel v menu',
+  'nav.arrangeSettingsHint': 'Presuňte Objednávky, Nová objednávka, Nastavenia a ostatné tlačidlá tam, kde sa vám to hodí.',
+  'set.accent': 'Farba aplikácie', 'set.accentCustom': 'Iná farba', 'set.accentHint': 'Mení sa farba tlačidiel, menu a zvýraznení; vo svetlej téme získa nádych aj pozadie.', 'set.darkBg': 'Pozadie tmavej témy', 'set.darkBgBlack': 'Čierne', 'set.darkBgTint': 'Farebné',
+  'acc.ocean': 'Modrá', 'acc.green': 'Zelená', 'acc.orange': 'Oranžová', 'acc.red': 'Červená', 'acc.violet': 'Fialová', 'acc.pink': 'Ružová', 'acc.gold': 'Zlatá', 'acc.graphite': 'Grafitová',
 };
 const zh: D = {
   'app.cashier': 'RestoOcean 收银', 'app.kitchen': 'RestoOcean 厨房', 
@@ -184,5 +192,9 @@ const zh: D = {
   'stn.scanHint': '在平板上打开“厨房”应用并扫描此码。平板将接收“{name}”的订单。', 'stn.scanHintCashier': '在另一台电脑上首次启动时选择“已有餐厅”并输入此代码。', 'stn.stationName': '工位名称(如 厨师、炒锅、汤)',
   'stn.tabBackups': '备份', 'stn.tabTablets': '平板', 'stn.tablet': '平板',
   'menu.moveUp': '上移', 'menu.moveDown': '下移', 'menu.orderHint': '这里的顺序就是“新订单”中的顺序。点击名称可编辑。',
+  'nav.arrange': '调整菜单顺序', 'nav.arrangeHint': '点箭头,把每个按钮移到想要的位置。', 'nav.arrangeDone': '完成', 'nav.arrangeReset': '恢复默认顺序', 'nav.arrangeTitle': '菜单按钮顺序',
+  'nav.arrangeSettingsHint': '把“订单”“新订单”“设置”等按钮移到你觉得方便的位置。',
+  'set.accent': '应用颜色', 'set.accentCustom': '自定义颜色', 'set.accentHint': '会改变按钮、菜单和强调色;浅色主题下背景也会带上这种色调。', 'set.darkBg': '深色主题背景', 'set.darkBgBlack': '黑色', 'set.darkBgTint': '彩色',
+  'acc.ocean': '蓝色', 'acc.green': '绿色', 'acc.orange': '橙色', 'acc.red': '红色', 'acc.violet': '紫色', 'acc.pink': '粉色', 'acc.gold': '金色', 'acc.graphite': '石墨灰',
 };
 export const DICT: Record<Lang, D> = { ro, sk, 'zh-CN': zh };

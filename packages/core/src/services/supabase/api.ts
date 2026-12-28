@@ -1,4 +1,5 @@
 import { supabase } from './client';
+import { notifyLocalChange } from './changes';
 import type { Backup, Category, Device, DeviceSettings, Extra, ExtraItem, Ingredient, IngredientGroup, ItemIngredient, Lang, MenuItem, NewOrderLine, Order, OrderItem, Release, Station, StockItem, ItemStock, StockRow, UpdateStatus } from '../../domain/types';
 
 function ok<T>(r: { data: T | null; error: { message: string } | null }): T { if (r.error) throw new Error(r.error.message); return r.data as T; }
@@ -27,7 +28,7 @@ export const api = {
   async historyTotal(): Promise<{ menu_item_id: string; total: number; day: string }[]> { return (ok(await supabase.from('ro_history_total').select('*')) ?? []) as any; },
   async historyByStation(): Promise<{ station_id: string | null; menu_item_id: string; total: number; day: string }[]> { return (ok(await supabase.from('ro_history_by_station').select('*')) ?? []) as any; },
   async restaurant() { return ok(await supabase.from('ro_restaurants').select('*').maybeSingle()) as { id: string; name: string; order_number_max: number } | null; },
-  async updateRestaurant(patch: { name?: string; order_number_max?: number }) { const r = await api.restaurant(); if (r) ok(await supabase.from('ro_restaurants').update(patch).eq('id', r.id)); },
+  async updateRestaurant(patch: { name?: string; order_number_max?: number }) { const r = await api.restaurant(); if (r) { ok(await supabase.from('ro_restaurants').update(patch).eq('id', r.id)); notifyLocalChange('ro_restaurants'); } },
 
   // ---- comenzi ----
   async createOrder(number: number, table: string, waiter: string, items: NewOrderLine[]) { return ok(await supabase.rpc('ro_create_order', { p_number: number, p_table: table, p_waiter: waiter, p_items: items })) as string; },
@@ -35,14 +36,15 @@ export const api = {
   async setOrderStatus(id: string, status: 'served' | 'cancelled') { ok(await supabase.from('ro_orders').update({ status }).eq('id', id)); },
 
   // ---- meniu (Casier / Admin) ----
-  async upsert<T extends object>(table: string, row: T): Promise<any> { return ok(await supabase.from(table).upsert(row as any).select().single()); },
+  async upsert<T extends object>(table: string, row: T): Promise<any> { const r = ok(await supabase.from(table).upsert(row as any).select().single()); notifyLocalChange(table); return r; },
   /** Salvează mai multe rânduri dintr-o singură cerere (ex. noua ordine a categoriilor). */
-  async upsertMany<T extends object>(table: string, rows: T[]): Promise<any[]> { return (ok(await supabase.from(table).upsert(rows as any).select()) ?? []) as any[]; },
-  async remove(table: string, col: string, id: string) { ok(await supabase.from(table).delete().eq(col, id)); },
+  async upsertMany<T extends object>(table: string, rows: T[]): Promise<any[]> { const r = (ok(await supabase.from(table).upsert(rows as any).select()) ?? []) as any[]; notifyLocalChange(table); return r; },
+  async remove(table: string, col: string, id: string) { ok(await supabase.from(table).delete().eq(col, id)); notifyLocalChange(table); },
   async saveMenuItem(item: Partial<MenuItem> & { names: MenuItem['names'] }, ingredientIds: string[], restaurantId: string): Promise<MenuItem> {
     const row = await api.upsert('ro_menu_items', { ...item, restaurant_id: restaurantId, updated_at: new Date().toISOString() }) as MenuItem;
     ok(await supabase.from('ro_item_ingredients').delete().eq('item_id', row.id));
     if (ingredientIds.length) ok(await supabase.from('ro_item_ingredients').insert(ingredientIds.map(ingredient_id => ({ item_id: row.id, ingredient_id }))));
+    notifyLocalChange('ro_item_ingredients');
     ok(await supabase.from('ro_stock').upsert({ menu_item_id: row.id, restaurant_id: restaurantId }, { onConflict: 'menu_item_id', ignoreDuplicates: true }));
     return row;
   },

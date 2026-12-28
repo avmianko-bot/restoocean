@@ -5,6 +5,7 @@ export { suggestTranslation } from './i18n/suggest';
 export { translateText, translateOne, fillNames, completeNames, sourceLang } from './i18n/translate';
 export { supabase, configured, ensureSession, signOutAll } from './services/supabase/client';
 export { api } from './services/supabase/api';
+export { notifyLocalChange } from './services/supabase/changes';
 export * from './services/supabase/storage';
 export { useLive, type Conn } from './services/supabase/realtime';
 export * from './services/settings';

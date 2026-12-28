@@ -1,4 +1,4 @@
-# RestoOcean Bucătărie · versiunea 1.9.1
+# RestoOcean Bucătărie · versiunea 1.9.2
 
 Fișier: `RestoOcean-Bucatarie.apk` · ID pachet: `com.restoocean.bucatarie`
 
@@ -7,7 +7,8 @@ Fișier: `RestoOcean-Bucatarie.apk` · ID pachet: `com.restoocean.bucatarie`
 
 Aplicația bucătăriei: vezi pe tabletă doar comenzile stației tale, cu fără/extra și cronometru, marchezi preparatele „gata", urmărești stocul și istoricul. Se conectează doar scanând un cod QR din Casier. Funcționează în română, slovacă și chineză.
 
-### Ce e nou în 1.9.1
+### Ce e nou în 1.9.2
+- Alegi culoarea aplicației (Setări › Afișaj): 8 culori gata făcute sau orice altă culoare, iar fundalul temei întunecate poate fi negru sau colorat
 - Conectare doar prin cod QR: apeși „Scanează codul QR” și îndrepți camera spre codul din Casier; nu mai există nume și parolă
 - Dacă tableta a fost conectată greșit, apare un ecran clar cu butonul „Conectează din nou”; un cod care nu este de bucătărie este refuzat
 - Comenzi mai clare: carduri aliniate, butonul „Gata” mereu jos pe card, celelalte stații într-o secțiune discretă; aspect mai fin
@@ -34,7 +35,8 @@ Aplicația bucătăriei: vezi pe tabletă doar comenzile stației tale, cu făr�
 
 Aplikácia pre kuchyňu: na tablete vidíte len objednávky svojej stanice s „bez/extra" a časovačom, označujete jedlá ako hotové, sledujete zásoby a históriu. Pripája sa len naskenovaním QR kódu z pokladne. Funguje v rumunčine, slovenčine a čínštine.
 
-### Čo je nové v 1.9.1
+### Čo je nové v 1.9.2
+- Vyberiete si farbu aplikácie (Nastavenia › Zobrazenie): 8 hotových farieb alebo ľubovoľnú inú; pozadie tmavej témy môže byť čierne alebo farebné
 - Pripojenie len cez QR kód: stlačíte „Skenovať QR kód“ a namierite kameru na kód z pokladne; meno a heslo už neexistujú
 - Ak bol tablet pripojený nesprávne, zobrazí sa jasná obrazovka s tlačidlom „Pripojiť znova“; kód, ktorý nie je kuchynský, sa odmietne
 - Prehľadnejšie objednávky: zarovnané karty, tlačidlo „Hotovo“ vždy dole na karte, ostatné stanice v nenápadnej sekcii; jemnejší vzhľad
@@ -61,7 +63,8 @@ Aplikácia pre kuchyňu: na tablete vidíte len objednávky svojej stanice s „
 
 厨房应用:平板上只显示本工位的订单(含“不要/加料”和计时),可标记完成,查看库存和历史。只需扫描收银台的二维码即可连接。支持罗马尼亚语、斯洛伐克语和中文。
 
-### 新增内容 · 1.9.1
+### 新增内容 · 1.9.2
+- 可选择应用颜色(设置 › 显示):8 种现成颜色或任意自定义颜色,深色主题背景可选黑色或彩色
 - 仅通过二维码连接:点“扫描二维码”,用相机对准收银台上的码;不再需要用户名和密码
 - 若平板连接有误,会显示清晰的“重新连接”界面;非厨房代码将被拒绝
 - 订单更清晰:卡片对齐,“完成”按钮固定在卡片底部,其他工位收进低调的区域;外观更精致

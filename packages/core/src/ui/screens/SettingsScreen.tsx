@@ -1,7 +1,7 @@
 import { Icon } from '../components/Icon';
 import { TONES } from '../../services/tones';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Moon, Sun, SunMoon, ArrowUpCircle, ChevronDown, ChevronLeft, ChevronUp, PanelBottom, Plus, X, Bell, CheckCircle2, DatabaseBackup, Download, Info, Link2, Lock, MonitorSmartphone, RefreshCw, RotateCcw, Search, Send, Sparkles } from 'lucide-react';
+import { Moon, Sun, SunMoon, Check, Palette, ArrowUpCircle, ChevronDown, ChevronLeft, ChevronUp, PanelBottom, Plus, X, Bell, CheckCircle2, DatabaseBackup, Download, Info, Link2, Lock, MonitorSmartphone, RefreshCw, RotateCcw, Search, Send, Sparkles } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { KeepAwake } from '@capacitor-community/keep-awake';
 import { api } from '../../services/supabase/api';
@@ -15,7 +15,8 @@ import { downloadUpdate, findUpdate, installUpdate } from '../../services/update
 import { useI18n } from '../../i18n';
 import { useIsPhone } from '../../services/device';
 import { APP_INFO } from '../../changelog';
-import { Card, Field, Segmented, Toggle, useToast } from '../components/ui';
+import { Card, Field, NavOrderList, Segmented, Toggle, orderNav, useToast } from '../components/ui';
+import { ACCENTS, isHexColor, type AccentPreset } from '../theme/accent';
 import { PinGate } from './PinGate';
 import { LANGS, type Device, type Lang, type Release } from '../../domain/types';
 
@@ -27,6 +28,8 @@ export interface SettingsProps {
   section?: Cat;
   /** Butoanele aplicației (pentru secțiunea „Bara de jos”, doar pe telefon): id, etichetă, iconiță, dacă sunt implicit în bară. */
   barItems?: { id: string; label: string; icon: ReactNode; pin?: boolean }[];
+  /** Casierul: în Afișaj apare și lista cu săgeți pentru ordinea butoanelor din meniu. */
+  navArrange?: boolean;
 }
 const IC = { size: 18, strokeWidth: 1.75 } as const;
 /** Subcategoriile Setărilor, pentru meniul lateral pliabil. */
@@ -40,7 +43,7 @@ export function settingsNavChildren(t: (k: string) => string): { id: string; lab
 export function SettingsScreen(p: SettingsProps) {
   return <PinGate><Inner {...p} /></PinGate>;
 }
-function Inner({ kind, device, appVersion, conn, backupData, onRePair, section, barItems }: SettingsProps) {
+function Inner({ kind, device, appVersion, conn, backupData, onRePair, section, barItems, navArrange }: SettingsProps) {
   const { t, lang } = useI18n(); const s = useSettings(); const toast = useToast();
   const phone = useIsPhone(); const [cat0, setCat] = useState<Cat | null>(null); const cat: Cat | null = section ?? cat0 ?? (phone ? null : 'display');
   const cats: { id: Cat; icon: ReactNode; label: string }[] = settingsNavChildren(t).map(c => ({ ...c, id: c.id.split(':')[1] as Cat }));
@@ -62,6 +65,9 @@ function Inner({ kind, device, appVersion, conn, backupData, onRePair, section, 
         <Field label={t('set.language')}><Segmented<Lang> value={lang} options={LANGS} onChange={l => { settings.set({ lang: l }); api.touchDevice(device.id, { lang: l }).catch(() => {}); }} /></Field>
         <Field label={t('set.theme')}><Segmented<'light' | 'dark' | 'auto'> value={s.theme} options={[{ id: 'light', label: <><Sun {...IC} /> {t('set.themeLight')}</> }, { id: 'dark', label: <><Moon {...IC} /> {t('set.themeDark')}</> }, { id: 'auto', label: <><SunMoon {...IC} /> {t('set.themeAuto')}</> }]} onChange={v => settings.set({ theme: v, themeSet: true })} /></Field>
         {s.theme === 'auto' && <div className="-mt-2 text-sm text-ocean-ink2">{t('set.themeAutoHint')}</div>}
+        {/* div, nu Field (<label>): altfel un clic pe text ar apăsa primul buton din listă */}
+        <div><span className="label">{t('set.accent')}</span><AccentPicker /></div>
+        {navArrange && barItems && <div><span className="label">{t('nav.arrangeTitle')}</span><div className="pb-2 text-sm text-ocean-ink2">{t('nav.arrangeSettingsHint')}</div><NavOrderList nav={barItems} /></div>}
         <Field label={`${t('set.fontSize')}: ${Math.round(s.fontScale * 100)}%`}><input type="range" min={0.85} max={1.5} step={0.05} value={s.fontScale} onChange={e => settings.set({ fontScale: +e.target.value })} className="w-full" /></Field>
         <Field label={t('set.fontStyle')}><Segmented value={s.fontStyle} options={[{ id: 'modern', label: t('set.fontModern') }, { id: 'readable', label: t('set.fontReadable') }]} onChange={v => settings.set({ fontStyle: v })} /></Field>
         <Field label={`${t('set.blur')}: ${s.blur}px`}><input type="range" min={0} max={28} step={1} value={s.blur} onChange={e => settings.set({ blur: +e.target.value })} className="w-full" /></Field>
@@ -84,7 +90,7 @@ function Inner({ kind, device, appVersion, conn, backupData, onRePair, section, 
         <Field label={t('set.ringtone')}><div className="grid gap-2 sm:grid-cols-2">{TONES.map(x => <button key={x.id} className={`flex items-center justify-between rounded-xl border px-3 py-2 text-left ${s.ringtone === x.id ? 'border-ocean-500 bg-ocean-50 font-semibold' : 'border-ocean-200'}`} onClick={() => { settings.set({ ringtone: x.id }); sound.playTone(x.id); }}><span>{t(`tone.${x.id}`)}</span>{s.ringtone === x.id && <Icon n="check" />}</button>)}</div></Field>
         <button className="btn-soft" onClick={sound.test}><Bell {...IC} /> Test</button>
       </>}
-      {cat === 'bar' && barItems && <BarSection items={barItems} />}
+      {cat === 'bar' && barItems && <BarSection items={navArrange ? orderNav(barItems, s.navOrder) : barItems} />}
       {cat === 'security' && <PinSection />}
       {cat === 'backup' && <BackupSection device={device} getData={backupData} />}
       {cat === 'connection' && <>
@@ -99,6 +105,24 @@ function Inner({ kind, device, appVersion, conn, backupData, onRePair, section, 
       {cat === 'about' && <AboutSection kind={kind} appVersion={appVersion} />}
       {cat === 'updates' && <UpdatesSection kind={kind} device={device} appVersion={appVersion} toast={toast} />}
     </Card>
+  </div>;
+}
+
+/** Alegerea culorii aplicației: câteva culori gata făcute + orice altă culoare. */
+function AccentPicker() {
+  const { t } = useI18n(); const s = useSettings();
+  const cur = s.accent ? s.accent.toLowerCase() : null; const isOn = (a: AccentPreset) => (a.hex ? a.hex.toLowerCase() : null) === cur; const custom = !ACCENTS.some(isOn);
+  return <div className="space-y-2">
+    <div className="flex flex-wrap items-center gap-3">
+      {ACCENTS.map(a => <button key={a.id} type="button" className={`swatch ${isOn(a) ? 'swatch-on' : ''}`} style={{ background: a.swatch }} aria-label={t(`acc.${a.id}`)} title={t(`acc.${a.id}`)} aria-pressed={isOn(a)} onClick={() => settings.set({ accent: a.hex })}>{isOn(a) && <Check size={20} strokeWidth={3} />}</button>)}
+      <label className={`swatch cursor-pointer overflow-hidden ${custom ? 'swatch-on' : ''}`} title={t('set.accentCustom')}
+        style={{ background: custom && s.accent ? s.accent : 'conic-gradient(#ef4444,#f59e0b,#10b981,#0ea5e9,#8b5cf6,#ec4899,#ef4444)' }}>
+        {custom ? <Check size={20} strokeWidth={3} /> : <Palette size={18} strokeWidth={2.25} />}
+        <input type="color" aria-label={t('set.accentCustom')} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" value={isHexColor(s.accent) ? s.accent : '#0ea5e9'} onChange={e => settings.set({ accent: e.target.value })} />
+      </label>
+    </div>
+    <div className="text-sm text-ocean-ink2">{t('set.accentHint')}</div>
+    {s.theme !== 'light' && <div className="pt-1"><span className="label">{t('set.darkBg')}</span><Segmented<'black' | 'tint'> value={s.darkTint ? 'tint' : 'black'} options={[{ id: 'black', label: t('set.darkBgBlack') }, { id: 'tint', label: t('set.darkBgTint') }]} onChange={v => settings.set({ darkTint: v === 'tint' })} /></div>}
   </div>;
 }
 

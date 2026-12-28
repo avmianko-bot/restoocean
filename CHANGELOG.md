@@ -1,5 +1,11 @@
 # Istoric versiuni
 
+## 1.9.2 (2026-12-28) – meniul și culorile, cum vrei tu
+- **Casier › meniul din stânga**: butonul „Aranjează meniul” (jos, în meniu) și lista din **Setări › Afișaj › Ordinea butoanelor din meniu** mută cu săgeți orice buton (Comenzi, Comandă nouă, Stoc, Meniu & poze, Stații & tablete, Istoric, Setări). Ordinea se păstrează pe acel calculator (`navOrder` în setările locale); cu o ordine proprie dispar titlurile de grup, iar „Ordinea inițială” le aduce înapoi. Pe telefon, bara de jos urmează aceeași ordine.
+- **Casier și Bucătărie › Setări › Afișaj › Culoarea aplicației**: 8 culori gata făcute sau orice altă culoare; în tema întunecată fundalul poate fi negru sau „Colorat”. Culorile vin din variabilele CSS `--ac0/1/2` (`packages/core/src/ui/theme/accent.ts`); albastrul Ocean rămâne implicit, neschimbat.
+- **Reparat**: categoriile, ingredientele, extra-urile și numărul maxim de comandă nu se reîncărcau după salvare (tabelele lor nu sunt în publicația Realtime), așa că săgețile de la categorii păreau că nu fac nimic. Acum fiecare scriere anunță local tabela, iar datele se reîncarcă imediat (`services/supabase/changes.ts`).
+- Versiunea se vede permanent jos, în meniul din stânga al Casierului.
+
 ## 1.9.1 (2026-12-28)
 - **Casier › Meniu › Categorie**: fiecare categorie are săgeți sus / jos; ordinea se salvează și este aceeași în „Comandă nouă”. O categorie nouă se adaugă la sfârșit.
 - Build-ul din GitHub Actions (rulat manual) creează acum și o versiune privată (draft) cu `RestoOcean-Casier-<versiune>-Windows.zip`, `RestoOcean-Bucatarie.apk` și `SHA256.txt`, ușor de descărcat de colaboratori.

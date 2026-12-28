@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { supabase } from './client';
+import { onLocalChange } from './changes';
 
 export type Conn = 'online' | 'offline' | 'connecting';
 
@@ -40,7 +41,8 @@ export function useLive<T>(tables: string[], load: () => Promise<T>, deps: unkno
     refetch(); connect();
     const onOnline = () => { refetch(); if (!ch) connect(); };
     window.addEventListener('online', onOnline);
-    return () => { stopped = true; clearTimeout(timer); clearTimeout(debounce); window.removeEventListener('online', onOnline); if (ch) supabase.removeChannel(ch); };
+    const offLocal = onLocalChange(table => { if (tables.includes(table)) schedule(); });   // scriere făcută chiar de această aplicație (și pentru tabelele fără Realtime)
+    return () => { stopped = true; clearTimeout(timer); clearTimeout(debounce); offLocal(); window.removeEventListener('online', onOnline); if (ch) supabase.removeChannel(ch); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tables.join(','), ...deps]);
 

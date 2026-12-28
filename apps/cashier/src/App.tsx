@@ -9,7 +9,7 @@ import { StockScreen } from './screens/StockScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
 import { SetupGuide } from './screens/SetupGuide';
 
-export const APP_VERSION = '1.9.1';
+export const APP_VERSION = '1.9.2';
 export default function App() {
   const s = useSettings();
   return <I18nProvider lang={s.lang}><ThemeApplier /><ToastProvider><SessionProvider appVersion={APP_VERSION}><Gate /></SessionProvider></ToastProvider></I18nProvider>;
@@ -45,7 +45,7 @@ function Main() {
       { id: 'stations', icon: <MonitorCog {...navIcon} />, label: t('nav.stations'), group: t('nav.grp.admin') }, { id: 'history', icon: <TrendingUp {...navIcon} />, label: t('nav.history'), group: t('nav.grp.admin') },
       { id: 'settings', icon: <Settings {...navIcon} />, label: t('nav.settings'), group: t('nav.settings') }];
   return <Shell title={c.cat.restaurant?.name ?? t('app.cashier')} active={tab} onNav={setTab} conn={conn}
-    nav={nav}>
+    nav={nav} arrangeable footer={<div className="px-2 pb-1 pt-0.5 text-xs text-ocean-ink2">{t('app.cashier')} · v{APP_VERSION}</div>}>
     {tab === 'orders' && !o.data && <SkeletonCards n={3} />}
     {tab === 'orders' && o.data && <div className="space-y-3"><SetupGuide c={c} orders={o.data.orders} onGo={setTab} /><OrdersScreen c={c} data={o.data} /></div>}
     {tab === 'new' && <NewOrderScreen c={c} orders={o.data?.orders ?? []} />}
@@ -53,6 +53,6 @@ function Main() {
     {tab === 'stations' && <StationsScreen c={c} />}
     {tab === 'stock' && <StockScreen c={c} />}
     {tab === 'history' && <HistoryScreen c={c} />}
-    {tab.startsWith('settings') && <SettingsScreen kind="cashier" barItems={nav} device={device!} appVersion={APP_VERSION} conn={conn} onRePair={reload} backupData={() => ({ orders: o.data?.orders ?? [], stock: c.cat.stock })} />}
+    {tab.startsWith('settings') && <SettingsScreen kind="cashier" barItems={nav} device={device!} appVersion={APP_VERSION} conn={conn} onRePair={reload} navArrange backupData={() => ({ orders: o.data?.orders ?? [], stock: c.cat.stock })} />}
   </Shell>;
 }

@@ -18,7 +18,7 @@ export function SetupGuide({ c, orders, onGo }: { c: Cat; orders: Order[]; onGo:
       <button className="btn-ghost !min-h-[36px] !px-2.5" aria-label={t('guide.hide')} title={t('guide.hide')} onClick={() => settings.set({ guideHidden: true })}><Icon n="x" /></button></div>
     <Progress value={done} max={steps.length} />
     <div className="space-y-1.5">{steps.map((x, i) => <div key={x.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl p-2 surface">
-      <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold ${x.done ? 'chip-ok' : x === next ? 'text-white' : 'chip'}`} style={x === next ? { background: 'linear-gradient(135deg,#38BDF8,#0284C7)' } : undefined}>{x.done ? <Icon n="check" size={16} /> : i + 1}</span>
+      <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold ${x.done ? 'chip-ok' : x === next ? 'text-white' : 'chip'}`} style={x === next ? { background: 'linear-gradient(135deg, rgb(var(--ac0)), rgb(var(--ac2)))' } : undefined}>{x.done ? <Icon n="check" size={16} /> : i + 1}</span>
       <span className={`min-w-[9rem] flex-1 font-semibold ${x.done ? 'text-ocean-ink2 line-through' : ''}`}>{x.label}</span>
       {x === next && x.btn && <button className="btn-primary !min-h-[40px] !px-4 max-sm:w-full" onClick={() => onGo(x.id)}>{x.btn}</button>}
     </div>)}</div>
