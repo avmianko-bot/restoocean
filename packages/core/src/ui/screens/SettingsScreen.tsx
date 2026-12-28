@@ -1,6 +1,5 @@
 import { Icon } from '../components/Icon';
 import { TONES } from '../../services/tones';
-import { ConsolePassSection } from './ConsoleLock';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Moon, Sun, SunMoon, ArrowUpCircle, ChevronDown, ChevronLeft, ChevronUp, PanelBottom, Plus, X, Bell, CheckCircle2, DatabaseBackup, Download, Info, Link2, Lock, MonitorSmartphone, RefreshCw, RotateCcw, Search, Send, Sparkles } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
@@ -22,7 +21,7 @@ import { LANGS, type Device, type Lang, type Release } from '../../domain/types'
 
 export type Cat = 'bar' | 'display' | 'sound' | 'security' | 'backup' | 'connection' | 'updates' | 'about';
 export interface SettingsProps {
-  kind: 'kitchen' | 'cashier' | 'console'; device: Device; appVersion: string; conn: Conn;
+  kind: 'kitchen' | 'cashier'; device: Device; appVersion: string; conn: Conn;
   backupData?: () => { orders?: unknown; stock?: unknown }; onRePair: () => void;
   /** Dacă e dat, secțiunea e aleasă din meniul lateral (subcategorie) și coloana proprie nu se mai afișează. */
   section?: Cat;
@@ -86,7 +85,7 @@ function Inner({ kind, device, appVersion, conn, backupData, onRePair, section, 
         <button className="btn-soft" onClick={sound.test}><Bell {...IC} /> Test</button>
       </>}
       {cat === 'bar' && barItems && <BarSection items={barItems} />}
-      {cat === 'security' && (kind === 'console' ? <ConsolePassSection /> : <PinSection />)}
+      {cat === 'security' && <PinSection />}
       {cat === 'backup' && <BackupSection device={device} getData={backupData} />}
       {cat === 'connection' && <>
         <div className="h1">{t('set.connection')}</div>

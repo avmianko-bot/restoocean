@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ClipboardList, MonitorCog, Package, PlusCircle, Settings, TrendingUp, UtensilsCrossed } from 'lucide-react';
-import { I18nProvider, PairingScreen, SessionProvider, Shell, Splash, SkeletonCards, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useStockAlerts, useRawStockAlerts, useToast, SettingsScreen, navIcon, sound, notifyOrder, useBackgroundService, type Conn, type NavItem } from '@ro/core';
+import { I18nProvider, PairingScreen, ReconnectBox, SessionProvider, Shell, Splash, SkeletonCards, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useStockAlerts, useRawStockAlerts, useToast, SettingsScreen, navIcon, sound, notifyOrder, useBackgroundService, type Conn, type NavItem } from '@ro/core';
 import { OrdersScreen } from './screens/OrdersScreen';
 import { NewOrderScreen } from './screens/NewOrderScreen';
 import { MenuScreen } from './screens/MenuScreen';
@@ -15,10 +15,11 @@ export default function App() {
   return <I18nProvider lang={s.lang}><ThemeApplier /><ToastProvider><SessionProvider appVersion={APP_VERSION}><Gate /></SessionProvider></ToastProvider></I18nProvider>;
 }
 function Gate() {
-  const { loading, error, device, reload } = useSession();
+  const { loading, error, device, reload } = useSession(); const { t } = useI18n();
   if (loading) return <Splash />;
   if (error && error !== 'config') return <ErrorBox message={error} onRetry={reload} />;
   if (!device) return <PairingScreen role="cashier" onDone={reload} />;
+  if (device.role === 'kitchen') return <ReconnectBox message={t('pair.wrongCashier')} onDone={reload} />;
   return <Main />;
 }
 function Main() {
@@ -47,7 +48,7 @@ function Main() {
     nav={nav}>
     {tab === 'orders' && !o.data && <SkeletonCards n={3} />}
     {tab === 'orders' && o.data && <div className="space-y-3"><SetupGuide c={c} orders={o.data.orders} onGo={setTab} /><OrdersScreen c={c} data={o.data} /></div>}
-    {tab === 'new' && <NewOrderScreen c={c} orders={o.data?.orders ?? []} onSent={() => setTab('orders')} />}
+    {tab === 'new' && <NewOrderScreen c={c} orders={o.data?.orders ?? []} />}
     {tab === 'menu' && <MenuScreen c={c} />}
     {tab === 'stations' && <StationsScreen c={c} />}
     {tab === 'stock' && <StockScreen c={c} />}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChefHat, Package, Settings, TrendingUp } from 'lucide-react';
-import { I18nProvider, PairingScreen, SessionProvider, Shell, Splash, SkeletonCards, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useStockAlerts, useRawStockAlerts, rawForStation, useToast, SettingsScreen, navIcon, sound, notifyOrder, useBackgroundService, type Conn, type NavItem } from '@ro/core';
+import { I18nProvider, PairingScreen, ReconnectBox, SessionProvider, Shell, Splash, SkeletonCards, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useStockAlerts, useRawStockAlerts, rawForStation, useToast, SettingsScreen, navIcon, sound, notifyOrder, useBackgroundService, type Conn, type NavItem } from '@ro/core';
 import { OrdersScreen } from './screens/OrdersScreen';
 import { StockScreen } from './screens/StockScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
@@ -16,7 +16,7 @@ function Gate() {
   if (loading) return <Splash />;
   if (error && error !== 'config') return <ErrorBox message={error} onRetry={reload} />;
   if (!device) return <PairingScreen role="kitchen" onDone={reload} />;
-  if (device.role !== 'kitchen' || !device.station_id) return <ErrorBox message={t('pair.bad')} onRetry={reload} />;
+  if (device.role !== 'kitchen' || !device.station_id) return <ReconnectBox message={t('pair.wrongKitchen')} onDone={reload} />;
   return <Main />;
 }
 function Main() {

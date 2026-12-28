@@ -5,13 +5,19 @@ Fișier: `RestoOcean-Casier-Setup-1.8.1.exe` (doar Windows) · ID pachet: `com.r
 ## Română
 **Comenzi rapide, direct în bucătărie**
 
-Aplicația casierului: iei comenzi pe masă, preparatele ajung automat la stația potrivită (sau o alegi manual), urmărești progresul în timp real, gestionezi meniul, stocul și conectezi tablete noi prin cod QR sau nume și parolă.
+Aplicația casierului: iei comenzi pe masă, preparatele ajung automat la stația potrivită (sau o alegi manual), urmărești progresul în timp real, gestionezi meniul și stocul, adaugi o tabletă de bucătărie cu un singur buton (apare un cod QR de scanat) și păstrezi copii de siguranță.
 
 ### Ce e nou în 1.8.1
+- Doar două aplicații: Casier și Bucătărie. Consola a dispărut; copiile de siguranță și numerele comenzilor sunt acum în Casier › Stații & tablete
+- Conectare simplă: „Adaugă tabletă de bucătărie” alege sau creează stația și arată pe loc codul QR; tableta îl scanează și gata, fără nume și parolă
+- La prima pornire alegi clar: „Restaurant nou” sau „Am deja restaurant” (cu cod de la alt Casier)
+- Comandă nouă: numărul comenzii, codul preparatului și „Către cine” se văd mereu; comanda nu pleacă fără destinatar, iar după trimitere rămâi pe aceeași pagină, gata pentru următoarea
+- Preparat nou în câteva secunde: nume, poză și „Se trimite către”; restul este în „Mai multe opțiuni”, iar „Salvează și adaugă altul” te ține în formular
+- Comandă nouă mai simplă: o atingere adaugă preparatul, creionul deschide opțiunile, masa se alege dintr-un panou care se deschide la nevoie; aspect mai fin (carduri, butoane, numere mari)
 - Casier rămâne doar program Windows: instalator Setup (.exe), într-o fereastră proprie, fără Edge; versiunea Android (APK) a Casierului a fost retrasă
-- Comandă rapidă cu coduri: fiecare preparat are un cod; la „Comandă nouă” tastezi numărul comenzii (1–30), codul și cantitatea, Enter adaugă în listă, iar la final comanda se trimite în bucătărie
+- Comandă rapidă cu coduri: fiecare preparat are un cod; la „Comandă nouă” tastezi numărul comenzii (1–19), codul și cantitatea, Enter adaugă în listă, iar la final comanda se trimite în bucătărie
 - Traducere automată: scrii numele preparatului în limba ta, iar celelalte limbi se completează singure; bucătarul îl vede în limba lui (de ex. chineză), chiar dacă tu lucrezi în slovacă
-- Numerele comenzilor merg acum de la 1 la 30 (se pot schimba din Consolă)
+- Numerele comenzilor merg de la 1 la maximul ales (se schimbă din Stații & tablete)
 - Temă neagră mată (implicită): plată, fără transparență și fără tranziții între ecrane
 - Aspect premium: temă întunecată (sau automată, seara), ecran de pornire cu siglă, animații fine, culori de stare identice peste tot și bară de progres pe fiecare comandă
 - Ghid la prima pornire: 4 pași spre prima comandă (preparate, tabletă de bucătărie, prima comandă)
@@ -24,19 +30,24 @@ Aplicația casierului: iei comenzi pe masă, preparatele ajung automat la stați
 - Meniuri pliabile cu iconițe monocrome, în stil Ocean Glass
 - Comandă nouă fără ospătar: alegi doar masa
 - Stație automată după preparat sau aleasă manual
-- Conectare tablete cu nume și parolă, pe lângă codul QR
 - Iconiță nouă a aplicației
 
 ## Slovenčina
 **Rýchle objednávky priamo do kuchyne**
 
-Aplikácia pre pokladňu: zadávate objednávky podľa stola, jedlá idú automaticky na správnu stanicu (alebo ju vyberiete ručne), sledujete postup v reálnom čase, spravujete menu a zásoby a pripájate nové tablety cez QR kód alebo meno a heslo.
+Aplikácia pre pokladňu: zadávate objednávky podľa stola, jedlá idú automaticky na správnu stanicu (alebo ju vyberiete ručne), sledujete postup v reálnom čase, spravujete menu a zásoby, jedným tlačidlom pridáte kuchynský tablet (zobrazí sa QR kód na naskenovanie) a uchovávate zálohy.
 
 ### Čo je nové v 1.8.1
+- Len dve aplikácie: Pokladňa a Kuchyňa. Konzola zmizla; zálohy a čísla objednávok sú teraz v Pokladňa › Stanice a tablety
+- Jednoduché pripojenie: „Pridať kuchynský tablet“ vyberie alebo vytvorí stanicu a hneď ukáže QR kód; tablet ho naskenuje a hotovo, bez mena a hesla
+- Pri prvom spustení si jasne vyberiete: „Nová reštaurácia“ alebo „Reštaurácia už existuje“ (s kódom z inej pokladne)
+- Nová objednávka: číslo objednávky, kód jedla a „Komu“ sú vždy viditeľné; objednávka bez adresáta neodíde a po odoslaní zostanete na tej istej stránke, pripravení na ďalšiu
+- Nové jedlo za pár sekúnd: názov, fotka a „Posiela sa komu“; ostatné je v „Viac možností“ a „Uložiť a pridať ďalšie“ vás nechá vo formulári
+- Jednoduchšia nová objednávka: jedno ťuknutie pridá jedlo, ceruzka otvorí možnosti, stôl sa vyberá z panela, ktorý sa otvorí podľa potreby; jemnejší vzhľad (karty, tlačidlá, veľké čísla)
 - Pokladňa zostáva len ako program pre Windows: inštalátor Setup (.exe), vlastné okno, bez Edge; verzia pre Android (APK) bola zrušená
-- Rýchla objednávka s kódmi: každé jedlo má kód; v „Nová objednávka“ zadáte číslo objednávky (1–30), kód a množstvo, Enter pridá do zoznamu a na konci objednávku pošlete do kuchyne
+- Rýchla objednávka s kódmi: každé jedlo má kód; v „Nová objednávka“ zadáte číslo objednávky (1–19), kód a množstvo, Enter pridá do zoznamu a na konci objednávku pošlete do kuchyne
 - Automatický preklad: názov jedla napíšete vo svojom jazyku a ostatné jazyky sa doplnia samy; kuchár ho vidí vo svojom jazyku (napr. po čínsky), aj keď vy pracujete po slovensky
-- Čísla objednávok idú teraz od 1 do 30 (možno zmeniť v Konzole)
+- Čísla objednávok idú od 1 po zvolené maximum (mení sa v Stanice a tablety)
 - Matná čierna téma (predvolená): plochá, bez priehľadnosti a prechodov medzi obrazovkami
 - Prémiový vzhľad: tmavý motív (aj automatický večer), úvodná obrazovka s logom, jemné animácie, jednotné farby stavov a ukazovateľ priebehu pri každej objednávke
 - Sprievodca pri prvom spustení: 4 kroky k prvej objednávke (jedlá, kuchynský tablet, prvá objednávka)
@@ -49,19 +60,24 @@ Aplikácia pre pokladňu: zadávate objednávky podľa stola, jedlá idú automa
 - Skladacie ponuky s monochromatickými ikonami v štýle Ocean Glass
 - Nová objednávka bez čašníka: vyberiete len stôl
 - Stanica automaticky podľa jedla alebo ručne
-- Pripojenie tabletov menom a heslom popri QR kóde
 - Nová ikona aplikácie
 
 ## 简体中文
 **快速下单,直达厨房**
 
-收银员应用:按桌号下单,菜品自动送到对应工位(也可手动选择),实时查看进度,管理菜单和库存,并可通过二维码或用户名密码连接新平板。
+收银员应用:按桌号下单,菜品自动送到对应工位(也可手动选择),实时查看进度,管理菜单和库存,一键添加厨房平板(显示二维码供扫描),并保留备份。
 
 ### 新增内容 · 1.8.1
+- 只剩两个应用:收银台和厨房。控制台已取消;备份和订单编号现在位于 收银台 › 工位与平板
+- 连接更简单:“添加厨房平板”选择或新建工位并立即显示二维码;平板扫码即可,无需用户名和密码
+- 首次启动时清楚选择:“新餐厅”或“已有餐厅”(使用另一台收银机的代码)
+- 新订单:订单号、菜品代码和“发给谁”始终可见;未选发送对象不会发出,发送后停留在同一页面,随时下一单
+- 几秒钟添加新菜品:名称、照片和“发送给”;其余在“更多选项”中,“保存并继续添加”让你留在表单里
+- 更简洁的新订单:点一下即可添加菜品,铅笔图标打开选项,桌号在需要时弹出选择;外观更精致(卡片、按钮、大号数字)
 - 收银应用仅保留 Windows 版:Setup 安装程序(.exe),独立窗口运行,不使用 Edge;已取消 Android 版(APK)
-- 代码快速下单:每道菜都有代码;在“新订单”中依次输入订单号(1–30)、菜品代码和数量,回车加入清单,完成后发送到厨房
+- 代码快速下单:每道菜都有代码;在“新订单”中依次输入订单号(1–19)、菜品代码和数量,回车加入清单,完成后发送到厨房
 - 自动翻译:用自己的语言输入菜名,其他语言自动补全;即使你使用斯洛伐克语,厨师看到的也是自己语言(如中文)的名称
-- 订单编号现为 1–30(可在控制台中修改)
+- 订单编号从 1 到所设最大值(可在“工位与平板”中修改)
 - 哑光黑主题(默认):扁平风格,无透明效果,界面切换无过渡动画
 - 高级外观:深色主题(含傍晚自动切换)、带标志的启动画面、细腻动画、统一的状态颜色,每个订单都有进度条
 - 首次使用向导:4 步到第一份订单(菜品、厨房平板、发送订单)
@@ -74,5 +90,4 @@ Aplikácia pre pokladňu: zadávate objednávky podľa stola, jedlá idú automa
 - 可折叠菜单,单色线条图标,Ocean Glass 风格
 - 新订单不再需要服务员,只需选择桌号
 - 按菜品自动分配工位,或手动选择
-- 除二维码外,支持用户名和密码连接平板
 - 全新应用图标

@@ -74,8 +74,8 @@ export function Toggle({ checked, onChange, label, hint }: { checked: boolean; o
     <span className={`relative h-7 w-12 shrink-0 rounded-full transition ${checked ? 'bg-ocean-500' : 'bg-ocean-200'}`}><span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition ${checked ? 'left-5' : 'left-0.5'}`} /></span>
   </button>;
 }
-export function Segmented<T extends string>({ value, options, onChange }: { value: T; options: { id: T; label: ReactNode }[]; onChange: (v: T) => void }) {
-  return <div className="seg inline-flex max-w-full flex-wrap rounded-xl p-1">{options.map(o => <button key={o.id} type="button" onClick={() => onChange(o.id)} className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2 font-semibold ${value === o.id ? 'seg-on' : 'text-ocean-ink2'}`} style={{ minHeight: 40 }}>{o.label}</button>)}</div>;
+export function Segmented<T extends string>({ value, options, onChange, compact }: { value: T; options: { id: T; label: ReactNode }[]; onChange: (v: T) => void; /** butoane mai înguste, ca să încapă pe un rând pe telefon */ compact?: boolean }) {
+  return <div className="seg inline-flex max-w-full flex-wrap rounded-xl p-1">{options.map(o => <button key={o.id} type="button" onClick={() => onChange(o.id)} className={`inline-flex items-center justify-center gap-1.5 rounded-lg ${compact ? 'px-3' : 'px-4'} py-2 font-semibold ${value === o.id ? 'seg-on' : 'text-ocean-ink2'}`} style={{ minHeight: 40 }}>{o.label}</button>)}</div>;
 }
 export function Modal({ title, onClose, children, wide, footer }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean; /** zonă fixă jos (ex. butonul principal), care rămâne vizibilă când conținutul derulează */ footer?: ReactNode }) {
   return <div className="fixed inset-0 z-40 flex items-center justify-center p-4" style={{ background: 'var(--scrim)' }} onClick={onClose}>

@@ -23,14 +23,16 @@ export function useLive<T>(tables: string[], load: () => Promise<T>, deps: unkno
     const schedule = () => { clearTimeout(debounce); debounce = setTimeout(refetch, 120); };
     const connect = () => {
       if (stopped) return;
+      clearTimeout(timer);
       setConn('connecting');
-      ch = supabase.channel(`live-${tables.join('-')}-${Math.random().toString(36).slice(2, 7)}`);
-      for (const t of tables) ch.on('postgres_changes', { event: '*', schema: 'public', table: t }, schedule);
-      ch.subscribe(status => {
-        if (stopped) return;
+      const mine = supabase.channel(`live-${tables.join('-')}-${Math.random().toString(36).slice(2, 7)}`); ch = mine;
+      for (const t of tables) mine.on('postgres_changes', { event: '*', schema: 'public', table: t }, schedule);
+      mine.subscribe(status => {
+        // Semnal de la un canal deja închis (removeChannel declanșează „CLOSED” imediat, fără rețea): îl ignorăm, altfel apelul se repetă la nesfârșit.
+        if (stopped || ch !== mine) return;
         if (status === 'SUBSCRIBED') { setConn('online'); retry = 0; refetch(); }
         else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
-          setConn('offline'); if (ch) supabase.removeChannel(ch); ch = null;
+          setConn('offline'); ch = null; supabase.removeChannel(mine);
           clearTimeout(timer); timer = setTimeout(connect, Math.min(15000, 1000 * 2 ** retry++));
         }
       });

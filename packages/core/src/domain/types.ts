@@ -26,7 +26,7 @@ export interface StockRow { menu_item_id: string; restaurant_id: string; qty: nu
 export interface StockItem { id: string; restaurant_id: string; names: Names; unit: string; qty: number; low_threshold: number; updated_at: string }
 export interface ItemStock { menu_item_id: string; stock_item_id: string; qty_per_portion: number }
 export interface Backup { id: string; restaurant_id: string; device_id: string; station_id: string | null; device_name: string | null; payload: any; status: 'received' | 'restored' | 'archived'; created_at: string }
-export interface Release { id: string; restaurant_id: string; target_app: 'kitchen' | 'cashier' | 'console'; version: string; notes: string | null; storage_path: string; sha256: string | null; size_bytes: number | null; install_mode: 'device_setting' | 'force' | 'scheduled'; scheduled_at: string | null; published: boolean; created_at: string }
+export interface Release { id: string; restaurant_id: string; target_app: 'kitchen' | 'cashier'; version: string; notes: string | null; storage_path: string; sha256: string | null; size_bytes: number | null; install_mode: 'device_setting' | 'force' | 'scheduled'; scheduled_at: string | null; published: boolean; created_at: string }
 export interface UpdateStatus { release_id: string; device_id: string; state: 'pending' | 'downloading' | 'ready' | 'installed' | 'failed'; progress: number | null; updated_at: string }
 export interface DeviceSettings { device_id: string; update_mode: 'manual' | 'auto'; settings: any }
 

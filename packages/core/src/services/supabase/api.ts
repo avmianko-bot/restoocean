@@ -9,10 +9,6 @@ export const api = {
     return ok(await supabase.from('ro_devices').select('*').eq('id', u.user.id).maybeSingle()) as Device | null; },
   async createRestaurant(name: string, role: 'cashier' | 'admin', lang: Lang) { return ok(await supabase.rpc('ro_create_restaurant', { p_name: name, p_role: role, p_lang: lang })) as string; },
   async createPairing(role: 'kitchen' | 'cashier' | 'admin' = 'kitchen', station: string | null = null) { return ok(await supabase.rpc('ro_create_pairing', { p_role: role, p_station: station })) as string; },
-  async login(user: string, pass: string, lang: Lang, platform: string) { return ok(await supabase.rpc('ro_login', { p_user: user, p_pass: pass, p_lang: lang, p_platform: platform })) as string; },
-  async createLogin(user: string, pass: string, role: 'kitchen' | 'cashier' | 'admin', station: string | null) { return ok(await supabase.rpc('ro_create_login', { p_user: user, p_pass: pass, p_role: role, p_station: station })) as string; },
-  async listLogins() { return (ok(await supabase.rpc('ro_list_logins')) ?? []) as { id: string; username: string; role: string; station_id: string | null; created_at: string }[]; },
-  async deleteLogin(id: string) { ok(await supabase.rpc('ro_delete_login', { p_id: id })); },
   async claimPairing(code: string, name: string | null, lang: Lang, platform: string) { return ok(await supabase.rpc('ro_claim_pairing', { p_code: code, p_name: name, p_lang: lang, p_platform: platform })) as string; },
   async touchDevice(id: string, patch: Partial<Pick<Device, 'lang' | 'app_version' | 'name'>>) { ok(await supabase.from('ro_devices').update({ ...patch, last_seen: new Date().toISOString() }).eq('id', id)); },
   async renameDevice(id: string, name: string) { ok(await supabase.from('ro_devices').update({ name }).eq('id', id)); },
@@ -67,6 +63,10 @@ export const api = {
   },
   async adjustStockItem(id: string, qty: number) { ok(await supabase.from('ro_stock_items').update({ qty: Math.max(0, qty), updated_at: new Date().toISOString() }).eq('id', id)); },
   async patchStation(id: string, patch: Partial<Station>) { ok(await supabase.from('ro_stations').update(patch).eq('id', id)); },
+  /** Stație nouă (numele ei e și „către cine” se trimit preparatele); `sort` = după ultima. */
+  async createStation(name: string, restaurant_id: string, sort: number): Promise<Station> { return ok(await supabase.from('ro_stations').insert({ restaurant_id, name, sort }).select().single()) as Station; },
+  /** Preparatele alese merg de acum către această stație (null = fără stație). */
+  async setMenuStation(ids: string[], station_id: string | null) { if (ids.length) ok(await supabase.from('ro_menu_items').update({ station_id, updated_at: new Date().toISOString() }).in('id', ids)); },
 
   // ---- backup ----
   async sendBackup(device: Device, payload: unknown) { ok(await supabase.from('ro_backups').insert({ restaurant_id: device.restaurant_id, device_id: device.id, station_id: device.station_id, device_name: device.name, payload })); },

@@ -5,9 +5,9 @@ import { Icon, api, Card, Field, Modal, Segmented, haptic, nextOrderNumber, useI
 import { QuickEntry } from './QuickEntry';
 type Cat = ReturnType<typeof useCatalog>;
 interface Line extends NewOrderLine { key: number }
-export function NewOrderScreen({ c, orders, onSent }: { c: Cat; orders: Order[]; onSent: () => void }) {
+export function NewOrderScreen({ c, orders }: { c: Cat; orders: Order[] }) {
   const { t, lang } = useI18n(); const toast = useToast(); const { device } = useSession();
-  const max = c.cat.restaurant?.order_number_max ?? 30;
+  const max = c.cat.restaurant?.order_number_max ?? 19;
   const used = orders.map(o => o.number);
   const last = orders.length ? orders[orders.length - 1].number : 0;
   const auto = nextOrderNumber(used, max, Number(localStorage.getItem('ro-last-number') ?? last));
@@ -15,7 +15,11 @@ export function NewOrderScreen({ c, orders, onSent }: { c: Cat; orders: Order[];
   const [table, setTable] = useState('');
   const [lines, setLines] = useState<Line[]>([]); const [edit, setEdit] = useState<MenuItem | null>(null); const [busy, setBusy] = useState(false);
   const [catFilter, setCatFilter] = useState<string>('all'); const phone = useIsPhone(); const [pane, setPane] = useState<'menu' | 'cart'>('menu');
-  const [tableOpen, setTableOpen] = useState(false); const [quickOpen, setQuickOpen] = useState(() => !phone);
+  const [tableOpen, setTableOpen] = useState(false); const [quickOpen, setQuickOpen] = useState(() => !phone); const [round, setRound] = useState(0); // crește după fiecare trimitere: introducerea rapidă pornește curată, cu cursorul pe număr
+  // „Către cine” se trimite fiecare preparat: stația lui, cea aleasă acum, sau singura stație din restaurant (niciodată „fără stație”)
+  const stations = c.cat.stations; const sole = stations.length === 1 ? stations[0] : null; const [chosen, setChosen] = useState<Record<string, string>>({});
+  const destOf = (menuId: string, lineStation?: string) => lineStation ?? c.menuById.get(menuId)?.station_id ?? chosen[menuId] ?? sole?.id ?? null;
+  const destName = (id: string | null) => stations.find(s => s.id === id)?.name;
   const items = useMemo(() => c.cat.menu.filter(m => m.active && (catFilter === 'all' || m.category_id === catFilter)).sort((a, b) => (a.code ?? 1e9) - (b.code ?? 1e9) || a.sort - b.sort), [c.cat.menu, catFilter]);
   const kitchenLangs = [...new Set(c.cat.devices.filter(d => d.role === 'kitchen').map(d => d.lang))].filter(l => l !== lang) as Lang[];   // limbile în care bucătăria vede preparatele
   const seq = useRef(0); const listRef = useRef<HTMLDivElement>(null);
@@ -32,9 +36,18 @@ export function NewOrderScreen({ c, orders, onSent }: { c: Cat; orders: Order[];
 
   async function send() {
     if (!lines.length) return toast(t('order.empty'), 'warn'); if (!number) return toast(t('order.allBusy'), 'warn');
+    const missing = lines.find(l => !destOf(l.menu_item_id, l.station_id));
+    if (missing) { haptic.warn(); return toast(t('order.pickTargetFor', { name: pick(c.menuById.get(missing.menu_item_id)?.names, lang) }), 'warn'); }
     setBusy(true);
-    try { await api.createOrder(number, table, '', lines.map(({ key, ...l }) => l)); localStorage.setItem('ro-last-number', String(number)); haptic.success(); toast(`#${number} → ${t('order.send')}`, 'ok'); setLines([]); setTable(''); setSel({ n: null, bad: false }); onSent(); }
-    catch (e: any) { toast(/duplicate|unique/i.test(e.message) ? t('order.number.busy') : e.message, 'warn'); } finally { setBusy(false); }
+    try {
+      const payload = lines.map(({ key, ...l }) => ({ ...l, station_id: l.station_id ?? (c.menuById.get(l.menu_item_id)?.station_id ? undefined : destOf(l.menu_item_id) ?? undefined) }));
+      await api.createOrder(number, table, '', payload);
+      const who = [...new Set(lines.map(l => destName(destOf(l.menu_item_id, l.station_id))).filter(Boolean))].join(', ');
+      const learn = new Map<string, string[]>(); lines.forEach(l => { const d = destOf(l.menu_item_id, l.station_id); if (d && !c.menuById.get(l.menu_item_id)?.station_id) learn.set(d, [...new Set([...(learn.get(d) ?? []), l.menu_item_id])]); });
+      learn.forEach((ids, d) => { api.setMenuStation(ids, d).catch(() => {}); });   // preparatul ține minte către cine merge
+      localStorage.setItem('ro-last-number', String(number)); haptic.success(); toast(t('order.sentTo', { n: number, who }), 'ok');
+      setLines([]); setTable(''); setSel({ n: null, bad: false }); setChosen({}); setPane('menu'); setRound(r => r + 1);
+    } catch (e: any) { toast(/duplicate|unique/i.test(e.message) ? t('order.number.busy') : e.message, 'warn'); } finally { setBusy(false); }
   }
   void device;
   const count = lines.reduce((a, l) => a + l.qty, 0);
@@ -59,16 +72,17 @@ export function NewOrderScreen({ c, orders, onSent }: { c: Cat; orders: Order[];
       <div className="shrink-0">
         <button className="flex min-h-[44px] w-full items-center justify-between rounded-2xl px-3.5 text-left font-semibold surface" onClick={() => setQuickOpen(o => !o)} aria-expanded={quickOpen}>
           <span className="flex items-center gap-2"><Keyboard size={18} strokeWidth={1.75} /> {t('order.fast.title')}</span><ChevronDown size={18} strokeWidth={2} className={`transition-transform ${quickOpen ? 'rotate-180' : ''}`} /></button>
-        <div className={quickOpen ? 'mt-2' : 'hidden'}><QuickEntry menu={c.cat.menu} max={max} used={used} auto={auto} number={number} onNumber={(n, bad) => setSel({ n, bad })} onAdd={addQuick} onSend={send} lineCount={lines.length}
-          level={m => dishLevel(m.id, c.cat.stock, c.cat.stockItems, c.cat.itemStock)} stationName={m => c.cat.stations.find(x => x.id === m.station_id)?.name} autoFocus={!phone && !Capacitor.isNativePlatform()} /></div></div>
+        <div className={quickOpen ? 'mt-2' : 'hidden'}><QuickEntry key={round} menu={c.cat.menu} max={max} used={used} auto={auto} number={number} onNumber={(n, bad) => setSel({ n, bad })} onAdd={addQuick} onSend={send} lineCount={lines.length}
+          level={m => dishLevel(m.id, c.cat.stock, c.cat.stockItems, c.cat.itemStock)} stationName={m => destName(destOf(m.id))} autoFocus={!phone && !Capacitor.isNativePlatform()} /></div></div>
       {!number && !sel.bad && <div className="chip chip-warn">{t('order.allBusy')}</div>}
       <div ref={listRef} className="space-y-2 md:min-h-[96px] md:flex-1 md:overflow-auto">{!lines.length && <div className="flex h-full min-h-[96px] items-center justify-center px-4 text-center text-ocean-ink2">{t('order.pickDishes')}</div>}{[...lines].reverse().map(l => { const m = c.menuById.get(l.menu_item_id);
         const mods = [...l.removed_ingredient_ids.map(i => `${t('order.without')} ${pick(c.ingById.get(i)?.names, lang)}`), ...l.removed_group_ids.map(i => `${t('order.without')} ${pick(c.groupById.get(i)?.names, lang)}`), ...l.extra_ids.map(i => `+ ${pick(c.extraById.get(i)?.names, lang)}`), l.free_note].filter(Boolean).join(' · ');
         return <div key={l.key} className="card-in flex items-start justify-between gap-3 rounded-2xl p-3 surface"><div className="min-w-0 flex-1">
             <div className="font-bold leading-tight">{pick(m?.names, lang)}{m?.code != null && <span className="chip ml-2 !px-2 !py-0 !text-xs !font-bold align-middle">#{m.code}</span>}</div>
-            <div className="mt-0.5 flex flex-wrap items-center gap-x-3 text-sm"><span className="font-semibold text-ocean-700">→ {c.cat.stations.find(x => x.id === (l.station_id ?? m?.station_id))?.name ?? t('order.noStation')}</span>
+            <div className="mt-0.5 flex flex-wrap items-center gap-x-3 text-sm"><span className="font-semibold text-ocean-700">→ {destName(destOf(l.menu_item_id, l.station_id)) ?? t('order.noStation')}</span>
               {m && kitchenLangs.map(k => <span key={k} className="text-ocean-ink2" title={t('menu.kitchenSees')}>{LANG_FLAGS[k]} {pick({ [k]: m.names[k] } as any, k)}</span>)}</div>
-            {mods && <div className="text-sm text-ocean-ink2">{mods}</div>}</div>
+            {mods && <div className="text-sm text-ocean-ink2">{mods}</div>}
+            {!destOf(l.menu_item_id, l.station_id) && <div className="mt-1.5 flex flex-wrap items-center gap-1.5"><span className="chip chip-bad">{t('order.pickTarget')}</span>{stations.map(s => <button key={s.id} className="chip !px-3 !py-1.5 !text-base active:scale-95" onClick={() => { haptic.tap(); setChosen(ch => ({ ...ch, [l.menu_item_id]: s.id })); }}>{s.name}</button>)}</div>}</div>
           <div className="stepper"><button aria-label={l.qty === 1 ? t('order.removeLine') : '−'} onClick={() => bump(l.key, -1)}>{l.qty === 1 ? <Trash2 size={18} strokeWidth={1.75} className="text-bad" /> : <Minus size={18} strokeWidth={2} />}</button><b>{l.qty}</b><button aria-label="+" onClick={() => bump(l.key, 1)}><Plus size={18} strokeWidth={2} /></button></div></div>; })}</div>
       <div className="relative shrink-0">
         <button className="flex min-h-[48px] w-full items-center justify-between rounded-2xl px-3.5 text-left font-semibold surface" onClick={() => setTableOpen(o => !o)} aria-expanded={tableOpen}>

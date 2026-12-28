@@ -5,9 +5,12 @@ Fișier: `RestoOcean-Bucatarie.apk` · ID pachet: `com.restoocean.bucatarie`
 ## Română
 **Comenzile stației tale, clare și la timp**
 
-Aplicația bucătăriei: vezi pe tabletă doar comenzile stației tale, cu fără/extra și cronometru, marchezi preparatele „gata", urmărești stocul și istoricul. Funcționează în română, slovacă și chineză.
+Aplicația bucătăriei: vezi pe tabletă doar comenzile stației tale, cu fără/extra și cronometru, marchezi preparatele „gata", urmărești stocul și istoricul. Se conectează doar scanând un cod QR din Casier. Funcționează în română, slovacă și chineză.
 
 ### Ce e nou în 1.8.1
+- Conectare doar prin cod QR: apeși „Scanează codul QR” și îndrepți camera spre codul din Casier; nu mai există nume și parolă
+- Dacă tableta a fost conectată greșit, apare un ecran clar cu butonul „Conectează din nou”; un cod care nu este de bucătărie este refuzat
+- Comenzi mai clare: carduri aliniate, butonul „Gata” mereu jos pe card, celelalte stații într-o secțiune discretă; aspect mai fin
 - Preparatele apar mereu în limba tabletei (de ex. chineză), tradusă automat din meniul casierului, indiferent în ce limbă lucrează casierul
 - Temă neagră mată (implicită), cu efectul transparent și tranzițiile între ecrane
 - Aspect premium: temă întunecată (sau automată, seara), ecran de pornire cu siglă, carduri care apar fin, culori de stare unice și bară de progres pe preparatele comenzii
@@ -23,16 +26,18 @@ Aplicația bucătăriei: vezi pe tabletă doar comenzile stației tale, cu făr�
 - Alertă de stoc scăzut pentru stația care face preparatul
 - Se adaptează automat: format telefon pe telefon, format tabletă pe tabletă
 - Meniuri pliabile cu iconițe monocrome, în stil Ocean Glass
-- Conectare cu nume și parolă, pe lângă codul QR
 - Comenzile nu mai afișează numele ospătarului
 - Iconiță nouă a aplicației
 
 ## Slovenčina
 **Objednávky vašej stanice, prehľadne a načas**
 
-Aplikácia pre kuchyňu: na tablete vidíte len objednávky svojej stanice s „bez/extra" a časovačom, označujete jedlá ako hotové, sledujete zásoby a históriu. Funguje v rumunčine, slovenčine a čínštine.
+Aplikácia pre kuchyňu: na tablete vidíte len objednávky svojej stanice s „bez/extra" a časovačom, označujete jedlá ako hotové, sledujete zásoby a históriu. Pripája sa len naskenovaním QR kódu z pokladne. Funguje v rumunčine, slovenčine a čínštine.
 
 ### Čo je nové v 1.8.1
+- Pripojenie len cez QR kód: stlačíte „Skenovať QR kód“ a namierite kameru na kód z pokladne; meno a heslo už neexistujú
+- Ak bol tablet pripojený nesprávne, zobrazí sa jasná obrazovka s tlačidlom „Pripojiť znova“; kód, ktorý nie je kuchynský, sa odmietne
+- Prehľadnejšie objednávky: zarovnané karty, tlačidlo „Hotovo“ vždy dole na karte, ostatné stanice v nenápadnej sekcii; jemnejší vzhľad
 - Jedlá sa vždy zobrazujú v jazyku tabletu (napr. po čínsky), automaticky preložené z menu pokladníka, nech pokladník pracuje v akomkoľvek jazyku
 - Matná čierna téma (predvolená) s priehľadným efektom a prechodmi medzi obrazovkami
 - Prémiový vzhľad: tmavý motív (aj automatický večer), úvodná obrazovka s logom, jemne sa objavujúce karty, jednotné farby stavov a ukazovateľ priebehu jedál v objednávke
@@ -48,16 +53,18 @@ Aplikácia pre kuchyňu: na tablete vidíte len objednávky svojej stanice s „
 - Upozornenie na nízke zásoby pre stanicu, ktorá jedlo pripravuje
 - Automatické prispôsobenie: rozloženie pre telefón na telefóne, pre tablet na tablete
 - Skladacie ponuky s monochromatickými ikonami v štýle Ocean Glass
-- Prihlásenie menom a heslom popri QR kóde
 - Objednávky už nezobrazujú meno čašníka
 - Nová ikona aplikácie
 
 ## 简体中文
 **您工位的订单,清晰及时**
 
-厨房应用:平板上只显示本工位的订单(含“不要/加料”和计时),可标记完成,查看库存和历史。支持罗马尼亚语、斯洛伐克语和中文。
+厨房应用:平板上只显示本工位的订单(含“不要/加料”和计时),可标记完成,查看库存和历史。只需扫描收银台的二维码即可连接。支持罗马尼亚语、斯洛伐克语和中文。
 
 ### 新增内容 · 1.8.1
+- 仅通过二维码连接:点“扫描二维码”,用相机对准收银台上的码;不再需要用户名和密码
+- 若平板连接有误,会显示清晰的“重新连接”界面;非厨房代码将被拒绝
+- 订单更清晰:卡片对齐,“完成”按钮固定在卡片底部,其他工位收进低调的区域;外观更精致
 - 菜品始终以平板的语言显示(如中文),由收银员的菜单自动翻译,无论收银员使用哪种语言
 - 哑光黑主题(默认),保留透明效果和界面切换过渡
 - 高级外观:深色主题(含傍晚自动切换)、带标志的启动画面、卡片柔和出现、统一的状态颜色,订单菜品带进度条
@@ -73,6 +80,5 @@ Aplikácia pre kuchyňu: na tablete vidíte len objednávky svojej stanice s „
 - 库存不足时提醒负责该菜品的工位
 - 自动适配:手机显示手机布局,平板显示平板布局
 - 可折叠菜单,单色线条图标,Ocean Glass 风格
-- 除二维码外,支持用户名和密码登录
 - 订单不再显示服务员姓名
 - 全新应用图标

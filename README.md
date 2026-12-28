@@ -1,13 +1,16 @@
-# RestoOcean — Casier · Bucătărie · Consolă PC (Supabase)
+# RestoOcean — Casier · Bucătărie (Supabase)
 
-Monorepo: `packages/core` (domain, i18n ro/sk/zh-CN, services/supabase, tema Ocean Glass, Setări, împerechere) +
-`apps/cashier` (Electron `.exe`, doar Windows), `apps/kitchen` (APK Android), `apps/console` (Electron `.exe`); programele Windows rulează în fereastră nativă, fără Edge.
+Două aplicații: **Casier** (program Windows) și **Bucătărie** (tabletă / telefon Android).
 
-Backend-ul (20 tabele `ro_`, funcții, RLS, Realtime, bucket-uri `ro-media` și `ro-releases`) este deja aplicat în proiectul Supabase.
+Monorepo: `packages/core` (domain, i18n ro/sk/zh-CN, services/supabase, tema Ocean Glass, Setări, conectare) +
+`apps/cashier` (Electron `.exe`, doar Windows, în fereastră nativă, fără Edge), `apps/kitchen` (APK Android).
+
+Backend-ul (tabele `ro_`, funcții, RLS, Realtime, bucket-uri `ro-media` și `ro-releases`) este deja aplicat în proiectul Supabase.
 URL-ul și cheia publică sunt deja în `apps/*/.env` (cheia „publishable” este publică prin design; securitatea e în RLS).
 
 ## 0. O singură setare în panoul Supabase (nu se poate face din cod)
-**Authentication → Sign In / Providers → „Allow anonymous sign-ins” = ON.** Tabletele se autentifică anonim, iar codul QR le leagă de restaurant.
+**Authentication → Sign In / Providers → „Allow anonymous sign-ins” = ON.** Dispozitivele se autentifică anonim, iar codul QR le leagă de restaurant.
+Pe planul gratuit Supabase, proiectul se oprește singur după o perioadă fără activitate (apare „Failed to fetch”): îl repornești din panou (Restore project).
 
 ## 1. Cerințe pe calculatorul tău Windows
 - Node.js 24 LTS sau mai nou (cerut de Capacitor 9), Git opțional
@@ -21,7 +24,6 @@ npm run typecheck
 
 ## 2. Rulare locală (dezvoltare)
 ```
-npm run dev:console     # fereastra Electron nativă
 npm run dev:cashier:desktop  # Casier în fereastra Electron nativă
 npm run dev:cashier     # în browser, doar pentru test (http://localhost:5171)
 npm run dev:kitchen     # http://localhost:5172
@@ -29,37 +31,39 @@ npm run dev:kitchen     # http://localhost:5172
 
 ## 3. Construire installer `.exe` (Windows)
 ```
-npm run exe:console
 npm run exe:cashier
 ```
-Rezultat: `apps/console/release/RestoOcean-Consola-Setup-<versiune>.exe` și `apps/cashier/release/RestoOcean-Casier-Setup-<versiune>.exe` (NSIS, aplicații desktop native Electron). Noul Setup se instalează peste cel vechi.
+Rezultat: `apps/cashier/release/RestoOcean-Casier-Setup-<versiune>.exe` (NSIS, aplicație desktop nativă Electron). Noul Setup se instalează peste cel vechi.
 
 ## 4. Construire `.apk` (doar Bucătărie)
 ```
 npm run apk:kitchen     # -> release/RestoOcean-Bucatarie.apk
 ```
-**Casierul nu mai are APK**: rulează doar ca program Windows (`RestoOcean-Casier-Setup-<versiune>.exe`, vezi secțiunea 3). Consola la fel.
+**Casierul nu are APK**: rulează doar ca program Windows (`RestoOcean-Casier-Setup-<versiune>.exe`, vezi secțiunea 3).
 Prima rulare adaugă platforma Android (`cap add android`). Pe tabletă: permite „Instalare din surse necunoscute”.
 Pentru `AndroidManifest.xml` adaugă (o singură dată, după `cap add android`): `<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>`
-(necesar ca actualizările APK din Setări → Actualizări să poată porni instalatorul) și `<uses-permission android:name="android.permission.CAMERA"/>`.
-Bucătărie: instalează `RestoOcean-Bucatarie.apk` pe 2, 3 sau mai multe tablete; fiecare se împerechează separat.
+(necesar ca actualizările APK din Setări → Actualizări să poată porni instalatorul) și `<uses-permission android:name="android.permission.CAMERA"/>` (necesar pentru scanarea codului QR).
+Bucătărie: instalează `RestoOcean-Bucatarie.apk` pe 2, 3 sau mai multe tablete; fiecare se conectează separat, scanând un cod QR.
 
-## 5. Prima pornire (împerechere)
-1. Pornești **Consola PC** → „Creează restaurantul” (rol admin). Sau pornești **Casier** → „Creează restaurantul”.
-2. În **Casier → Stații & tablete → „Cod nou pentru o tabletă”** apare un cod QR (+ cod text, valabil 10 minute). Pe tableta de bucătărie: scanezi QR-ul sau scrii codul, dai numele stației (ex. „Bucătar”).
-3. Pentru Consola PC pe un restaurant existent: în Casier apasă „Consolă” (cod cu rol admin) și introdu-l în Consolă la „Am un cod”.
-4. În Casier: Meniu & poze → ingrediente, categorii, extra, preparate (**cod produs** unic 1–9999, nume în 3 limbi obligatoriu — le scrii în limba ta și celelalte se traduc automat —, poză opțională, stație, timp). Salvarea ajunge imediat pe toate tabletele (Realtime).
+## 5. Prima pornire (conectare)
+Nu există conturi cu nume și parolă: totul se conectează cu **cod QR** sau cu un cod scris (valabil 10 minute, de unică folosință).
+1. Pornești **Casier** (Windows) și alegi **„Restaurant nou”** → scrii numele restaurantului.
+2. În **Casier → Stații & tablete → „Adaugă tabletă de bucătărie”**: alegi stația tabletei (sau creezi una nouă și bifezi preparatele ei) și apare pe loc codul QR. Pe tabletă deschizi **Bucătărie** și apeși **„Scanează codul QR”**; când se conectează, Casierul afișează „Tableta s-a conectat!”. Dacă camera nu merge: „Camera nu merge? Scrie codul”.
+3. Un al doilea Casier (alt calculator): în Casier → Stații & tablete → „Alt Casier” apare un cod; pe celălalt calculator, la prima pornire alegi **„Am deja restaurant”** și scrii codul.
+4. În Casier: Meniu & poze → preparate (**cod produs** unic 1–9999, nume în 3 limbi — îl scrii în limba ta și celelalte se traduc automat —, poză opțională și **„Se trimite către”**, adică stația care îl face), ingrediente, categorii, extra. Salvarea ajunge imediat pe toate tabletele (Realtime). „Salvează și adaugă altul” ține formularul deschis pentru preparatul următor.
+5. Dacă un dispozitiv a fost conectat greșit (de ex. un cod de Casier scanat în Bucătărie), aplicația arată „Dispozitiv conectat greșit” cu butonul „Conectează din nou”.
 
-## 6. Actualizări prin ZIP (Consola PC → Actualizări)
-ZIP-ul conține `manifest.json` și `.apk`-ul:
-```json
-{ "app": "kitchen", "version": "1.0.1", "notes": "Ce s-a schimbat", "apk": "RestoOcean-Bucatarie.apk" }
-```
-(`app` = `kitchen`; Casierul și Consola, fiind programe Windows, se actualizează cu noul Setup `.exe`.) Tragi ZIP-ul în fereastră → verificare (sha256) → alegi tabletele → „Publică”.
-Pe tabletă, **Setări → Actualizări**: *Manual* (notificare, instalezi când vrei) sau *Automat* (se descarcă singur; instalarea cere o atingere — cerință Android, în afară de modul kiosk/device owner).
-Înainte de fiecare APK nou: crește `APP_VERSION` în `apps/<app>/src/App.tsx` și `versionCode`/`versionName` în `android/app/build.gradle`.
+Conturile vechi cu nume și parolă (tabelul `ro_logins`, funcția `ro_login`) nu mai sunt folosite de aplicații; rămân în baza de date până le ștergi tu din Supabase.
 
-## 7. Cum merge numărul comenzii (1–30), codurile și stațiile
-**Comandă rapidă de la tastatură** (Casier → Comandă nouă): tastezi **nr. comandă (1–30) → cod produs → cantitate → Enter**; linia se adaugă în listă și cursorul revine pe cod pentru următorul produs. Trece singur la pasul următor când cifrele nu mai pot continua (altfel Enter sau Spațiu; Backspace pe câmp gol revine). Când lista e gata: **Enter pe codul gol, de două ori**, sau butonul „Trimite în bucătărie”. Dacă nu tastezi numărul, se folosește primul număr liber; poți alege și din butoanele cu preparate (cu opțiuni: fără ingrediente, extra, mențiune).
+## 6. Actualizări
+- **Casier**: instalezi noul `RestoOcean-Casier-Setup-<versiune>.exe` peste cel vechi.
+- **Bucătărie**: instalezi noul `RestoOcean-Bucatarie.apk` pe fiecare tabletă.
+- Pe tabletă, **Setări → Actualizări** (*Manual* sau *Automat*) funcționează doar dacă există o versiune înregistrată în tabelul `ro_releases`. Publicarea prin ZIP din Consola PC a fost scoasă odată cu Consola (nicio versiune nu fusese publicată vreodată).
+- Înainte de fiecare APK nou: crește `APP_VERSION` în `apps/<app>/src/App.tsx` și `versionCode`/`versionName` în `android/app/build.gradle`.
+- Copiile de siguranță ale setărilor se văd în **Casier → Stații & tablete → Backup-uri**.
+
+## 7. Cum merge numărul comenzii (1–19), codurile și stațiile
+**Comandă rapidă de la tastatură** (Casier → Comandă nouă): tastezi **nr. comandă (1–19) → cod produs → cantitate → Enter**; linia se adaugă în listă și cursorul revine pe cod pentru următorul produs. Trece singur la pasul următor când cifrele nu mai pot continua (altfel Enter sau Spațiu; Backspace pe câmp gol revine). Când lista e gata: **Enter pe codul gol, de două ori**, sau butonul „Trimite în bucătărie”. Dacă nu tastezi numărul, se folosește primul număr liber; poți alege și din butoanele cu preparate (cu opțiuni: fără ingrediente, extra, mențiune).
+**„Către cine”** se vede mereu: fiecare linie arată stația către care pleacă. Dacă un preparat nu are încă stație, Casierul îți cere să alegi una (o dată; apoi o ține minte pentru acel preparat), iar comanda nu pleacă fără destinatar. După trimitere rămâi pe ecranul „Comandă nouă”, gata pentru următoarea.
 Fiecare tabletă vede preparatele în limba ei (ex. bucătarul în chineză, casierul în slovacă) din numele salvate în meniu; limbile lipsă se traduc automat la salvare (serviciu online gratuit, doar numele pleacă pe internet; traducerea se poate corecta în meniu).
-Numărul maxim al comenzilor (implicit 30, reglabil în Consolă → Stații și praguri) se reia: casierul trimite comanda cu numărul tastat sau cu numărul liber următor. Fiecare stație primește doar preparatele ei, cu același număr mare `#N`, plus starea celorlalte stații. Până la 9 comenzi vizibile pe stație (reglabil 3–9). „Gata” pe o comandă scade stocul; când toate stațiile sunt gata, Casierul vede „Completă – de servit”.
+Numărul maxim al comenzilor (implicit 19, reglabil în Casier → Stații & tablete → „Numere de comandă”) se reia: casierul trimite comanda cu numărul tastat sau cu numărul liber următor. Fiecare stație primește doar preparatele ei, cu același număr mare `#N`, plus starea celorlalte stații. Până la 9 comenzi vizibile pe stație (reglabil 3–9). „Gata” pe o comandă scade stocul; când toate stațiile sunt gata, Casierul vede „Completă – de servit”.

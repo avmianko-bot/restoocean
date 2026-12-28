@@ -16,7 +16,7 @@ export interface QuickEntryProps {
 }
 
 /**
- * Introducere rapidă de la tastatură: nr. comandă (1–30) → cod produs → cantitate → Enter adaugă în listă.
+ * Introducere rapidă de la tastatură: nr. comandă (1–19) → cod produs → cantitate → Enter adaugă în listă.
  * Trece singur la pasul următor când cifrele nu mai pot continua (ex. cod 5 când nu există 50–59); altfel Enter / Spațiu.
  * Enter pe cod gol (cu lista făcută) → apăsat de două ori, trimite comanda în bucătărie.
  */

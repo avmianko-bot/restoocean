@@ -89,7 +89,7 @@ export interface UpdateManifest { app: 'kitchen'; version: string; notes?: strin
 export function parseManifest(raw: unknown): UpdateManifest {
   const m = raw as any;
   if (!m || typeof m !== 'object') throw new Error('manifest.json invalid');
-  if (m.app !== 'kitchen') throw new Error('manifest: "app" trebuie să fie kitchen (doar Bucătăria are APK; Casierul și Consola se actualizează cu noul Setup .exe)');
+  if (m.app !== 'kitchen') throw new Error('manifest: "app" trebuie să fie kitchen (doar Bucătăria are APK; Casierul se actualizează cu noul Setup .exe)');
   if (typeof m.version !== 'string' || !/^\d+\.\d+\.\d+$/.test(m.version)) throw new Error('manifest: "version" trebuie să fie de forma 1.2.3');
   if (!(m.apk || m.file)) throw new Error('manifest: lipsește "apk" (numele fișierului din ZIP)');
   return m as UpdateManifest;

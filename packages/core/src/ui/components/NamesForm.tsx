@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { Icon } from './Icon';
 import { useToast } from './ui';
 import { LANGS, LANG_FLAGS, type Lang, type Names } from '../../domain/types';
@@ -12,7 +13,7 @@ const ALL: Lang[] = ['ro', 'sk', 'zh-CN'];
  * se completează automat prin traducere (apare marcajul „auto”). Poți corecta oricând; ✨ retraduce o singură limbă.
  * La salvare, limbile rămase goale se traduc tot automat (vezi `completeNames`).
  */
-export function NamesForm({ value, onChange }: { value: Partial<Names>; onChange: (n: Partial<Names>) => void }) {
+export function NamesForm({ value, onChange, compact = false }: { value: Partial<Names>; onChange: (n: Partial<Names>) => void; /** doar limba ta; celelalte (traduse automat) se deschid la cerere */ compact?: boolean }) {
   const { t, lang } = useI18n(); const toast = useToast();
   const [busy, setBusy] = useState<Lang[]>([]);       // limbi în curs de traducere
   const [auto, setAuto] = useState<Lang[]>([]);       // limbi completate automat (nu scrise de om)
@@ -21,6 +22,7 @@ export function NamesForm({ value, onChange }: { value: Partial<Names>; onChange
   const chRef = useRef(onChange); chRef.current = onChange;
   const dirty = useRef<Lang | null>(null);          // limba la care a scris omul de la ultima ieșire din casetă
   const order = [lang, ...LANGS.map(l => l.id).filter(id => id !== lang)] as Lang[];
+  const [open, setOpen] = useState(false);
 
   async function translate(targets: Lang[], from: Lang) {
     const text = valRef.current[from]?.trim(); const tg = targets.filter(l => l !== from);
@@ -40,10 +42,15 @@ export function NamesForm({ value, onChange }: { value: Partial<Names>; onChange
     const text = valRef.current[l]?.trim() ?? ''; if (!text) return;
     translate(ALL.filter(x => x !== l && (!valRef.current[x]?.trim() || autoRef.current.includes(x))), l);
   };
-  return <div className="space-y-2">{order.map(l => <label key={l} className="block"><span className="label flex items-center gap-1.5">{LANG_FLAGS[l]} {LANGS.find(x => x.id === l)!.label}
+  const shown = compact && !open ? order.slice(0, 1) : order;
+  const others = order.slice(1);
+  return <div className="space-y-2">{shown.map(l => <label key={l} className="block"><span className="label flex items-center gap-1.5">{LANG_FLAGS[l]} {LANGS.find(x => x.id === l)!.label}
       {auto.includes(l) && <span className="chip !px-1.5 !py-0 !text-[11px]">{t('menu.autoTag')}</span>}
       {busy.includes(l) && <span className="flex items-center gap-1 text-xs font-normal normal-case text-ocean-ink2"><Icon n="loader" size={13} className="animate-spin" /> {t('menu.translating')}</span>}</span>
     <div className="flex gap-2"><input className="input" value={value[l] ?? ''} onBlur={() => blur(l)} onChange={e => edit(l, e.target.value)} />
       <button type="button" className="btn-soft shrink-0" title={t('menu.autoTranslate')} aria-label={t('menu.autoTranslate')} disabled={busy.includes(l) || !sourceLang(value, lang, l)}
-        onClick={() => { const from = sourceLang(valRef.current, lang, l); if (from) translate([l], from); }}><Icon n="sparkles" /></button></div></label>)}</div>;
+        onClick={() => { const from = sourceLang(valRef.current, lang, l); if (from) translate([l], from); }}><Icon n="sparkles" /></button></div></label>)}
+    {compact && <button type="button" className="flex min-h-[40px] w-full items-center justify-between rounded-2xl px-3.5 text-left text-sm font-semibold surface" onClick={() => setOpen(o => !o)} aria-expanded={open}>
+      <span className="flex items-center gap-2">{t('menu.translations')}{others.some(l => busy.includes(l)) && <Icon n="loader" size={14} className="animate-spin" />}{!open && others.every(l => value[l]?.trim()) && <span className="chip chip-ok !px-1.5 !py-0 !text-[11px]">{others.map(l => LANG_FLAGS[l]).join(' ')}</span>}</span>
+      <ChevronDown size={16} strokeWidth={2} className={`transition-transform ${open ? 'rotate-180' : ''}`} /></button>}</div>;
 }
