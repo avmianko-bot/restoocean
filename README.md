@@ -53,6 +53,12 @@ Nu există conturi cu nume și parolă: totul se conectează cu **cod QR** sau c
 5. În **Casier → Etichete**: scrii codul și numele a ceea ce se poate scoate sau adăuga, de exemplu `30` și „ceapă” (vezi secțiunea 7).
 6. Dacă un dispozitiv a fost conectat greșit (de ex. un cod de Casier scanat în Bucătărie), aplicația arată „Dispozitiv conectat greșit” cu butonul „Conectează din nou”.
 
+**Delogare** (jos în meniu):
+- pe **tabletă** apare lista bucătarilor; o atingere pune alt bucătar, fără cod QR;
+- în **Casier** restaurantul rămâne în lista calculatorului, iar tu intri înapoi cu o apăsare sau adaugi alt restaurant („Restaurant nou” / „Am deja restaurant”).
+
+**Numele restaurantului** se schimbă din Casier, cu creionul de lângă el sau din Setări › Restaurantul.
+
 Conturile vechi cu nume și parolă (tabelul `ro_logins`, funcția `ro_login`) nu mai sunt folosite de aplicații; rămân în baza de date până le ștergi tu din Supabase.
 
 ## 6. Actualizări
@@ -72,7 +78,8 @@ APK-ul trebuie semnat mereu cu aceeași cheie (secretele `ANDROID_KEYSTORE_B64` 
 
 ## 7. Cum merg numărul comenzii (1–19), codurile și bucătarii
 **Comandă nouă** se completează doar din tastatură: **Nr. comandă ⏎**, apoi **Cod comandă ⏎ Cantitate ⏎** pentru fiecare produs. Când nu mai e nimic de adăugat, **⏎** pe codul gol duce la **Bucătar**, iar **⏎** acolo trimite toată comanda.
-- **Nr. comandă**: dacă nu scrii nimic, se folosește următorul număr liber. Dacă numărul e la o comandă încă în lucru, produsele se **adaugă** la ea; dacă e la una gata de servit, aceea se închide singură și numărul se refolosește. Litera **P** (sau butonul de dedesubt) pune semnul **„La pachet”**.
+- **Nr. comandă**: dacă nu scrii nimic, se folosește următorul număr liber. Dacă numărul e la o comandă încă în lucru, produsele se **adaugă** la ea; dacă e la una gata de servit, aceea se închide singură și numărul se refolosește.
+- **La pachet**: litera **O** (sau cifra **0**), scrisă singură la cod ori lipită de codul produsului (`12O`, `12O-30`). Merge și butonul de sub numărul comenzii. Comanda întreagă primește o margine roșie și banda „LA PACHET”, în Casier și pe tabletă. Un produs nu poate avea codul O sau 0.
 - **Cod comandă**: codul produsului. Același cod scris de două ori se adună. Produsele se pot adăuga și cu o atingere; creionul de pe produs deschide opțiunile (porții, etichete, mențiune).
 - **Variante**: litera de după cod adaugă alt produs pe același rând: `12E` = produsul 12 împreună cu produsul E. E trebuie să fie și el în listă, cu un cod format doar din litere.
 - **Etichete**: după codul produsului, minus și codul etichetei înseamnă „fără”, iar plus înseamnă „în plus”: `12-30` = produsul 12 „FĂRĂ CEAPĂ”, `12+30` = produsul 12 „+ CEAPĂ”. Merg mai multe odată (`12-30+31`). Un `-30` sau `+30` scris singur se pune pe ultimul produs din comandă. Bucătarul le vede pe alb, lângă numele produsului, în limba lui.

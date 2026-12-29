@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from './supabase/api';
+import { local } from './local';
 import { settings, useSettings, type AppSettings } from './settings';
 import type { Catalog } from './catalog';
 import type { Category, Copy, CopyCount, CopyWhy, Device, Label, MenuItem, StockRow } from '../domain/types';
@@ -13,7 +14,7 @@ export function makeCopy(cat: Catalog, why: CopyWhy): Copy {
 }
 /** Salvează copia pe server și ultima și pe calculatorul acesta. `over` = o copie de azi, care se înlocuiește. Întoarce id-ul ei. */
 export async function saveCopy(device: Device, copy: Copy, over?: string): Promise<string> {
-  try { localStorage.setItem(LAST, JSON.stringify(copy)); } catch { /* stocare plină: rămâne copia de pe server */ }
+  local.set(LAST, JSON.stringify(copy));
   return (over && await api.replaceCopy(over, copy)) || api.addCopy(device, copy);
 }
 /** Ultima copie făcută pe calculatorul acesta (bună și dacă pe server nu mai e nimic). */
@@ -37,7 +38,7 @@ export function useAutoCopy(device: Device, cat: Catalog | undefined, online: bo
     if (!mark || !online || read().mark === mark) return;
     const i = setTimeout(async () => {
       const day = new Date().toLocaleDateString('sv'), was = read();
-      try { const id = await saveCopy(device, makeCopy(latest.current!, 'auto'), was.day === day ? was.id : undefined); localStorage.setItem(AUTO, JSON.stringify({ id, day, mark })); }
+      try { const id = await saveCopy(device, makeCopy(latest.current!, 'auto'), was.day === day ? was.id : undefined); local.set(AUTO, JSON.stringify({ id, day, mark })); }
       catch { setTimeout(() => setTurn(n => n + 1), AGAIN); }
     }, QUIET);
     return () => clearTimeout(i);

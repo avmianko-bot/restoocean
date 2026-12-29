@@ -25,20 +25,20 @@ export function OrdersScreen({ c, data }: { c: Cat; data: OrdersData }) {
     <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(290px,1fr))' }}>
     {rows.map((o, idx) => { const items = data.items.filter(i => i.order_id === o.id); const sum = orderSummary(items); const doneItems = items.filter(i => i.status === 'done').length;
       const age = waitOf(o, items, now, c.cat.restaurant); const { mins } = age; const late = !sum.complete && age.late, warn = !sum.complete && age.warn;
-      return <Card key={o.id} style={{ animationDelay: `${Math.min(idx, 8) * 40}ms` }} className={`card-in space-y-2 p-3 ${sum.complete ? 'st-ready' : late ? 'st-late' : ''}`}>
+      return <Card key={o.id} style={{ animationDelay: `${Math.min(idx, 8) * 40}ms` }} className={`card-in space-y-1.5 p-2.5 ${sum.complete ? 'st-ready' : late ? 'st-late' : ''} ${o.takeaway ? 'st-pack' : ''}`}>
+        {o.takeaway && <TakeawayTag band className="-mx-2.5 -mt-2.5" />}
         <div className="flex items-center justify-between gap-2"><div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"><div className="num text-4xl text-ocean-700">#{o.number}</div>
-            {o.takeaway && <TakeawayTag />}
-            <div className={`chip !px-2.5 !py-0.5 ${sum.complete ? 'chip-ok' : late ? 'chip-bad' : 'chip-warn'}`}>{sum.complete ? <><Icon n="check" /> {t('order.complete')}</> : sum.stationsTotal < 2 ? t('order.working') : `${sum.stationsDone} ${t('order.of')} ${sum.stationsTotal} ${t('order.stationsReady')}`}</div></div>
-          <div className="flex shrink-0 items-center gap-2"><div className="text-right text-sm leading-tight text-ocean-ink2">{o.table_label && <div className="font-bold">{t('order.table')} {o.table_label}</div>}{clock(o.created_at)}<br /><b className={late ? 'text-bad' : warn ? 'text-warnc' : ''}>{mins} min</b></div>
+            <div className={`chip !px-2.5 !py-0.5 ${sum.complete ? 'chip-ok' : ''}`}>{sum.complete ? <><Icon n="check" /> {t('order.complete')}</> : sum.stationsTotal < 2 ? t('order.working') : `${sum.stationsDone} ${t('order.of')} ${sum.stationsTotal} ${t('order.stationsReady')}`}</div></div>
+          <div className="flex shrink-0 items-center gap-2"><div className="text-right text-sm leading-tight text-ocean-ink2">{o.table_label && <div className="font-bold">{t('order.table')} {o.table_label}</div>}{clock(o.created_at)}<br /><b className={late ? 'late-min' : warn ? 'text-warnc' : ''}>{mins} min</b></div>
             <button className="btn-danger !min-h-[36px] !px-2" aria-label={t('order.cancel')} title={t('order.cancel')} onClick={() => { haptic.warn(); setAsk({ o, what: 'cancel' }); }}><Icon n="x" size={18} /></button></div></div>
-        {items.length > 1 && <Progress value={doneItems} max={items.length} tone={sum.complete ? 'ok' : late ? 'late' : warn ? 'warn' : undefined} />}
-        <div className="space-y-1">{progressByStation(items).map(p => <div key={p.station_id ?? 'x'} className="rounded-xl px-2 py-1.5 surface">
-          <div className="flex items-center justify-between"><b>{c.cat.stations.find(s => s.id === p.station_id)?.name ?? t('stn.gone')}</b><span className={`chip !px-2 !py-0 ${p.done === p.total ? 'chip-ok' : 'chip-warn'}`}>{p.done === p.total ? <><Icon n="check" /> {t('order.done')}</> : `${p.done}/${p.total}`}</span></div>
-          {items.filter(i => i.station_id === p.station_id).map(i => <div key={i.id} className={`flex items-start justify-between gap-2 py-px text-sm ${i.status === 'done' ? 'opacity-60' : ''}`}><div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5"><span className={i.status === 'done' ? 'line-through' : ''}>{i.qty}× {dishName(i, c.menuById, lang)}</span><LabelTags of={i} byId={c.labelById} lang={lang} /></div>
+        {items.length > 1 && <Progress value={doneItems} max={items.length} tone={sum.complete ? 'ok' : late || warn ? 'warn' : undefined} />}
+        <div className="space-y-1">{progressByStation(items).map(p => <div key={p.station_id ?? 'x'} className="cart rounded-xl px-2 py-1 surface">
+          <div className="flex items-center justify-between"><b>{c.cat.stations.find(s => s.id === p.station_id)?.name ?? t('stn.gone')}</b><span className={`chip !px-2 !py-0 ${p.done === p.total ? 'chip-ok' : ''}`}>{p.done === p.total ? <><Icon n="check" /> {t('order.done')}</> : `${p.done}/${p.total}`}</span></div>
+          {items.filter(i => i.station_id === p.station_id).map(i => <div key={i.id} className={`flex items-start justify-between gap-2 text-[13.5px] leading-[1.45] ${i.removed_ingredient_ids.length || i.extra_ids.length ? 'pb-1 pt-0.5' : ''} ${i.status === 'done' ? 'opacity-60' : ''}`}><div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5"><span className={i.status === 'done' ? 'line-through' : ''}>{i.qty}× {dishName(i, c.menuById, lang)}</span><LabelTags of={i} byId={c.labelById} lang={lang} /></div>
             <span className="shrink-0 text-ocean-ink2">{i.status === 'done' ? <Icon n="check" /> : <Icon n="hourglass" size={14} />}</span></div>)}
         </div>)}</div>
         {o.status === 'complete' && <button className="btn-ok w-full" onClick={() => { haptic.success(); run(() => api.setOrderStatus(o.id, 'served')); }}><Icon n="menu" /> {t('order.served')}</button>}
-        {o.status === 'open' && <button className="btn-ghost !min-h-[38px] w-full !py-1" onClick={() => setAsk({ o, what: 'close' })}><Icon n="check" /> {t('order.closeOpen')}</button>}
+        {o.status === 'open' && <button className="btn-ghost !min-h-[36px] w-full !py-0.5" onClick={() => setAsk({ o, what: 'close' })}><Icon n="check" /> {t('order.closeOpen')}</button>}
       </Card>; })}
   </div>
     {drop && <Confirm danger title={t('wait.dropAsk', { n: drop.number })} text={t('wait.dropText')} yes={t('wait.drop')} onClose={() => setDrop(null)} onYes={() => { outbox.drop(drop.key); setDrop(null); }} />}

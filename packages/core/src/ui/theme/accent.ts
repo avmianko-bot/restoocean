@@ -72,12 +72,13 @@ export function accentVars(color: string, dark: boolean, tint = false): Record<s
   return v;
 }
 
-const KEYS = ['--ac0', '--ac1', '--ac2', '--o50', '--o100', '--o200', '--o700', '--bg1', '--bg2', '--bg3', '--ink', '--ink2', '--soft-fg', '--thumb-bd', '--glass', '--glass-solid', '--glass-border'];
-/** Pune (sau scoate) culorile accentului pe documentul curent. `null` = albastrul Ocean din foaia de stil; `tint` = fundal întunecat colorat. */
-export function applyAccent(color: string | null, dark: boolean, tint = false) {
+const KEYS = ['--ok0', '--ok1', '--ok2', '--ok-fg', '--ac0', '--ac1', '--ac2', '--o50', '--o100', '--o200', '--o700', '--bg1', '--bg2', '--bg3', '--ink', '--ink2', '--soft-fg', '--thumb-bd', '--glass', '--glass-solid', '--glass-border'];
+/** Pune (sau scoate) culorile accentului pe documentul curent. `null` = albastrul Ocean din foaia de stil; `tint` = fundal întunecat colorat; `done` = culoarea pentru „Gata” și „Servită” (null = la fel ca aplicația). */
+export function applyAccent(color: string | null, dark: boolean, tint = false, done: string | null = null) {
   const st = document.documentElement.style;
   KEYS.forEach(k => st.removeProperty(k));
   const v = color ? accentVars(color, dark, tint) : dark && tint ? accentVars('#0EA5E9', true, true) : null;
   if (v && !color) for (const k of ['--ac0', '--ac1', '--ac2', '--o700', '--thumb-bd']) delete v[k];   // Ocean: accentul rămâne exact cel din foaia de stil
   if (v) for (const [k, val] of Object.entries(v)) st.setProperty(k, val);
+  const d = done && accentVars(done, dark); if (d) { [0, 1, 2].forEach(i => st.setProperty(`--ok${i}`, d[`--ac${i}`])); st.setProperty('--ok-fg', dark ? `rgb(${d['--o700']})` : d['--soft-fg']); }
 }

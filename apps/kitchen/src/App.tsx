@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BellRing, ChefHat, Package, Settings, TrendingUp } from 'lucide-react';
-import { I18nProvider, PairingScreen, ReconnectBox, SessionProvider, Shell, Splash, SkeletonCards, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useStockAlerts, useToast, SettingsScreen, UpdateBar, WhatsNew, updater, navIcon, useBackgroundService, type Conn, type NavItem } from '@ro/core';
+import { stopBackground, Confirm, I18nProvider, PairingScreen, ReconnectBox, SessionProvider, Shell, Splash, SkeletonCards, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useStockAlerts, useToast, SettingsScreen, UpdateBar, WhatsNew, updater, navIcon, useBackgroundService, type Conn, type NavItem } from '@ro/core';
 import { OrdersScreen } from './screens/OrdersScreen';
 import { StockScreen } from './screens/StockScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
@@ -13,16 +13,17 @@ export default function App() {
   return <I18nProvider lang={s.lang}><ThemeApplier /><ToastProvider corner="bottom" portraitBar><SessionProvider appVersion={APP_VERSION}><Gate /></SessionProvider></ToastProvider></I18nProvider>;
 }
 function Gate() {
-  const { loading, error, device, reload } = useSession(); const { t } = useI18n();
+  const { loading, error, device, reload, out, setOut, enter } = useSession(); const { t } = useI18n(); const paired = async () => { await reload(); setOut(false); };
   if (loading) return <Splash />;
   if (error && error !== 'config') return <ErrorBox message={error} onRetry={reload} />;
-  if (!device) return <PairingScreen role="kitchen" onDone={reload} />;
+  if (!device) return <PairingScreen role="kitchen" onDone={paired} />;
   if (device.role !== 'kitchen') return <ReconnectBox message={t('pair.wrongKitchen')} onDone={reload} />;
-  if (!device.station_id) return <PairingScreen role="kitchen" note={t('pair.removed')} onDone={reload} />;   // bucătarul a fost șters sau tableta scoasă din Casier: se scanează alt cod
-  return <Main />;
+  if (!device.station_id) return <PairingScreen role="kitchen" note={t('pair.removed')} onDone={paired} />;   // bucătarul a fost șters sau tableta scoasă din Casier: se scanează alt cod
+  if (out) return <PairingScreen role="kitchen" cook={{ device, onCook: enter }} onDone={paired} />;
+  return <Main key={device.station_id} />;   // alt bucătar: ecranul pornește curat, altfel ar suna pentru comenzile pe care le avea deja
 }
 function Main() {
-  const { device, reload } = useSession(); const { t, lang } = useI18n(); const toast = useToast();
+  const { device, reload, setOut } = useSession(); const [leaving, setLeaving] = useState(false); const { t, lang } = useI18n(); const toast = useToast();
   const [tab, setTab] = useState('orders');
   const c = useCatalog(); const o = useOrders();
   const conn: Conn = c.conn === 'online' && o.conn === 'online' ? 'online' : 'offline';
@@ -39,12 +40,13 @@ function Main() {
   const pending = o.data ? new Set(o.data.items.filter(i => i.station_id === device!.station_id && i.status === 'pending').map(i => i.order_id)).size : 0;
   const nav: NavItem[] = [{ id: 'orders', pin: true, icon: <ChefHat {...navIcon} />, label: t('nav.orders'), badge: pending }, { id: 'stock', pin: true, icon: <Package {...navIcon} />, label: t('nav.stock') }, { id: 'history', pin: true, icon: <TrendingUp {...navIcon} />, label: t('nav.history') }, { id: 'settings', pin: true, icon: <Settings {...navIcon} />, label: t('nav.settings') }];
   return <Shell title={station?.name ?? t('app.kitchen')} active={tab} onNav={setTab} conn={conn} offline={t('common.offlineKitchen')} top={<><UpdateBar /><WhatsNew kind="kitchen" version={APP_VERSION} quiet /></>}
-    nav={nav} portraitBar>
+    nav={nav} portraitBar version={APP_VERSION} onLogout={() => setLeaving(true)}>
     {tab === 'orders' && !o.data && <SkeletonCards n={3} />}
     {tab !== 'orders' && fresh.size > 0 && <button className="btn-ok btn-lg mb-3 w-full" onClick={() => setTab('orders')}><BellRing size={22} strokeWidth={2} /> {t('notif.new')}: {o.data!.orders.filter(x => fresh.has(x.id)).map(x => `#${x.number}`).join(', ')}</button>}
     {tab === 'orders' && o.data && <OrdersScreen device={device!} station={station} c={c} data={o.data} fresh={fresh} onTouch={touch} />}
     {tab === 'stock' && <StockScreen stationId={device!.station_id!} c={c} />}
     {tab === 'history' && <HistoryScreen stationId={device!.station_id!} c={c} />}
-    {tab.startsWith('settings') && <SettingsScreen kind="kitchen" barItems={nav} device={device!} appVersion={APP_VERSION} conn={conn} onRePair={reload} />}
+    {tab.startsWith('settings') && <SettingsScreen kind="kitchen" barItems={nav} device={device!} appVersion={APP_VERSION} conn={conn} cook={station?.name} onLogout={() => setLeaving(true)} />}
+    {leaving && <Confirm title={t('out.askTablet')} text={t('out.askTabletText')} yes={t('nav.logout')} onClose={() => setLeaving(false)} onYes={() => { stopBackground(); setOut(true); }} />}
   </Shell>;
 }

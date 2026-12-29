@@ -1,6 +1,6 @@
-import { ArrowUpDown, ChevronDown, ChevronsLeft, ChevronsRight, ChevronUp, Menu, RotateCcw, Waves, X } from 'lucide-react';
+import { ArrowUpDown, ChevronDown, ChevronsLeft, ChevronsRight, ChevronUp, LogOut, Menu, Pencil, RotateCcw, Waves, X } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useI18n } from '../../i18n';
 import type { Conn } from '../../services/supabase/realtime';
@@ -22,7 +22,7 @@ export function ThemeApplier() {
     document.body.classList.toggle('font-readable', s.fontStyle === 'readable');
   }, [s.textScale, s.fontStyle, s.lang]);
   useEffect(() => { if (s.theme !== 'auto') return; const i = setInterval(() => setTick(x => x + 1), 60000); return () => clearInterval(i); }, [s.theme]);
-  useEffect(() => { const dark = isDarkNow(s.theme); document.documentElement.classList.toggle('dark', dark); applyAccent(s.accent, dark, s.darkTint); }, [s.theme, s.accent, s.darkTint, tick]);
+  useEffect(() => { const dark = isDarkNow(s.theme); document.documentElement.classList.toggle('dark', dark); applyAccent(s.accent, dark, s.darkTint, s.okColor); }, [s.theme, s.accent, s.darkTint, s.okColor, tick]);
   // pe calculator (Windows .exe) fără sticlă transparentă și fără tranziții; pe Android (APK) rămân
   useEffect(() => { document.documentElement.classList.toggle('desktop', !Capacitor.isNativePlatform()); }, []);
   return null;
@@ -47,8 +47,8 @@ export function EmptyState({ icon, title, hint, children }: { icon: ReactNode; t
   return <div className="card-in mx-auto flex max-w-sm flex-col items-center gap-3 p-8 text-center"><div className="empty-ico">{icon}</div><div className="h2">{title}</div>{hint && <div className="text-ocean-ink2">{hint}</div>}{children}</div>;
 }
 /** Bară de progres (ex. 2 din 3 stații). */
-const PROGRESS_TONE = { ok: 'progress-ok', warn: 'progress-warn', late: 'progress-late' } as const; // nume întregi, ca Tailwind să nu le elimine
-export function Progress({ value, max, tone }: { value: number; max: number; tone?: 'ok' | 'warn' | 'late' }) {
+const PROGRESS_TONE = { ok: 'progress-ok', warn: 'progress-warn' } as const; // nume întregi, ca Tailwind să nu le elimine
+export function Progress({ value, max, tone }: { value: number; max: number; tone?: 'ok' | 'warn' }) {
   const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0;
   return <div className={`progress ${tone ? PROGRESS_TONE[tone] : ''}`} role="progressbar" aria-valuenow={value} aria-valuemax={max}><i style={{ width: `${pct}%` }} /></div>;
 }
@@ -107,6 +107,7 @@ export interface ToastOptions { ms?: number; tag?: string; action?: { label: str
 type Toast = { id: number; text: string; tone: Tone; tag?: string; action?: ToastOptions['action'] };
 const TOAST_TONE = { info: 'toast-info', warn: 'toast-warn', ok: 'toast-ok' } as const; // nume întregi, ca Tailwind să nu le elimine
 const NO_NET = /failed to fetch|networkerror|load failed|timeouterror|aborterror|timed out/i;   // cum spune browserul „nu merge internetul”
+export const isOffline = (e: unknown) => NO_NET.test(String((e as Error)?.message ?? e));
 const TOAST_MS = { ok: 5000, info: 8000, warn: 20000 } as const;   // toate dispar singure, ca să nu acopere butoanele; ce e în neregulă rămâne vizibil pe comandă sau la stoc
 /** `toast(text, ton, opțiuni)`; `toast.dismiss(tag)` închide notificarea cu acea etichetă (ex. comanda a fost servită din alt loc). */
 export type ToastFn = ((text: string, tone?: Tone, opts?: ToastOptions) => void) & { dismiss: (tag: string) => void };
@@ -114,7 +115,7 @@ const ToastCtx = createContext<ToastFn>(Object.assign(() => {}, { dismiss: () =>
 export const useToast = () => useContext(ToastCtx);
 /**
  * `corner="bottom"`: notificările stau jos, în stânga, peste meniul lateral (aceeași lățime), ca să nu acopere casetele și listele. Când meniul e strâns, stau lângă el;
- * pe tabletă (`portraitBar`) trec în dreapta jos, unde e locul ultimei comenzi: după „Gata” acolo tocmai s-a eliberat, iar butoanele celorlalte rămân la vedere.
+ * pe tabletă (`portraitBar`) lasă liber butonul „Delogare”, iar cu meniul strâns trec în dreapta jos, unde e locul ultimei comenzi: după „Gata” acolo tocmai s-a eliberat, iar butoanele celorlalte rămân la vedere.
  */
 export function ToastProvider({ children, corner = 'top', portraitBar }: { children: ReactNode; corner?: 'top' | 'bottom'; portraitBar?: boolean }) {
   const [items, setItems] = useState<Toast[]>([]); const { t } = useI18n(); const st = useSettings(); const phone = useIsPhone(); const portrait = usePortrait();
@@ -124,12 +125,23 @@ export function ToastProvider({ children, corner = 'top', portraitBar }: { child
     setItems(x => [...x.filter(y => !opts.tag || y.tag !== opts.tag), { id, text, tone, tag: opts.tag, action: opts.action }].slice(-4)); if (ms) setTimeout(() => drop(id), ms);
   }, { dismiss: (tag: string) => setItems(x => (x.some(y => y.tag === tag) ? x.filter(y => y.tag !== tag) : x)) }), [drop, t]);
   return <ToastCtx.Provider value={push}>{children}
-    <div className={`pointer-events-none fixed z-50 flex flex-col gap-2 ${corner !== 'bottom' || phone ? 'right-3 top-3 w-[min(92vw,380px)]' : portraitBar && portrait ? 'bottom-24 right-3 w-64' : !st.navMini ? 'bottom-3 left-3 w-64' : portraitBar ? 'bottom-3 right-3 w-64' : 'bottom-3 left-20 w-64'}`}>
+    <div className={`pointer-events-none fixed z-50 flex flex-col gap-2 ${corner !== 'bottom' || phone ? 'right-3 top-3 w-[min(92vw,380px)]' : portraitBar && portrait ? 'bottom-24 right-3 w-64' : !st.navMini ? `${portraitBar ? 'bottom-28' : 'bottom-3'} left-3 w-64` : portraitBar ? 'bottom-3 right-3 w-64' : 'bottom-3 left-20 w-64'}`}>
       {items.map(i => <div key={i.id} className={`glass toast-in ${TOAST_TONE[i.tone]} pointer-events-auto flex items-center justify-between gap-2 p-2.5 pl-3.5`}>
         <span className="min-w-0 flex-1 font-medium">{i.text}</span>
         {i.action && <button className="btn-ok !min-h-[36px] !px-3 !py-1" onClick={() => { i.action!.run(); drop(i.id); }}>{i.action.label}</button>}
         <button className="btn-ghost !min-h-[36px] shrink-0 !px-2 !py-1" aria-label={t('common.ok')} title={t('common.ok')} onClick={() => drop(i.id)}><X size={16} strokeWidth={2} /></button></div>)}
     </div></ToastCtx.Provider>;
+}
+
+/** Micșorează scrisul unei liste care derulează, doar cât e nevoie ca primele `first` rânduri să încapă întregi. Mărimile din listă sunt în `em`; `sizes` (în rem) încep cu cea obișnuită. */
+export function useFit(first: number, sizes: number[], deps: unknown[]) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const box = ref.current; if (!box) return;
+    const fit = () => { const rows = [...box.children].slice(0, first) as HTMLElement[]; for (const k of sizes) { box.style.fontSize = `${k}rem`; if (rows.every(e => e.offsetTop + e.offsetHeight <= box.clientHeight + 1)) break; } };
+    fit(); const ro = new ResizeObserver(fit); ro.observe(box); return () => ro.disconnect();
+  }, deps); // eslint-disable-line
+  return ref;
 }
 
 export interface NavChild { id: string; label: string; icon: ReactNode }
@@ -161,7 +173,7 @@ function BadgeIcon({ n, on }: { n: NavItem; on: boolean }) {
   return <span className="relative">{n.icon}{!!n.badge && <span className={`absolute -right-3 -top-2 rounded-full px-1.5 text-[11px] font-bold leading-4 ${on ? 'bg-white text-ocean-600' : 'bg-ocean-500 text-white'}`}>{n.badge}</span>}</span>;
 }
 /** Layout adaptiv: pe tabletă/PC meniu lateral fix, care se poate strânge (rămân doar pictogramele); pe telefon (și, cu `portraitBar`, pe tableta întoarsă vertical) bară sus, butoane jos și meniu care se deschide peste ecran. */
-export function Shell({ title, nav, active, onNav, conn, offline, top, children, footer, arrangeable, portraitBar }: { title: string; nav: NavItem[]; active: string; onNav: (id: string) => void; conn: Conn; /** ce scrie sus cât nu merge internetul */ offline: string; /** anunțuri deasupra oricărui ecran (ex. versiune nouă) */ top?: ReactNode; children: ReactNode; footer?: ReactNode; /** utilizatorul poate muta butoanele din meniu (butonul „Aranjează meniul”) */ arrangeable?: boolean; portraitBar?: boolean }) {
+export function Shell({ title, onTitle, nav, active, onNav, conn, offline, top, children, version, onLogout, arrangeable, portraitBar }: { title: string; /** creionul de lângă nume: schimbă numele restaurantului */ onTitle?: { label: string; run: () => void }; nav: NavItem[]; active: string; onNav: (id: string) => void; conn: Conn; /** ce scrie sus cât nu merge internetul */ offline: string; /** anunțuri deasupra oricărui ecran (ex. versiune nouă) */ top?: ReactNode; children: ReactNode; version: string; onLogout: () => void; /** utilizatorul poate muta butoanele din meniu (butonul „Aranjează meniul”) */ arrangeable?: boolean; portraitBar?: boolean }) {
   const { t } = useI18n(); const st = useSettings(); const phone = useIsPhone(); const portrait = usePortrait(); const bar = phone || (!!portraitBar && portrait);
   const [open, setOpen] = useState<Record<string, boolean>>({}); const [drawer, setDrawer] = useState(false); const [arrange, setArrange] = useState(false);
   const ordered = arrangeable ? orderNav(nav, st.navOrder) : nav; const custom = !!arrangeable && !!st.navOrder?.length;   // cu ordine proprie dispar titlurile de grup (Servire / Administrare)
@@ -182,11 +194,12 @@ export function Shell({ title, nav, active, onNav, conn, offline, top, children,
     <span className="mx-auto mb-3 mt-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ocean-500 text-white" title={title}><Waves {...NAV_ICON} /></span>
     <nav className="flex flex-1 flex-col gap-1 overflow-y-auto overflow-x-hidden">{ordered.map(n => { const on = active === n.id || !!n.children?.some(c => c.id === active);
       return <button key={n.id} aria-label={n.label} title={n.label} className={`nav-item nav-item-mini shrink-0 ${on ? 'nav-item-on' : ''}`} onClick={() => go(n.children && !on ? n.children[0].id : n.children ? active : n.id)}><BadgeIcon n={n} on={on} /></button>; })}</nav>
+    <button className="nav-item nav-item-mini shrink-0" aria-label={t('nav.logout')} title={t('nav.logout')} onClick={onLogout}><LogOut {...NAV_ICON} /></button>
     <button className="nav-item nav-item-mini shrink-0" aria-label={t('nav.full')} title={t('nav.full')} onMouseDown={keepFocus} onClick={() => settings.set({ navMini: false })}><ChevronsRight {...NAV_ICON} /></button>
     <span className="my-2 flex justify-center">{dot}</span>
   </>;
   const menu = <>
-    <div className="flex items-center gap-2.5 px-2 py-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ocean-500 text-white"><Waves {...NAV_ICON} /></span><div className="h2 min-w-0 flex-1 truncate !text-base leading-tight">{title}</div>
+    <div className="flex items-center gap-2.5 px-2 py-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ocean-500 text-white"><Waves {...NAV_ICON} /></span>{onTitle ? <button className="nav-item !min-h-[40px] min-w-0 flex-1 !gap-1.5 !px-1.5" title={onTitle.label} aria-label={`${title}. ${onTitle.label}`} onClick={() => { setDrawer(false); onTitle.run(); }}><span className="h2 min-w-0 truncate !text-base leading-tight">{title}</span><Pencil size={14} strokeWidth={2} className="shrink-0 opacity-70" /></button> : <div className="h2 min-w-0 flex-1 truncate !text-base leading-tight">{title}</div>}
       {bar && <button className="btn-ghost !min-h-[40px] !px-2.5" aria-label="close" onClick={() => setDrawer(false)}><X size={20} strokeWidth={1.75} /></button>}</div>
     {arrange ? <div className="flex flex-1 flex-col gap-3 overflow-auto"><div className="px-1 text-sm text-ocean-ink2">{t('nav.arrangeHint')}</div><NavOrderList nav={nav} />
       <button className="btn-primary !min-h-[44px]" onClick={() => setArrange(false)}>{t('nav.arrangeDone')}</button></div>
@@ -203,9 +216,11 @@ export function Shell({ title, nav, active, onNav, conn, offline, top, children,
           {n.children.map(c => <button key={c.id} onClick={() => go(c.id)} tabIndex={exp ? 0 : -1} className={`nav-item nav-item-sub ${active === c.id ? 'nav-item-on' : ''}`}><span className="nav-ico">{c.icon}</span><span className="flex-1 truncate">{c.label}</span></button>)}
         </div></div></div>}
       </div>; })}</nav>}
-    {arrangeable && !arrange && <button className="nav-item !min-h-[40px] text-sm" style={{ opacity: .85 }} onClick={() => setArrange(true)}><span className="nav-ico"><ArrowUpDown size={16} strokeWidth={1.75} /></span><span className="flex-1 truncate">{t('nav.arrange')}</span></button>}
-    {!bar && !arrange && <button className="nav-item !min-h-[40px] text-sm" style={{ opacity: .85 }} onMouseDown={keepFocus} onClick={() => settings.set({ navMini: true })}><span className="nav-ico"><ChevronsLeft size={18} strokeWidth={1.75} /></span><span className="flex-1 truncate">{t('nav.mini')}</span></button>}
-    <div className="mt-2 flex items-center gap-2 px-2 text-sm text-ocean-ink2">{dot}{connText}</div>{footer}
+    {!arrange && <div className="nav-tools">
+      {arrangeable && <button aria-label={t('nav.arrange')} title={t('nav.arrange')} onClick={() => setArrange(true)}><ArrowUpDown size={16} strokeWidth={1.75} /><span>{t('nav.arrangeShort')}</span></button>}
+      {!bar && <button aria-label={t('nav.mini')} title={t('nav.mini')} onMouseDown={keepFocus} onClick={() => settings.set({ navMini: true })}><ChevronsLeft size={18} strokeWidth={1.75} /><span>{t('nav.miniShort')}</span></button>}
+      <button onClick={() => { setDrawer(false); onLogout(); }}><LogOut size={16} strokeWidth={1.75} /><span>{t('nav.logout')}</span></button></div>}
+    <div className="mt-1.5 flex items-center gap-2 px-2 text-sm text-ocean-ink2">{dot}<span className="flex-1 truncate">{connText}</span><span className="text-xs">v{version}</span></div>
   </>;
   const barItems = st.navBar ? st.navBar.map(id => nav.find(n => n.id === id)).filter((n): n is NavItem => !!n) : ordered.filter(n => n.pin);
   const hasBar = barItems.length > 0; const hasMore = nav.some(n => !barItems.includes(n));
@@ -215,7 +230,8 @@ export function Shell({ title, nav, active, onNav, conn, offline, top, children,
     {bar ? <header className="glass m-2 mb-0 flex shrink-0 items-center gap-2 px-2 py-1.5">
       {!hasBar && <button className="btn-ghost !min-h-[44px] !px-3" aria-label="menu" onClick={() => setDrawer(true)}><Menu size={22} strokeWidth={1.75} /></button>}
       <div className={`min-w-0 flex-1 truncate font-bold ${hasBar ? 'px-2' : ''}`}>{cur?.label ?? title}{hasBar && <span className="ml-2 text-sm font-medium text-ocean-ink2">· {title}</span>}</div>
-      <span className="mr-2 flex">{dot}</span>
+      <span className="mx-1 flex">{dot}</span>
+      <button className="btn-ghost !min-h-[40px] shrink-0 !px-3" aria-label={t('nav.logout')} title={t('nav.logout')} onClick={onLogout}><LogOut size={18} strokeWidth={1.75} />{!phone && t('nav.logout')}</button>
     </header> : mini ? <aside className="glass m-2 mr-0 flex w-16 shrink-0 flex-col p-1.5">{strip}</aside> : <aside className="glass m-3 mr-0 flex w-64 shrink-0 flex-col p-3">{menu}</aside>}
     <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"><ConnBanner conn={conn} text={offline} />{top}<div key={active} className={`page-in min-h-0 flex-1 overflow-auto ${bar || mini ? 'p-2' : 'p-3'}`}>{children}</div></main>
     {bar && hasBar && <div className="tabbar glass m-2 mt-0 flex shrink-0 items-stretch justify-around gap-1 p-1">

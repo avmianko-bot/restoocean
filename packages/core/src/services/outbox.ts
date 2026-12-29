@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { api, refused } from './supabase/api';
+import { local } from './local';
 import type { SentLine } from '../domain/types';
 
 /** O comandă (sau produse adăugate la una) scrisă fără internet: așteaptă aici și pleacă singură. */
@@ -17,7 +18,7 @@ const EMPTY: Waiting[] = [];
 let list: Waiting[] = (() => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return EMPTY; } })(); let shown = list.filter(w => !w.undo);
 type Heard = (w: Waiting, tooLate: boolean) => void;
 const subs = new Set<() => void>(); const heard = new Set<Heard>();
-const put = (next: Waiting[]) => { list = next; shown = list.filter(w => !w.undo); try { localStorage.setItem(KEY, JSON.stringify(list)); } catch { /* stocare plină: rămâne în memorie */ } subs.forEach(f => f()); };
+const put = (next: Waiting[]) => { list = next; shown = list.filter(w => !w.undo); local.set(KEY, JSON.stringify(list)); subs.forEach(f => f()); };
 const patch = (key: string, p: Partial<Waiting>) => put(list.map(w => (w.key === key ? { ...w, ...p } : w)));
 const forget = (key: string) => put(list.filter(w => w.key !== key));
 

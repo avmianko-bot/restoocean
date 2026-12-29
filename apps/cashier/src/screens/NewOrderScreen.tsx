@@ -2,7 +2,7 @@ import { Check, ChevronDown, Eraser, Minus, Pencil, Plus, Send, ShoppingBag, Tag
 import { Capacitor } from '@capacitor/core';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { Icon, api, Card, EmptyState, Field, LabelTags, Modal, Segmented, cleanEntry, compareCode, digitsOnly, dishCode, dishName, haptic, isNewer, mark, matchCook, nextOrderNumber, NO_OWN_TIME, numberCooks, outbox, ownTime, pick, readEntry, signOf, stockLevel, translate, useIsPhone, useI18n, useOutbox, useToast, LANG_FLAGS, type Cook, type Label, type Lang, type Marked, type NewOrderLine, type OrderItem, type OrdersData, type Sign, type useCatalog, type MenuItem } from '@ro/core';
+import { Icon, api, Card, EmptyState, Field, LabelTags, Modal, Segmented, TakeawayTag, cleanEntry, compareCode, digitsOnly, dishCode, dishName, haptic, isNewer, mark, matchCook, nextOrderNumber, NO_OWN_TIME, numberCooks, outbox, ownTime, pick, readEntry, signOf, stockLevel, translate, useFit, useIsPhone, useI18n, useOutbox, useToast, LANG_FLAGS, type Cook, type Label, type Lang, type Marked, type NewOrderLine, type OrderItem, type OrdersData, type Sign, type useCatalog, type MenuItem } from '@ro/core';
 import { EntryBar, type EntryBox } from './EntryBar';
 type Cat = ReturnType<typeof useCatalog>;
 type BoxId = 'num' | 'code' | 'qty' | 'cook';
@@ -31,7 +31,7 @@ const lineOf = (i: OrderItem): Line => ({ key: ++seq, menu_item_id: i.menu_item_
  * înseamnă „atât”: cursorul ajunge la Bucătar, unde ⏎ trimite tot. Fără masă.
  * O etichetă albă se scrie după codul produsului: cu minus se scoate ceva (12-30 = „FĂRĂ CEAPĂ”), cu plus se pune în plus (12+30 = „+ CEAPĂ”);
  * „-30” sau „+30” singur o pune pe ultimul produs adăugat. 12E = produsul 12 gătit cu produsul E, pe un singur rând.
- * Numărul unei comenzi aflate la bucătar adaugă produsele la ea; „P” lângă număr înseamnă „La pachet”.
+ * Numărul unei comenzi aflate la bucătar adaugă produsele la ea. Codul O (sau 0), singur ori lipit de un cod (12O), înseamnă „La pachet” pentru toată comanda; O și P merg și lângă număr.
  * Fără internet comanda rămâne în așteptare și pleacă singură când revine.
  * Ce e scris în casete face parte din comandă (se vede imediat în listă), chiar dacă apeși direct butonul de trimitere.
  * Produsele se pot adăuga și cu o atingere din meniu; bucătarul se poate alege din butoane.
@@ -56,12 +56,12 @@ export function NewOrderScreen({ c, data, onGo }: { c: Cat; data?: OrdersData; o
   const auto = nextOrderNumber([...active, ...waiting].map(o => o.number), max, Number(localStorage.getItem('ro-last-number') ?? active[active.length - 1]?.number ?? 0)) ?? active.find(o => o.status === 'complete' && !inQueue(o.number).length)?.number ?? null;
   const number = num ? +num : auto; const holder = active.find(o => o.number === number); const queued = inQueue(number); const open = !queued.length && holder && holder.status !== 'complete' ? holder : undefined;
   const adding = !!open || queued.length > 0; const already: (Marked & { id: string; menu_item_id: string; qty: number })[] = open ? data!.items.filter(i => i.order_id === open.id) : queued.flatMap(w => w.items);
-  const packed = pack ?? (open?.takeaway || queued.some(w => w.takeaway) || false);
   // ---- 2. produsele: cele fixate în listă + cel scris acum în casete (cod și cantitate; cantitatea goală înseamnă 1)
   const coded = useMemo(() => c.cat.menu.filter(m => m.active && m.code != null), [c.cat.menu]);
   const labels = useMemo(() => c.cat.labels.filter(l => l.active).sort(compareCode), [c.cat.labels]); const codedLabels = labels.filter(l => l.code != null);
   const typed = readEntry(code, coded, codedLabels); const withTags = <T extends Marked>(x: T) => typed.tags.reduce((y, g) => mark(y, g.label.id, g.sign), typed.plus ? mark(x, typed.plus.id, '+') : x); const tags = withTags(NO_LABELS); const portions = +qty || 1; const mine = lines.filter(l => c.menuById.has(l.menu_item_id));
-  const last = mine[mine.length - 1] as Line | undefined; const onLast = /^[+-]/.test(code) && !!last;   // „-30”: eticheta e pentru ultimul produs din comandă
+  const last = mine[mine.length - 1] as Line | undefined; const onLast = !typed.code && /[+-]/.test(code) && !!last;   // „-30”: eticheta e pentru ultimul produs din comandă
+  const packed = typed.pack || (pack ?? (open?.takeaway || queued.some(w => w.takeaway) || false)); const packNow = typed.pack ? true : pack;   // O scris în casetă se vede imediat, fără să aștepte Enter
   /** Comanda, cu tot cu ce e scris acum în casete; `key` = cheia liniei noi. */
   const withTyped = (ls: Line[], key: number) => (typed.item ? addPlain(ls, typed.item, portions, key, tags) : onLast ? ls.map(l => (l.key === last.key ? withTags(l) : l)) : ls);
   const all = withTyped(mine, 0); const count = all.reduce((a, l) => a + l.qty, 0);
@@ -70,7 +70,7 @@ export function NewOrderScreen({ c, data, onGo }: { c: Cat; data?: OrdersData; o
   const picked = matchCook(cook, cooks);
   const destOf = (l: Pick<Line, 'menu_item_id' | 'station_id'>): Cook | undefined => cookById(l.station_id) ?? picked ?? cookById(c.menuById.get(l.menu_item_id)?.station_id) ?? cookById(localStorage.getItem('ro-last-cook')) ?? cooks[0];
   const dests = all.length ? cooks.filter(k => all.some(l => destOf(l)?.id === k.id)) : picked ? [picked] : cooks.length === 1 ? cooks : [];
-  const who = dests.map(k => k.name).join(' + ');
+  const who = dests.map(k => k.name).join(' + '); const cart = useFit(5, [.9, .84, .78, .72, .66], [all, already, cookFor, lang, dests.length]);   // primele 5 produse se văd mereu întregi
 
   const kitchenLangs = [...new Set(c.cat.devices.filter(d => d.role === 'kitchen' && d.station_id).map(d => d.lang))].filter(l => l !== lang) as Lang[];   // limbile în care bucătăria vede preparatele
   const groups = c.cat.categories.filter(k => c.cat.menu.some(m => m.active && m.category_id === k.id)); const group = groups.some(k => k.id === catFilter) ? catFilter : 'all';   // categoriile goale nu ocupă loc
@@ -80,39 +80,41 @@ export function NewOrderScreen({ c, data, onGo }: { c: Cat; data?: OrdersData; o
   const plusItems = useMemo(() => coded.filter(m => /^[A-Z]+$/.test(m.code!)).sort(compareCode), [coded]);   // produsele care se scriu ca literă după alt cod: 12E
   const qtyOf = (id: string) => all.reduce((a, l) => (l.menu_item_id === id ? a + l.qty : a), 0);
 
-  /** Litera P (sau „/” din dreapta tastaturii) lângă număr pune și scoate „La pachet”. */
+  /** Litera O sau P (ori „/” din dreapta tastaturii) lângă număr sau la cantitate pune și scoate „La pachet”. */
   function onNum(raw: string) {
-    if (/[p/]/i.test(raw)) { haptic.tap(); setPack(!packed); }
-    const d = digitsOnly(raw.normalize('NFKC'), 2); if (+d > max) return fail('num', t('order.fast.range', { max }));
+    const said = raw.normalize('NFKC'); if (/[op/]/i.test(said)) togglePack();
+    const d = digitsOnly(said, 2); if (+d > max) return fail('num', t('order.fast.range', { max }));
     setNum(d); setNote(null);
   }
   /** Schimbă codul din casetă (sau îl lasă la fel) și pune cursorul la capătul lui, ca să scrii mai departe (`focus` ar selecta tot textul). */
   function editCode(next: string, take = keyboard) { flushSync(() => { setNote(null); setCode(next); }); if (take) { refs.code.current?.focus(); refs.code.current?.setSelectionRange(next.length, next.length); } }
   /** Merg și semnele din dreapta tastaturii numerice: „-” și „+” încep o etichetă, „*” sare la cantitate. */
   function onCode(raw: string) {
-    const next = cleanEntry(raw); setNote(null); setCode(typed.code && /^[+-]$/.test(next) ? cleanEntry(code + next) : next);   // întors în casetă, codul e selectat tot: semnul îl continuă, nu îl șterge
+    const next = raw.normalize('NFKC').trim() === '0' ? '0' : cleanEntry(raw); setNote(null); setCode(typed.code && /^[+-]$/.test(next) ? cleanEntry(code + next) : next);   // întors în casetă, codul e selectat tot: semnul îl continuă, nu îl șterge
     if (typed.item && /[*×]/.test(raw)) focus('qty');
   }
   /** Minus sau plus scris la cantitate se întoarce la cod, pentru etichetă. */
-  function onQty(raw: string) { const sign = /[+-]/.exec(cleanEntry(raw)); if (typed.item && sign) return editCode(cleanEntry(code + sign[0]), true); setNote(null); setQty(digitsOnly(raw.normalize('NFKC'), 2)); }
+  function onQty(raw: string) { const sign = /[+-]/.exec(cleanEntry(raw)); if (typed.item && sign) return editCode(cleanEntry(code + sign[0]), true); if (/[op/]/i.test(raw.normalize('NFKC'))) togglePack(); setNote(null); setQty(digitsOnly(raw.normalize('NFKC'), 2)); }
   /** Ce e scris în casete intră în comandă, iar cursorul așteaptă alt cod. */
   function addTyped() {
     if (!checkCode()) return; if (!typed.item && !onLast) return focus('code');
-    const k = ++seq; haptic.tap(); setNote(null); setLines(ls => withTyped(ls, k)); setCode(''); setQty(''); focus('code');
+    const k = ++seq; haptic.tap(); setNote(null); if (typed.pack) setPack(true); setLines(ls => withTyped(ls, k)); setCode(''); setQty(''); focus('code');
   }
-  const codeWith = (list: typeof typed.tags, base = typed.code) => base + list.map(g => g.sign + g.label.code).join('');
+  const codeWith = (list: typeof typed.tags, base = typed.code, o = typed.pack) => base + (o ? 'O' : '') + list.map(g => g.sign + g.label.code).join('');
+  /** „La pachet” din buton: ce e scris în casetă rămâne, fără O. */
+  function togglePack() { haptic.tap(); setPack(!packed); if (typed.pack) setCode(codeWith(typed.tags, typed.code, false)); }
   /** Butonul unui produs cu literă (E): la fel ca litera scrisă după cod. */
   function togglePlus(m: MenuItem) {
     haptic.tap();
     if (typed.item) { const base = typed.item.code!; if (/\d$/.test(base)) editCode(codeWith(typed.tags, typed.plus === m ? base : base + m.code)); return; }
-    if (!last) return fail('code', t('label.needProduct'));
+    if (!last) return fail('code', t('label.needProduct')); if (typed.pack) setPack(true);
     setLines(ls => ls.map(x => (x.key === last.key && x.menu_item_id !== m.id ? mark(x, m.id, signOf(x, m.id) ? null : '+') : x))); editCode('');
   }
   /** Butoanele − și + ale unei etichete: o pun pe produsul scris acum în casetă ori, dacă nu e niciunul, pe ultimul din comandă; încă o apăsare pe același semn o scoate. */
   function toggleLabel(l: Label, sign: Sign) {
     haptic.tap();
     if (typed.code) { const rest = typed.tags.filter(g => g.label !== l); return editCode(codeWith(signOf(tags, l.id) === sign ? rest : [...rest, { label: l, sign }])); }
-    if (!last) return fail('code', t('label.needProduct'));
+    if (!last) return fail('code', t('label.needProduct')); if (typed.pack) setPack(true);
     setLines(ls => withTyped(ls, 0).map(x => (x.key === last.key ? mark(x, l.id, signOf(x, l.id) === sign ? null : sign) : x))); editCode('');
   }
   /** O atingere pe eticheta albă din comandă o scoate. */
@@ -128,14 +130,14 @@ export function NewOrderScreen({ c, data, onGo }: { c: Cat; data?: OrdersData; o
   }
   /** Doar linia aceasta merge la alt bucătar. */
   function sendLineTo(key: number, id: string) {
-    const fresh = ++seq;
+    const fresh = ++seq; if (typed.pack) setPack(true);
     setLines(withTyped(lines, fresh).map(l => (l.key === (key || fresh) ? { ...l, station_id: id } : l))); setCode(''); setQty(''); setCookFor(null); if (keyboard) focus('cook');
   }
   const addTile = (m: MenuItem) => { if (stockOf(m)?.stopped) return fail('code', t('stock.alertOut', { name: pick(m.names, lang) })); const k = ++seq; haptic.tap(); setNote(null); setLines(ls => addPlain(ls, m, 1, k)); if (keyboard) focus('code'); };
   const reset = () => { setNum(''); setCode(''); setQty(''); setCook(''); setPack(null); setLines([]); setNote(null); setCookFor(null); setPane('menu'); };
 
   const checkNum = () => { if (number == null) { fail('num', t('order.allBusy')); return false; } return true; };
-  const codeError = typed.code && !typed.item ? t('order.fast.unknown', { code: typed.code }) : typed.wrong ? t('label.unknown', { code: typed.wrong }) : code && !typed.code && !last ? t('label.needProduct') : null;
+  const codeError = typed.code && !typed.item ? t('order.fast.unknown', { code: typed.code }) : typed.wrong ? t('label.unknown', { code: typed.wrong }) : code && !typed.code && !last && (!typed.pack || typed.tags.length) ? t('label.needProduct') : null;
   function checkCode() {
     if (codeError) { fail('code', codeError); if (typed.item && typed.wrong) { const at = code.search(new RegExp(`[+-]${typed.wrong}([+-]|$)`)) + 1; refs.code.current?.setSelectionRange(at, at + typed.wrong.length); } return false; }   // se rescrie doar eticheta greșită, nu tot codul
     const gone = all.map(stopped).find(Boolean); if (gone) { fail('code', t('stock.alertOut', { name: pick(gone.names, lang) })); return false; }
@@ -156,10 +158,10 @@ export function NewOrderScreen({ c, data, onGo }: { c: Cat; data?: OrdersData; o
     const key = crypto.randomUUID(); const told = new Set<string>();   // bucătarii care au aflat deja că e la pachet
     const items = all.map(({ key: _, ...line }) => { const station_id = destOf(line)!.id; const first = !told.has(station_id); told.add(station_id); return { ...line, id: crypto.randomUUID(), station_id, free_note: noteFor({ ...line, key: 0 }, station_id, first) }; });
     try {
-      const gone = await outbox.send({ key, number: number!, items, takeaway: pack, order: open?.id ?? null, who, at: new Date().toISOString() });   // o comandă gata, cu același număr, o închide baza de date
+      const gone = await outbox.send({ key, number: number!, items, takeaway: packNow, order: open?.id ?? null, who, at: new Date().toISOString() });   // o comandă gata, cu același număr, o închide baza de date
       cooks.forEach(k => { const ids = [...new Set(all.filter(l => destOf(l)?.id === k.id && !cookById(c.menuById.get(l.menu_item_id)?.station_id)).map(l => l.menu_item_id))]; if (ids.length) api.setMenuStation(ids, k.id).catch(() => {}); });   // un preparat fără bucătar ține minte către cine a mers
       localStorage.setItem('ro-last-number', String(number)); if (dests.length === 1) localStorage.setItem('ro-last-cook', dests[0].id);
-      setSent({ key, ids: items.map(i => i.id), number: number!, cook, who, pack, lines: all.map(l => ({ ...l, key: ++seq })) });
+      setSent({ key, ids: items.map(i => i.id), number: number!, cook, who, pack: packNow, lines: all.map(l => ({ ...l, key: ++seq })) });
       if (gone) { haptic.success(); toast(t(adding ? 'order.addedTo' : 'order.sentTo', { n: number!, who }), 'ok', { tag: 'sent' }); } else { haptic.warn(); toast(t('wait.toast', { n: number! }), 'warn', { tag: 'sent' }); }
       reset(); if (keyboard) focus('num');
     } catch (e: any) {
@@ -187,7 +189,8 @@ export function NewOrderScreen({ c, data, onGo }: { c: Cat; data?: OrdersData; o
     ? <div><div className="flex flex-wrap items-center gap-x-2.5 gap-y-1"><b className="text-base leading-tight">{typed.item ? dishName({ menu_item_id: target.id, extra_ids: tags.extra_ids }, c.menuById, lang) : dishName(last!, c.menuById, lang)}</b>
         {halted ? <button type="button" tabIndex={-1} className="btn-soft !min-h-[30px] !px-2.5 !py-0 !text-sm" onClick={() => { haptic.tap(); setNote(null); api.setStopped(halted.id, false).then(c.refetch).catch(e => toast(e.message, 'warn')); editCode(code); }}><Undo2 size={15} strokeWidth={2} /> {t('stock.back')}</button>
           : lvl !== 'ok' && <span className="chip chip-warn !py-0">{t(lvl === 'out' ? 'stock.out' : 'stock.low')}</span>}</div>
-      <div className="mt-1 flex flex-wrap gap-1.5"><LabelTags of={tags} byId={c.labelById} lang={lang} /></div></div>
+      <div className="mt-1 flex flex-wrap gap-1.5">{typed.pack && <TakeawayTag />}<LabelTags of={tags} byId={c.labelById} lang={lang} /></div></div>
+    : typed.pack ? <TakeawayTag />
     : <span className={mine.length ? 'text-base font-semibold text-ocean-700' : 'text-ocean-ink2'}>{t(!coded.length ? 'order.fast.noCodes' : mine.length ? 'order.fast.more' : 'order.fast.needCode')}</span>;
   const left = typed.item ? stockOf(typed.item) : undefined; const over = !!left?.tracked && left.qty > 0 && qtyOf(left.menu_item_id) > left.qty;
   const qtyHelp = over ? <span className="chip chip-warn !py-0">{t('order.fast.left', { n: left!.qty })}</span> : <span className="text-ocean-ink2">{typed.item && !qty ? t('order.fast.one') : ''}</span>;
@@ -195,13 +198,13 @@ export function NewOrderScreen({ c, data, onGo }: { c: Cat; data?: OrdersData; o
     : <button type="button" className="btn-soft" onClick={() => onGo('stations')}><Plus size={18} strokeWidth={1.9} /> {t('stn.addKitchen')}</button>;
   const errorOf = (box: BoxId, live: string | false | null) => (note?.box === box ? note.text : live || null); const numError = errorOf('num', !num && auto == null && t('order.allBusy'));
   /** „La pachet”: pe ecran lat, sub numărul comenzii; pe unul îngust, în comandă. */
-  const packButton = (cls: string) => <button type="button" tabIndex={-1} aria-pressed={packed} title={t('order.fast.pack')} className={`pack-row shrink-0 ${packed ? 'pack-row-on' : ''} ${cls}`} onClick={() => { haptic.tap(); setPack(!packed); if (keyboard) editCode(code); }}>
-    <ShoppingBag size={19} strokeWidth={2} /><span className="flex-1 text-left">{t('order.takeaway')}</span>{packed ? <Check size={19} strokeWidth={2.6} /> : keyboard && <kbd>P</kbd>}</button>;
+  const packButton = (cls: string) => <button type="button" tabIndex={-1} aria-pressed={packed} title={t('order.fast.pack')} className={`pack-row shrink-0 ${packed ? 'pack-row-on' : ''} ${cls}`} onClick={() => { togglePack(); if (keyboard) refs.code.current?.focus(); }}>
+    <ShoppingBag size={19} strokeWidth={2} /><span className="flex-1 text-left">{t('order.takeaway')}</span>{packed ? <Check size={19} strokeWidth={2.6} /> : keyboard && <kbd>O</kbd>}</button>;
   const boxes: EntryBox<BoxId>[] = [
     { id: 'num', width: 'w-[4.75rem] md:w-24 lg:w-28 xl:w-40', label: t('order.fast.num'), ref: refs.num, value: num, placeholder: auto == null ? '—' : String(auto), keys: 'numeric', onChange: onNum, onClear: () => onNum(''), onEnter: () => { if (checkNum()) focus('code'); },
       help: <>{adding ? <b className="block text-ocean-700">{t('order.fast.adding', { n: number! })}</b> : !numError && <span className="block text-ocean-ink2">{num && holder ? t('order.fast.reuse', { n: number! }) : !num && auto != null ? t('order.fast.auto', { n: auto }) : ''}</span>}{packButton('pack-small max-lg:!hidden')}</>, keepHelp: true, error: numError },
-    { id: 'code', width: 'min-w-0 flex-1 md:min-w-[11rem]', label: t('order.fast.code'), ref: refs.code, value: code, placeholder: '', onChange: onCode, onClear: () => onCode(''), onEnter: () => { if (!checkCode()) return; if (onLast) addTyped(); else focus(code ? 'qty' : 'cook'); },
-      help: codeHelp, keepHelp: !!halted, error: errorOf('code', (typed.dead || (code && !typed.code && !last)) && codeError) },
+    { id: 'code', width: 'min-w-0 flex-1 md:min-w-[11rem]', label: t('order.fast.code'), ref: refs.code, value: code, placeholder: '', onChange: onCode, onClear: () => onCode(''), onEnter: () => { if (typed.pack && !typed.item && !onLast) { haptic.tap(); setPack(true); setCode(''); setNote(null); return focus('code'); } if (!checkCode()) return; if (onLast) addTyped(); else focus(code ? 'qty' : 'cook'); },
+      help: codeHelp, keepHelp: !!halted, error: errorOf('code', (typed.dead || !typed.code) && codeError) },
     { id: 'qty', width: 'w-[4.25rem] md:w-24 lg:w-28 xl:w-36', skip: !typed.code, label: t('common.qty'), ref: refs.qty, value: qty, placeholder: typed.item ? '1' : '', keys: 'numeric', onChange: onQty, onClear: () => setQty(''), onEnter: addTyped,
       help: qtyHelp, error: null },
     { id: 'cook', width: 'w-[4.75rem] md:w-44 lg:w-60 xl:w-80', keepHelp: true, label: t('order.fast.cook'), ref: refs.cook, value: cook, placeholder: dests.map(k => k.n).join('+'), onChange: raw => { if (/^[+-]$/.test(raw)) return editCode(cleanEntry(code + raw), true); setCook(raw.slice(0, 40)); setNote(null); }, onClear: () => setCook(''), onEnter: send,
@@ -229,26 +232,27 @@ export function NewOrderScreen({ c, data, onGo }: { c: Cat; data?: OrdersData; o
               <button className="tile-edit" aria-label={t('order.customize')} title={t('order.customize')} onClick={() => setEdit(m)}><Pencil size={16} strokeWidth={1.9} /></button></div>; })}
           {!items.length && <div className="col-span-full"><EmptyState icon={<Icon n="menu" size={38} />} title={t('empty.noDishes')} hint={t('empty.noDishesHint')}><button className="btn-primary" onClick={() => onGo('stock')}><Plus size={18} strokeWidth={1.9} /> {t('guide.go2')}</button></EmptyState></div>}
         </div></div>
-      <Card className={`min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-3 md:w-[24rem] md:flex-none md:shrink-0 md:overflow-hidden lg:w-[27rem] ${phone && pane !== 'cart' ? 'hidden' : 'flex'}`}>
-        <div className="flex min-h-[40px] shrink-0 items-center justify-between gap-2"><div className="h1">{t('order.number')} <span className="text-ocean-700">#{number ?? '—'}</span>{packed && <span className="pack-tag ml-2 align-middle max-lg:hidden"><ShoppingBag size="1.2em" strokeWidth={2.2} /></span>}</div>
-          <div className="flex items-center gap-2">{count > 0 && <span className="chip !text-base">{t('order.portions', { n: count })}</span>}
- {(all.length > 0 || num || cook || pack) && <button className="btn-ghost !min-h-[40px] !px-2.5" aria-label={t('order.clear')} title={t('order.clear')} onClick={() => { reset(); if (keyboard) focus('num'); }}><Eraser size={18} strokeWidth={1.75} /></button>}</div></div>
+      <Card className={`min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-3 md:w-[24rem] md:flex-none md:shrink-0 md:!overflow-hidden lg:w-[27rem] xl:w-[29rem] ${phone && pane !== 'cart' ? 'hidden' : 'flex'} ${packed ? 'st-pack' : ''}`}>
+        {packed && <TakeawayTag band className="-mx-3 -mt-3" />}
+        <div className="flex min-h-[36px] shrink-0 items-center justify-between gap-2"><div className="h1">{t('order.number')} <span className="text-ocean-700">#{number ?? '—'}</span></div>
+          <div className="flex items-center gap-2">{count > 0 && <span className="chip">{t('order.portions', { n: count })}</span>}
+            {(all.length > 0 || num || cook || packed) && <button className="btn-ghost !min-h-[36px] !px-2.5 !py-1" aria-label={t('order.clear')} title={t('order.clear')} onClick={() => { reset(); if (keyboard) focus('num'); }}><Eraser size={18} strokeWidth={1.75} /></button>}</div></div>
         {packButton('lg:!hidden')}
-        <div className="flex min-h-0 flex-col gap-1.5 md:flex-1 md:overflow-auto">
-          {!all.length && <div className="flex min-h-[96px] flex-1 items-center justify-center px-4 text-center text-ocean-ink2">{t('order.pickDishes')}</div>}
-          {!all.length && sent && <div className="shrink-0 space-y-1 rounded-2xl p-3 surface"><div className="section-label">{t('order.last')}</div>
+        <div ref={cart} className="cart relative flex min-h-0 flex-col gap-[.3em] md:flex-1 md:overflow-auto">
+          {!all.length && <div className="flex min-h-[96px] flex-1 items-center justify-center px-4 text-center text-base text-ocean-ink2">{t('order.pickDishes')}</div>}
+          {!all.length && sent && <div className="shrink-0 space-y-1 rounded-2xl p-3 text-base surface"><div className="section-label">{t('order.last')}</div>
             <div className="flex items-center justify-between gap-2"><div className="min-w-0 font-bold">#{sent.number} → {sent.who}{stuck && <span className="chip chip-warn ml-2 !py-0 align-middle">{t(stuck.error ? 'wait.refused' : 'wait.title')}</span>}</div>{canFix && <button className="btn-soft !min-h-[40px] shrink-0 !px-3" title={t('order.fixHint')} disabled={busy} onClick={fixLast}><Undo2 size={18} strokeWidth={1.75} /> {t('order.fix')}</button>}</div>
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-ocean-ink2">{sent.lines.map(l => <div key={l.key} className="flex flex-wrap items-center gap-1.5">{l.qty}× {dishName(l, c.menuById, lang)}<LabelTags of={l} byId={c.labelById} lang={lang} /></div>)}</div></div>}
           {[...all].reverse().map(l => { const m = c.menuById.get(l.menu_item_id); const k = destOf(l); const no = stopped(l);
-            return <div key={l.key} className="card-in shrink-0 rounded-xl py-1.5 pl-3 pr-1.5 surface"><div className="flex items-center justify-between gap-2"><div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-                  <span className="min-w-0 break-words text-base font-bold leading-tight">{dishName(l, c.menuById, lang)}{m?.code != null && <span className="chip ml-2 !px-2 !py-0 !text-xs !font-bold align-middle">{dishCode(l, c.menuById)}</span>}{no && <span className="chip chip-bad ml-2 !px-2 !py-0 !text-xs align-middle">{t('stock.out')}</span>}</span>
+            return <div key={l.key} className="card-in shrink-0 rounded-[.75em] py-[.22em] pl-[.75em] pr-[.3em] surface"><div className="flex items-center justify-between gap-[.5em]"><div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-[.5em] gap-y-[.12em]">
+                  <span className="min-w-0 break-words font-bold leading-tight">{dishName(l, c.menuById, lang)}{m?.code != null && <span className="chip ml-[.45em] !px-[.5em] !py-0 !text-[.78em] !font-bold align-middle">{dishCode(l, c.menuById)}</span>}{no && <span className="chip chip-bad ml-[.45em] !px-[.5em] !py-0 !text-[.78em] align-middle">{t('stock.out')}</span>}</span>
                   <LabelTags of={l} byId={c.labelById} lang={lang} onRemove={id => dropLabel(l.key, id)} />
-                  {k && cooks.length > 1 && <button className="inline-flex min-h-[26px] items-center gap-1 font-semibold text-ocean-700" aria-expanded={cookFor === l.key} title={t('order.otherCook')} onClick={() => setCookFor(cookFor === l.key ? null : l.key)}>→ {k.name}<ChevronDown size={15} strokeWidth={2.2} className={`transition-transform ${cookFor === l.key ? 'rotate-180' : ''}`} /></button>}
-                  {m && kitchenLangs.map(g => <span key={g} className="text-ocean-ink2" title={t('menu.kitchenSees')}>{LANG_FLAGS[g]} {dishName(l, c.menuById, g)}</span>)}
-                  {l.free_note && <span className="text-ocean-ink2">{l.free_note}</span>}</div>
-              <div className="stepper"><button aria-label={l.qty === 1 ? t('order.removeLine') : '−'} onClick={() => bump(l.key, -1)}>{l.qty === 1 ? <Trash2 size={18} strokeWidth={1.75} className="text-bad" /> : <Minus size={18} strokeWidth={2} />}</button><b>{l.qty}</b><button aria-label="+" onClick={() => bump(l.key, 1)}><Plus size={18} strokeWidth={2} /></button></div></div>
-              {cookFor === l.key && <div className="mt-2">{cookChips(x => x.id === k?.id, x => sendLineTo(l.key, x.id))}</div>}</div>; })}
-          {adding && <div className="shrink-0 space-y-1 px-3 py-1.5 text-sm text-ocean-ink2"><div className="section-label">{t('order.already')}</div>
+                  {k && cooks.length > 1 && <button className="inline-flex items-center gap-[.2em] text-[.88em] font-semibold text-ocean-700" aria-expanded={cookFor === l.key} title={t('order.otherCook')} onClick={() => setCookFor(cookFor === l.key ? null : l.key)}>→ {k.name}<ChevronDown size="1.1em" strokeWidth={2.2} className={`transition-transform ${cookFor === l.key ? 'rotate-180' : ''}`} /></button>}
+                  {m && kitchenLangs.map(g => <span key={g} className="text-[.88em] text-ocean-ink2" title={t('menu.kitchenSees')}>{LANG_FLAGS[g]} {dishName(l, c.menuById, g)}</span>)}
+                  {l.free_note && <span className="text-[.88em] text-ocean-ink2">{l.free_note}</span>}</div>
+              <div className="stepper"><button aria-label={l.qty === 1 ? t('order.removeLine') : '−'} onClick={() => bump(l.key, -1)}>{l.qty === 1 ? <Trash2 size="1.15em" strokeWidth={1.75} className="text-bad" /> : <Minus size="1.15em" strokeWidth={2} />}</button><b>{l.qty}</b><button aria-label="+" onClick={() => bump(l.key, 1)}><Plus size="1.15em" strokeWidth={2} /></button></div></div>
+              {cookFor === l.key && <div className="mt-2 text-base">{cookChips(x => x.id === k?.id, x => sendLineTo(l.key, x.id))}</div>}</div>; })}
+          {adding && <div className="shrink-0 space-y-[.2em] px-[.75em] py-[.4em] text-ocean-ink2"><div className="section-label">{t('order.already')}</div>
             {already.map(i => <div key={i.id} className="flex flex-wrap items-center gap-1.5">{i.qty}× {dishName(i, c.menuById, lang)}<LabelTags of={i} byId={c.labelById} lang={lang} /></div>)}</div>}</div>
         <div className="sticky -bottom-3 z-10 -mx-3 -mb-3 p-3 md:static md:pt-1" style={phone ? { background: 'var(--glass-solid)', borderTop: '1px solid var(--glass-border)' } : undefined}><button className="btn-primary btn-lg w-full" disabled={busy || !all.length} onClick={send}><Send size={20} strokeWidth={1.75} /> <span className="min-w-0 truncate">{busy ? t('order.sending') : adding ? t('order.addTo', { n: number!, who }) : dests.length ? t('order.sendTo', { who }) : t('order.send')}</span></button></div>
       </Card>
@@ -272,7 +276,7 @@ function ItemModal({ m, labels, cooks, late, onClose, onAdd }: { m: MenuItem; la
   const [qty, setQty] = useState(1); const [on, setOn] = useState(NO_LABELS);
   const [note, setNote] = useState(''); const [st, setSt] = useState<string>(''); const [mode, setMode] = useState<'up' | 'down'>('down'); const [mins, setMins] = useState(m.prep_seconds === NO_OWN_TIME ? 0 : Math.round(m.prep_seconds / 60));   // 0 = ca la toate comenzile
   const [adv, setAdv] = useState(false);
-  const chip = (on: boolean) => `rounded-full border px-4 py-2.5 font-semibold transition active:scale-95 ${on ? 'bg-teal-100 text-teal-900 border-teal-300' : 'bg-white/70 border-ocean-200'}`;
+  const chip = (on: boolean) => `rounded-full border px-4 py-2.5 font-semibold transition active:scale-95 ${on ? 'border-ocean-500 bg-ocean-500 text-white' : 'bg-white/70 border-ocean-200'}`;
   const submit = () => onAdd({ menu_item_id: m.id, station_id: st || undefined, qty, ...on, free_note: note || undefined, timer_mode: mode, target_seconds: mins > 0 ? ownTime(mins) : NO_OWN_TIME });
   return <Modal title={pick(m.names, lang)} onClose={onClose} footer={<button className="btn-primary btn-lg w-full" onClick={submit}>{t('order.add')} · {qty}×</button>}>
     <div className="space-y-5">

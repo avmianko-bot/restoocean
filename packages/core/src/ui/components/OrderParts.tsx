@@ -26,8 +26,8 @@ export function LabelTags({ of, byId, lang, big, onRemove }: { of: Marked; byId:
   return <>{of.removed_ingredient_ids.map(tag('-'))}{of.extra_ids.map(tag('+'))}</>;
 }
 
-/** Semnul „La pachet” de pe o comandă, pe galben, ca să se vadă de departe. */
-export function TakeawayTag({ className = '' }: { className?: string }) { const { t } = useI18n(); return <span className={`pack-tag ${className}`}><ShoppingBag size="1.15em" strokeWidth={2.2} />{t('order.takeaway')}</span>; }
+/** „La pachet”, pe roșu: `band` = banda de sus a unei comenzi, care are și chenarul roșu (`st-pack`); altfel un semn mic, lângă text. */
+export function TakeawayTag({ band, className = '' }: { band?: boolean; className?: string }) { const { t } = useI18n(); return <span className={`${band ? 'pack-band' : 'pack-tag'} ${className}`}><ShoppingBag size="1.15em" strokeWidth={2.2} />{t('order.takeaway')}</span>; }
 
 export interface Lookups { menuById: Map<string, MenuItem>; labelById: Map<string, Label> }
 
@@ -36,7 +36,7 @@ export function OrderItemLine({ oi, lk, lang, later, timer, right }: { oi: Order
   const { t } = useI18n();
   return <div className="flex items-center justify-between gap-2">
     <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-[.6em] gap-y-[.25em]"><div className="min-w-0 max-w-full break-words text-[1.15em] font-bold leading-tight">{oi.qty > 1 && <><span className="mr-[.1em] rounded-[.4em] bg-ocean-500 px-[.35em] text-white">{oi.qty}×</span>{' '}</>}{dishName(oi, lk.menuById, lang)}</div>
-      {later && <span className="rounded-[.4em] bg-teal-700 px-[.45em] py-[.1em] text-[max(11px,.8em)] font-extrabold leading-tight text-white">{t('order.added')}</span>}
+      {later && <span className="rounded-[.4em] bg-[rgb(var(--ok2))] px-[.45em] py-[.1em] text-[max(11px,.8em)] font-extrabold leading-tight text-white">{t('order.added')}</span>}
       <LabelTags big of={oi} byId={lk.labelById} lang={lang} />
       {oi.free_note && <div className="text-[max(12px,.9em)] italic leading-tight text-ocean-ink2">“{oi.free_note}”</div>}{timer}</div>
     {right && <div className="flex shrink-0 items-center gap-2">{right}</div>}

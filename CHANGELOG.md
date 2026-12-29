@@ -1,5 +1,17 @@
 # Istoric versiuni
 
+## 2.1.0 (2026-12-29) – delogare, „La pachet” cu codul O și margine roșie, culoarea butoanelor
+- **Delogare** (jos în meniu; pe telefon și pe vertical, sus):
+  - **Bucătărie**: tableta întreabă „Cine gătește pe tableta asta?” și arată bucătarii; o atingere pune alt bucătar, fără cod QR. Cât e delogată nu sună și nu apare ca pornită la Casier. Bifele care nu au ajuns încă pleacă înainte de schimbare. Merge și fără internet dacă rămâne același bucătar.
+  - **Casier**: restaurantul rămâne în lista calculatorului și se intră înapoi cu o apăsare, fără cod. Se pot ține mai multe restaurante pe același calculator, fiecare cu comenzile în așteptare, copiile și ultimul număr al lui (`services/accounts.ts`, `services/local.ts`). Dacă așteaptă comenzi netrimise, întreabă înainte. „×” scoate un restaurant din listă.
+- **Numele restaurantului** se schimbă din Casier: creionul de lângă nume sau Setări › Restaurantul.
+- **„La pachet” din cod**: `O` scris singur la cod, cantitate sau număr (la cod merge și cifra `0`), ori lipit de cod: `12O`, `12EO`, `12O-30`, `12-30O`. Comanda are margine roșie și o bandă „LA PACHET”, în Casier și pe tabletă. Litera P merge în continuare la număr.
+- **Comenzile întârziate** sunt acum cu galben (întâi numai minutele, apoi și marginea), ca roșul să însemne doar „La pachet”.
+- **Culoarea butoanelor** „Gata” și „Servită” se alege din Setări › Afișaj, în ambele aplicații. La început au culoarea aplicației; verdele a dispărut.
+- **Scris mai mic în comandă**: la „Comandă nouă” 5 produse se văd întregi, fără derulare; pe tabletă încap 6 comenzi cu câte 5 produse.
+- **Iconițe noi**: bonul cu valuri pe albastru (Casier) și boneta cu valuri pe negru mat (Bucătărie), dintr-un singur desen SVG (`scripts/gen-icons.mjs`, fișierele pentru magazin în `store/icons`). La pornire, tableta arată boneta pe negru, nu sigla Capacitor pe alb.
+- Bază de date: nicio schimbare.
+
 ## 2.0.0 (2026-12-29) – actualizare dintr-un buton, comenzi fără internet, 12E, „La pachet”
 - **Actualizare dintr-un buton**: Casierul și tableta caută singure (la pornire și din 3 în 3 ore) ultima versiune publicată pe GitHub, în repo-ul acesta, și arată sus „Versiunea X e gata de instalat”. În Casier, „Actualizează” descarcă programul de instalare, îi verifică amprenta SHA-256, îl instalează peste cel vechi și repornește programul (`electron/update.cjs`). Pe tabletă descarcă fișierul `.apk` și deschide fereastra Android, unde se apasă încă o dată „Actualizează”. „×” amână anunțul până a doua zi; se poate instala oricând din Setări › Versiune. După actualizare, o fereastră arată o singură dată ce e nou.
 - **Tabletă rămasă în urmă**: Casierul spune care tabletă are o versiune veche și arată un cod QR cu aplicația nouă.

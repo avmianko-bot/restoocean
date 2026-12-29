@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { AlarmClock, ArrowUpCircle, Bell, Check, ChevronDown, ChevronLeft, ChevronUp, DatabaseBackup, Link2, Lock, Minus, MonitorSmartphone, Moon, Palette, PanelBottom, Plus, QrCode as QrIcon, RotateCcw, Search, Sun, SunMoon, X } from 'lucide-react';
+import { AlarmClock, ArrowUpCircle, Bell, Check, ChevronDown, ChevronLeft, ChevronUp, DatabaseBackup, Link2, Lock, LogOut, Minus, MonitorSmartphone, Moon, Palette, PanelBottom, Plus, RotateCcw, Search, Store, Sun, SunMoon, X } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { KeepAwake } from '@capacitor-community/keep-awake';
 import { api } from '../../services/supabase/api';
-import { signOutAll } from '../../services/supabase/client';
 import type { Conn } from '../../services/supabase/realtime';
 import { hashPin, settings, useSettings } from '../../services/settings';
 import { sound } from '../../services/sound';
@@ -19,23 +18,24 @@ import { ACCENTS, isHexColor, type AccentPreset } from '../theme/accent';
 import { PinGate } from './PinGate';
 import { LANGS, type Device, type Lang, type Restaurant } from '../../domain/types';
 
-type Cat = 'bar' | 'display' | 'sound' | 'orders' | 'security' | 'backup' | 'connection' | 'version';
+export type SettingsCat = 'bar' | 'display' | 'place' | 'sound' | 'orders' | 'security' | 'backup' | 'connection' | 'version';
 export interface SettingsProps {
-  kind: 'kitchen' | 'cashier'; device: Device; appVersion: string; conn: Conn; onRePair: () => void;
+  kind: 'kitchen' | 'cashier'; device: Device; appVersion: string; conn: Conn; onLogout: () => void;
+  /** Tableta: cine gătește pe ea acum */ cook?: string; /** categoria cu care se deschide */ start?: SettingsCat;
   /** Butoanele aplicației: pe telefon se alege ce intră în bara de jos, la Casier ordinea lor în meniu. */
   barItems: { id: string; label: string; icon: ReactNode; pin?: boolean }[];
   /** Casierul: minutele după care o comandă se colorează */ restaurant?: Restaurant | null;
   /** Casierul: ecranul copiilor de siguranță */ backup?: ReactNode;
 }
 const IC = { size: 18, strokeWidth: 1.75 } as const;
-const ICONS: Record<Cat, ReactNode> = { bar: <PanelBottom {...IC} />, display: <MonitorSmartphone {...IC} />, sound: <Bell {...IC} />, orders: <AlarmClock {...IC} />, security: <Lock {...IC} />, backup: <DatabaseBackup {...IC} />, connection: <Link2 {...IC} />, version: <ArrowUpCircle {...IC} /> };
+const ICONS: Record<SettingsCat, ReactNode> = { bar: <PanelBottom {...IC} />, display: <MonitorSmartphone {...IC} />, place: <Store {...IC} />, sound: <Bell {...IC} />, orders: <AlarmClock {...IC} />, security: <Lock {...IC} />, backup: <DatabaseBackup {...IC} />, connection: <Link2 {...IC} />, version: <ArrowUpCircle {...IC} /> };
 
-/** Setări, pe categorii: la Casier Afișaj, Sunete, Comenzi întârziate, Cod PIN, Copie de siguranță și Versiune; pe tabletă Afișaj, Sunete, Cod PIN, Conexiune și Versiune. */
+/** Setări, pe categorii: la Casier Afișaj, Restaurantul, Sunete, Comenzi întârziate, Cod PIN, Copie de siguranță și Versiune; pe tabletă Afișaj, Sunete, Cod PIN, Conexiune și Versiune. */
 export function SettingsScreen(p: SettingsProps) { return <PinGate><Inner {...p} /></PinGate>; }
-function Inner({ kind, device, appVersion, conn, onRePair, barItems, restaurant, backup }: SettingsProps) {
+function Inner({ kind, device, appVersion, conn, onLogout, cook, start, barItems, restaurant, backup }: SettingsProps) {
   const { t, lang } = useI18n(); const s = useSettings(); const phone = useIsPhone(); const native = Capacitor.isNativePlatform(); const kitchen = kind === 'kitchen'; const news = useUpdates();
-  const [picked, setPicked] = useState<Cat | null>(null); const [askReset, setAskReset] = useState(false); const cat: Cat | null = picked ?? (phone ? null : 'display');
-  const cats: Cat[] = ['display', ...(phone ? ['bar' as const] : []), 'sound', ...(kitchen ? [] : ['orders' as const]), 'security', kitchen ? 'connection' : 'backup', 'version'];
+  const [picked, setPicked] = useState<SettingsCat | null>(start ?? null); const [askReset, setAskReset] = useState(false); const cat: SettingsCat | null = picked ?? (phone ? null : 'display');
+  const cats: SettingsCat[] = ['display', ...(kitchen ? [] : ['place' as const]), ...(phone ? ['bar' as const] : []), 'sound', ...(kitchen ? [] : ['orders' as const]), 'security', kitchen ? 'connection' : 'backup', 'version'];
   useEffect(() => { if (native) (s.keepAwake ? KeepAwake.keepAwake() : KeepAwake.allowSleep()).catch(() => {}); }, [s.keepAwake]); // eslint-disable-line
 
   const list = <Card className="flex w-full shrink-0 flex-col gap-1.5 overflow-auto p-4 md:w-80">
@@ -56,6 +56,7 @@ function Inner({ kind, device, appVersion, conn, onRePair, barItems, restaurant,
           {s.theme === 'auto' && <div className="pt-1.5 text-sm text-ocean-ink2">{t('set.themeAutoHint')}</div>}</div>
         {/* div, nu Field (<label>): altfel un clic pe text ar apăsa primul buton din listă */}
         <div><span className="label">{t('set.accent')}</span><AccentPicker /></div>
+        <div><span className="label">{t('set.okColor')}</span><OkPicker sample={kitchen ? 'order.markDone' : 'order.served'} /></div>
         <Field label={`${t('set.fontSize')}: ${Math.round(s.textScale * 100)}%`}><input type="range" min={0.7} max={1.3} step={0.05} value={s.textScale} onChange={e => settings.set({ textScale: +e.target.value })} className="w-full" /></Field>
         <div><Toggle checked={s.fontStyle === 'readable'} onChange={v => settings.set({ fontStyle: v ? 'readable' : 'modern' })} label={t('set.clear')} />
           {kitchen && <Toggle checked={s.showTotal} onChange={v => settings.set({ showTotal: v })} label={t('set.showTotal')} hint={t('set.showTotalHint')} />}
@@ -77,12 +78,12 @@ function Inner({ kind, device, appVersion, conn, onRePair, barItems, restaurant,
       </>}
       {cat === 'bar' && <BarSection items={kitchen ? barItems : orderNav(barItems, s.navOrder)} />}
       {cat === 'orders' && restaurant && <LateSection r={restaurant} />}
+      {cat === 'place' && restaurant && <><NameSection r={restaurant} /><Logout hint="place.outHint" onLogout={onLogout} /></>}
       {cat === 'security' && <PinSection />}
       {cat === 'backup' && backup}
       {cat === 'connection' && <>
         <div className="flex items-center gap-2.5"><span className={`h-3 w-3 shrink-0 rounded-full ${conn === 'online' ? 'bg-teal-500' : 'bg-amber-400'}`} /><b>{t(conn === 'online' ? 'common.online' : 'common.offlineShort')}</b></div>
-        <div className="text-ocean-ink2">{t('set.rePairHint')}</div>
-        <button className="btn-soft" onClick={async () => { await signOutAll(); onRePair(); }}><QrIcon {...IC} /> {t('pair.reconnect')}</button>
+        {cook && <div className="text-lg font-bold">{t('conn.now', { name: cook })}</div>}<Logout hint="conn.outHint" onLogout={onLogout} />
       </>}
       {cat === 'version' && <VersionSection kind={kind} appVersion={appVersion} />}
       {askReset && <Confirm title={t('set.resetAsk')} text={t('set.resetText')} yes={t('set.resetYes')} onClose={() => setAskReset(false)} onYes={() => { settings.reset(); setAskReset(false); }} />}
@@ -90,24 +91,46 @@ function Inner({ kind, device, appVersion, conn, onRePair, barItems, restaurant,
   </div>;
 }
 
-/** Alegerea culorii aplicației: câteva culori gata făcute + orice altă culoare. */
+/** Câteva culori gata făcute + orice altă culoare. */
+function Swatches({ list, value, onPick, children }: { list: AccentPreset[]; value: string | null; onPick: (hex: string | null) => void; children?: ReactNode }) {
+  const { t } = useI18n(); const cur = value ? value.toLowerCase() : null; const isOn = (a: AccentPreset) => (a.hex ? a.hex.toLowerCase() : null) === cur; const custom = !!cur && !list.some(isOn);
+  return <div className="flex flex-wrap items-center gap-3">{children}
+      {list.map(a => <button key={a.id} type="button" className={`swatch ${isOn(a) ? 'swatch-on' : ''}`} style={{ background: a.swatch }} aria-label={t(`acc.${a.id}`)} title={t(`acc.${a.id}`)} aria-pressed={isOn(a)} onClick={() => onPick(a.hex)}>{isOn(a) && <Check size={20} strokeWidth={3} />}</button>)}
+      <label className={`swatch cursor-pointer overflow-hidden ${custom ? 'swatch-on' : ''}`} title={t('set.accentCustom')}
+        style={{ background: custom ? cur : 'conic-gradient(#ef4444,#f59e0b,#10b981,#0ea5e9,#8b5cf6,#ec4899,#ef4444)' }}>
+        {custom ? <Check size={20} strokeWidth={3} /> : <Palette size={18} strokeWidth={2.25} />}
+        <input type="color" aria-label={t('set.accentCustom')} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" value={isHexColor(value) ? value : '#0ea5e9'} onChange={e => onPick(e.target.value)} />
+      </label>
+    </div>;
+}
+const OK_COLORS = ACCENTS.map(a => ({ ...a, hex: a.swatch }));
+/** Culoarea butoanelor „Gata” și „Servită” și a comenzilor noi; până alegi una, e cea a aplicației. Butonul din dreapta arată cum iese. */
+function OkPicker({ sample }: { sample: string }) {
+  const { t } = useI18n(); const s = useSettings();
+  return <div className="flex flex-wrap items-center gap-x-6 gap-y-3"><Swatches list={OK_COLORS} value={s.okColor} onPick={okColor => settings.set({ okColor })}>
+    <button type="button" className={`cook-chip !px-4 ${s.okColor ? '' : 'cook-chip-on'}`} aria-pressed={!s.okColor} onClick={() => settings.set({ okColor: null })}>{t('set.okSame')}</button></Swatches>
+    <span className="btn-ok pointer-events-none" aria-hidden><Check size={20} strokeWidth={2.2} /> {t(sample)}</span></div>;
+}
+/** Numele restaurantului; Enter îl salvează. */
+function NameSection({ r }: { r: Restaurant }) {
+  const { t } = useI18n(); const toast = useToast(); const [name, setName] = useState(r.name); const [busy, setBusy] = useState(false); const to = name.trim().replace(/\s+/g, ' ');
+  useEffect(() => setName(r.name), [r.name]);
+  const save = async () => { if (!to || to === r.name || busy) return; setBusy(true); try { await api.updateRestaurant({ name: to }); toast(t('place.saved'), 'ok'); } catch (e: any) { toast(e.message, 'warn'); } finally { setBusy(false); } };
+  return <Field label={t('pair.restaurantName')}><div className="flex max-w-xl gap-2"><input className="input !text-lg font-semibold" autoFocus maxLength={60} value={name} onFocus={e => e.currentTarget.select()} onChange={e => setName(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') save(); }} />
+    <button className="btn-primary" disabled={busy || !to || to === r.name} onClick={save}>{t('common.save')}</button></div></Field>;
+}
+function Logout({ hint, onLogout }: { hint: string; onLogout: () => void }) { const { t } = useI18n(); return <div className="space-y-2"><div className="text-ocean-ink2">{t(hint)}</div><button className="btn-soft" onClick={onLogout}><LogOut {...IC} /> {t('nav.logout')}</button></div>; }
+
+/** Culoarea aplicației, iar în tema întunecată și fundalul ei. */
 function AccentPicker() {
   const { t } = useI18n(); const s = useSettings();
-  const cur = s.accent ? s.accent.toLowerCase() : null; const isOn = (a: AccentPreset) => (a.hex ? a.hex.toLowerCase() : null) === cur; const custom = !ACCENTS.some(isOn);
   return <div className="space-y-2">
-    <div className="flex flex-wrap items-center gap-3">
-      {ACCENTS.map(a => <button key={a.id} type="button" className={`swatch ${isOn(a) ? 'swatch-on' : ''}`} style={{ background: a.swatch }} aria-label={t(`acc.${a.id}`)} title={t(`acc.${a.id}`)} aria-pressed={isOn(a)} onClick={() => settings.set({ accent: a.hex })}>{isOn(a) && <Check size={20} strokeWidth={3} />}</button>)}
-      <label className={`swatch cursor-pointer overflow-hidden ${custom ? 'swatch-on' : ''}`} title={t('set.accentCustom')}
-        style={{ background: custom && s.accent ? s.accent : 'conic-gradient(#ef4444,#f59e0b,#10b981,#0ea5e9,#8b5cf6,#ec4899,#ef4444)' }}>
-        {custom ? <Check size={20} strokeWidth={3} /> : <Palette size={18} strokeWidth={2.25} />}
-        <input type="color" aria-label={t('set.accentCustom')} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" value={isHexColor(s.accent) ? s.accent : '#0ea5e9'} onChange={e => settings.set({ accent: e.target.value })} />
-      </label>
-    </div>
+    <Swatches list={ACCENTS} value={s.accent} onPick={accent => settings.set({ accent })} />
     {s.theme !== 'light' && <div className="pt-1"><span className="label">{t('set.darkBg')}</span><Segmented<'black' | 'tint'> value={s.darkTint ? 'tint' : 'black'} options={[{ id: 'black', label: t('set.darkBgBlack') }, { id: 'tint', label: t('set.darkBgTint') }]} onChange={v => settings.set({ darkTint: v === 'tint' })} /></div>}
   </div>;
 }
 
-/** După câte minute o comandă se face galbenă, apoi roșie. Se salvează singur și ajunge pe toate tabletele; roșul vine mereu după galben. */
+/** După câte minute se fac galbene minutele, apoi toată comanda. Se salvează singur și ajunge pe toate tabletele; al doilea prag vine mereu după primul. */
 function LateSection({ r }: { r: Restaurant }) {
   const { t } = useI18n(); const toast = useToast(); const [v, setV] = useState([r.warn_minutes, r.late_minutes]); const unsaved = useRef<number[] | null>(null);
   const save = () => { const x = unsaved.current; if (!x) return; unsaved.current = null; api.updateRestaurant({ warn_minutes: x[0], late_minutes: x[1] }).catch(e => { toast(e.message, 'warn'); setV([r.warn_minutes, r.late_minutes]); }); };
@@ -116,10 +139,10 @@ function LateSection({ r }: { r: Restaurant }) {
   useEffect(() => { if (!unsaved.current) return; const i = setTimeout(() => saveRef.current(), 600); return () => clearTimeout(i); }, [v]);
   useEffect(() => () => saveRef.current(), []);   // ieși din Setări imediat după apăsare: se salvează și așa
   const set = (i: 0 | 1, to: number) => { const n = Math.min(239 + i, Math.max(1 + i, Math.round(to) || 0)); const next = i ? [Math.min(v[0], n - 1), n] : [n, Math.max(v[1], n + 1)]; unsaved.current = next; setV(next); };
-  const row = (i: 0 | 1, tone: string, label: string) => <div className="flex flex-wrap items-center gap-x-4 gap-y-2"><span className={`chip ${tone} min-w-[9.5rem] justify-center !py-2 !text-base`}>{t(label)}</span><span className="text-ocean-ink2">{t('late.after')}</span>
+  const row = (i: 0 | 1, tone: string, label: string) => <div className="flex flex-wrap items-center gap-x-4 gap-y-2"><span className={`chip ${tone} min-w-[15rem] justify-center !py-2 !text-base`}>{t(label)}</span><span className="text-ocean-ink2">{t('late.after')}</span>
     <span className="flex items-center gap-2"><button className="btn-ghost !px-3.5" aria-label="−" onClick={() => set(i, v[i] - 1)}><Minus {...IC} /></button>
       <Num value={v[i]} onSet={n => set(i, n)} /><button className="btn-ghost !px-3.5" aria-label="+" onClick={() => set(i, v[i] + 1)}><Plus {...IC} /></button><span>{t('late.minutes')}</span></span></div>;
-  return <><div className="text-ocean-ink2">{t('late.hint')}</div>{row(0, 'chip-warn', 'late.warn')}{row(1, 'chip-bad', 'late.late')}</>;
+  return <><div className="text-ocean-ink2">{t('late.hint')}</div>{row(0, 'chip-warn', 'late.warn')}{row(1, 'chip-late', 'late.late')}</>;
 }
 function Num({ value, onSet }: { value: number; onSet: (n: number) => void }) {
   const [txt, setTxt] = useState<string | null>(null); const done = () => { if (txt !== null && txt !== '') onSet(+txt); setTxt(null); };

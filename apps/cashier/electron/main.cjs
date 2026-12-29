@@ -7,7 +7,8 @@ app.setAppUserModelId('com.restoocean.casier'); // notificările Windows apar cu
 
 function createWindow() {
   const win = new BrowserWindow({
-    width: 1366, height: 820, minWidth: 900, minHeight: 600, title: 'RestoOcean Casier', backgroundColor: '#060607', show: false, autoHideMenuBar: true, icon: path.join(__dirname, '..', 'build', 'icon.png'),
+    width: 1366, height: 820, minWidth: 900, minHeight: 600, title: 'RestoOcean Casier', backgroundColor: '#060607', show: false, autoHideMenuBar: true,
+    icon: app.isPackaged ? undefined : path.join(__dirname, '..', 'build', 'icon.png'),   // în programul instalat, Windows ia iconița din .exe, desenată pentru fiecare mărime
     // backgroundThrottling oprit: conexiunea și sunetele rămân active și când fereastra e minimizată
     webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false, backgroundThrottling: false },
   });

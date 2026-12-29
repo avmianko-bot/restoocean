@@ -4,13 +4,17 @@
   --blur: 14px; --fs: 1; --sea: #0EA5E9;
   /* accentul aplicației (trei nuanțe, ca triplete RGB); se poate schimba din Setări › Afișaj › Culoarea aplicației */
   --ac0: 56 189 248; --ac1: 14 165 233; --ac2: 2 132 199;
+  /* „gata”: butoanele „Gata” și „Servită”, comanda nouă și cea gata de servit. La fel ca aplicația, până alegi altă culoare în Setări › Afișaj */
+  --ok0: var(--ac0); --ok1: var(--ac1); --ok2: var(--ac2); --ok-fg: rgb(var(--o700)); --ok-bg: rgb(var(--ok1) / .18);
+  /* o culoare, un singur înțeles: roșu = la pachet, galben = întârzie */
+  --pack: #EF4444; --pack-fill: #DC2626; --late: #E0A100; --late-ink: #221700;
   --ink: #0C2740; --ink2: #2B547E;
   --o50: 232 246 251; --o100: 216 239 248; --o200: 191 227 242; --o500: var(--ac1); --o600: var(--ac2); --o700: 7 89 133;
   --bg1: #E8F6FB; --bg2: #D8EFF8; --bg3: #E5F4FA;
   --glass: rgba(255,255,255,.62); --glass-solid: rgba(255,255,255,.94); --glass-border: rgb(var(--ac1) / .22); --shadow: 0 1px 2px rgba(12,39,64,.05), 0 16px 36px -18px rgba(12,39,64,.22);
   --surface: rgba(255,255,255,.58); --field: rgba(255,255,255,.8); --hover: rgba(255,255,255,.65);
   --soft-bg: rgb(var(--ac1) / .12); --soft-fg: #075985; --seg-on: #ffffff;
-  --warn-bg: rgba(245,196,81,.25); --warn-fg: #7A5A0B; --ok-bg: rgba(20,184,166,.18); --ok-fg: #0F766E; --bad-bg: rgba(244,114,182,.14); --bad-fg: #9D174D;
+  --warn-bg: rgba(245,196,81,.25); --warn-fg: #7A5A0B; --bad-bg: rgba(244,114,182,.14); --bad-fg: #9D174D;
   --info-box: rgb(var(--ac1) / .08); --scrim: rgba(12,39,64,.35); --thumb-bd: #0EA5E9;
   color-scheme: light;
 }
@@ -21,7 +25,7 @@
   --glass: rgba(30,30,34,.62); --glass-solid: rgba(19,19,21,.98); --glass-border: rgba(255,255,255,.10); --shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 18px 40px -20px rgba(0,0,0,.9);
   --surface: rgba(255,255,255,.05); --field: rgba(255,255,255,.07); --hover: rgba(255,255,255,.08);
   --soft-bg: rgba(255,255,255,.08); --soft-fg: #E4E4E7; --seg-on: rgba(255,255,255,.16);
-  --warn-bg: rgba(245,196,81,.18); --warn-fg: #F6D77A; --ok-bg: rgba(45,212,191,.16); --ok-fg: #5EEAD4; --bad-bg: rgba(244,114,182,.16); --bad-fg: #F9A8D4;
+  --warn-bg: rgba(245,196,81,.18); --warn-fg: #F6D77A; --late: #FACC15; --bad-bg: rgba(244,114,182,.16); --bad-fg: #F9A8D4;
   --info-box: rgba(255,255,255,.06); --scrim: rgba(0,0,0,.62); --thumb-bd: #38BDF8;
   color-scheme: dark;
 }
@@ -44,7 +48,7 @@ body { margin: 0; color: var(--ink); font-size: 1rem; -webkit-font-smoothing: an
   .btn-primary { @apply btn text-white; background: linear-gradient(135deg, rgb(var(--ac1)), rgb(var(--ac2))); box-shadow: 0 10px 22px -8px rgb(var(--ac2) / .65), inset 0 1px 0 rgba(255,255,255,.28); }
   .btn-soft { @apply btn; background: var(--soft-bg); color: var(--soft-fg); }
   .btn-ghost { @apply btn; background: var(--surface); border: 1px solid var(--glass-border); color: var(--ink2); }
-  .btn-ok { @apply btn text-white; background: linear-gradient(135deg,#1FC7B4,#0B8A7E); box-shadow: 0 10px 22px -8px rgba(13,148,136,.6), inset 0 1px 0 rgba(255,255,255,.25); }
+  .btn-ok { @apply btn text-white; background: linear-gradient(135deg, rgb(var(--ok1)), rgb(var(--ok2))); box-shadow: 0 10px 22px -8px rgb(var(--ok2) / .6), inset 0 1px 0 rgba(255,255,255,.25); }
   .btn-danger { @apply btn; background: var(--bad-bg); color: var(--bad-fg); }
   .input { @apply w-full rounded-2xl px-3.5 py-2.5 outline-none; min-height: 48px; background: var(--field); border: 1px solid rgb(var(--ac1) / .28); color: var(--ink); }
   .input:focus { border-color: rgb(var(--ac1)); box-shadow: 0 0 0 3px rgb(var(--ac1) / .18); }
@@ -62,7 +66,9 @@ body { margin: 0; color: var(--ink); font-size: 1rem; -webkit-font-smoothing: an
   .cook-chip-on .cook-no { background: rgba(255,255,255,.24); }
   /* eticheta albă de pe un produs („FĂRĂ CEAPĂ”, iar cu semnul pe verde „+ CEAPĂ”) și butoanele cu codurile etichetelor; albă și în tema închisă, și în cea deschisă, unde are contur */
   .tag { @apply inline-block max-w-full break-words rounded-[.5em] px-[.65em] py-[.1em] text-left text-sm font-extrabold uppercase leading-normal; background: #fff; color: #0a0a0b; letter-spacing: .015em; box-shadow: 0 0 0 1px rgba(12,39,64,.45); }
-  .tag-big { font-size: 1.15em; }
+  .tag-big { font-size: 1.05em; }
+  .cart .tag { @apply px-[.5em] py-0; font-size: .82em; }   /* lista comenzii care se scrie: rânduri strânse, ca să încapă cel puțin 5 produse */
+  .cart .stepper { @apply rounded-[.8em] p-[.12em]; } .cart .stepper button { @apply h-[2.05em] w-[2.05em] rounded-[.65em]; } .cart .stepper b { @apply min-w-[1.5em] text-[1.08em]; }
   .tag-plus { @apply inline-flex items-stretch overflow-hidden py-0 pl-0; } .tag-plus span { @apply py-[.1em]; }
   .tag-plus i { @apply mr-[.5em] flex shrink-0 items-center px-[.5em] font-extrabold not-italic; background: #15803d; color: #fff; }
   button.tag:hover { text-decoration: line-through; }
@@ -75,16 +81,20 @@ body { margin: 0; color: var(--ink); font-size: 1rem; -webkit-font-smoothing: an
   .tag-chip-on b, .tag-chip-on i { background: rgba(12,39,64,.09); }
   .tag-chip-on [aria-pressed=true] i { background: #0a0a0b; color: #fff; } .tag-chip-on [aria-pressed=true] + button i { color: #0a0a0b; }
   .tag-chip-on button:last-child[aria-pressed=true] i { background: #15803d; }
-  .pack-tag { @apply inline-flex shrink-0 items-center gap-[.35em] whitespace-nowrap rounded-[.5em] px-[.55em] py-[.12em] text-sm font-extrabold uppercase leading-normal; background: #ffd23f; color: #2a1d00; }
+  .pack-tag { @apply inline-flex shrink-0 items-center gap-[.35em] whitespace-nowrap rounded-[.5em] px-[.55em] py-[.12em] text-sm font-extrabold uppercase leading-normal; background: var(--pack-fill); color: #fff; }
+  /* comanda la pachet: chenar roșu gros și banda „LA PACHET” sus, din margine în margine; conturul de comandă nouă sau întârziată se vede în jurul lui */
+  .st-pack { @apply overflow-hidden; border: 3px solid var(--pack); }
+  .pack-band { @apply flex shrink-0 items-center justify-center gap-[.45em] text-sm font-extrabold uppercase leading-normal; padding: .16em .6em .22em; letter-spacing: .05em; background: var(--pack-fill); color: #fff; }
   .pack-row { @apply flex min-h-[44px] w-full items-center gap-2.5 rounded-xl px-3 font-semibold transition active:scale-[.99]; background: var(--soft-bg); color: var(--ink); border: 1px solid var(--glass-border); }
   .pack-row:hover { background: linear-gradient(var(--hover), var(--hover)), var(--soft-bg); }
   .pack-row kbd { @apply inline-flex h-[26px] min-w-[26px] items-center justify-center rounded-md text-sm font-bold; background: var(--soft-bg); color: var(--ink2); border: 1px solid var(--glass-border); }
   .pack-small { @apply min-h-[30px] gap-1 rounded-lg px-1.5 text-sm; container-type: inline-size; } .pack-small svg { width: 1.15em; height: 1.15em; } .pack-small > span { white-space: nowrap; } .pack-small kbd { @apply h-[1.36em] min-w-[1.36em] rounded text-xs; }
   @container (max-width: 8.9em) { .pack-small svg:first-child { display: none; } }   /* loc puțin: rămâne doar textul */
-  .pack-row-on, .pack-row-on:hover { background: #ffd23f; color: #2a1d00; border-color: #ffd23f; }
+  .pack-row-on, .pack-row-on:hover { background: var(--pack-fill); color: #fff; border-color: var(--pack-fill); }
   .label { @apply text-sm font-semibold mb-1 block; color: var(--ink2); }
   .chip { @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-semibold; background: var(--soft-bg); color: var(--soft-fg); }
   .chip-warn { background: var(--warn-bg); color: var(--warn-fg); }
+  .chip-late { background: var(--late); color: var(--late-ink); }
   .chip-ok { background: var(--ok-bg); color: var(--ok-fg); }
   .chip-bad { background: var(--bad-bg); color: var(--bad-fg); }
   .text-bad { color: var(--bad-fg); } .text-good { color: var(--ok-fg); } .text-warnc { color: var(--warn-fg); }
@@ -96,6 +106,10 @@ body { margin: 0; color: var(--ink); font-size: 1rem; -webkit-font-smoothing: an
   .tab-btn { @apply flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-xs font-semibold transition active:scale-95; color: var(--ink2); min-height: 52px; }
   .tab-btn-on { background: linear-gradient(135deg, rgb(var(--ac1)), rgb(var(--ac2))); color: #fff; box-shadow: 0 4px 14px rgb(var(--ac1) / .3); }
   .nav-item-mini { @apply justify-center px-0; }
+  /* jos în meniu, două pe rând, ca butoanele de sus să încapă și pe un ecran scund */
+  .nav-tools { @apply mt-1 grid grid-cols-2 gap-1; } .nav-tools > :last-child:nth-child(odd) { grid-column: span 2; }
+  .nav-tools button { @apply flex min-w-0 items-center gap-2 rounded-xl px-2.5 text-left text-sm font-semibold transition-colors; min-height: 38px; color: var(--ink2); background: var(--surface); }
+  .nav-tools button:hover { background: var(--hover); } .nav-tools svg { @apply shrink-0; } .nav-tools span { @apply truncate; }
   .nav-item:hover { background: var(--hover); }
   .nav-ico { @apply flex w-5 shrink-0 items-center justify-center; }
   .nav-item-on { background: linear-gradient(135deg, rgb(var(--ac1)), rgb(var(--ac2))); color: #fff; box-shadow: 0 4px 14px rgb(var(--ac1) / .3); }
@@ -112,16 +126,17 @@ body { margin: 0; color: var(--ink); font-size: 1rem; -webkit-font-smoothing: an
   .set-card-on .set-ico { background: rgba(255,255,255,.22); color: #fff; }
   .h1 { @apply text-2xl font-extrabold tracking-tight; color: var(--ink); } .h2 { @apply text-lg font-bold; color: var(--ink); }
   /* stări de comandă, aceleași în toate aplicațiile: nou / în lucru / întârziat / gata */
-  .st-new { box-shadow: 0 0 0 2px rgba(45,212,191,.75), var(--shadow); animation: newPulse 1.8s ease-in-out infinite; }
+  .st-new { box-shadow: 0 0 0 2px rgb(var(--ok1) / .8), var(--shadow); animation: newPulse 1.8s ease-in-out infinite; }
   .total-strip { @apply flex min-h-[40px] min-w-0 flex-1 items-center gap-x-4 overflow-x-auto whitespace-nowrap rounded-xl px-3 text-left font-semibold; background: var(--surface); border: 1px solid var(--glass-border); color: var(--ink); scrollbar-width: none; } .total-strip b { @apply text-ocean-700; }
-  .st-late { box-shadow: 0 0 0 2px rgba(244,114,182,.8), var(--shadow); }
+  .st-late { box-shadow: 0 0 0 2px var(--late), var(--shadow); }
+  .late-min { @apply inline-block whitespace-nowrap rounded-[.45em] px-[.4em] font-extrabold; background: var(--late); color: var(--late-ink); }
   .sale-bar { @apply absolute inset-y-0 left-0; background: rgb(var(--ac1) / .14); }
   .st-wait { box-shadow: 0 0 0 2px #f0b429, var(--shadow); }
   .st-off > :not(.btn-ok) { opacity: .5; }
-  .st-ready { box-shadow: 0 0 0 2px rgba(20,184,166,.8), var(--shadow); }
+  .st-ready { box-shadow: 0 0 0 2px rgb(var(--ok1) / .85), var(--shadow); }
   .progress { height: 6px; border-radius: 999px; background: var(--soft-bg); overflow: hidden; }
   .progress > i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, rgb(var(--ac0)), rgb(var(--ac2))); transition: width .4s ease; }
-  .progress-ok > i { background: linear-gradient(90deg,#2DD4BF,#0D9488); } .progress-late > i { background: linear-gradient(90deg,#F9A8D4,#DB2777); } .progress-warn > i { background: linear-gradient(90deg,#FCD34D,#F59E0B); }
+  .progress-ok > i { background: linear-gradient(90deg, rgb(var(--ok0)), rgb(var(--ok2))); } .progress-warn > i { background: linear-gradient(90deg,#FCD34D,#F59E0B); }
   .skeleton { background: linear-gradient(100deg, var(--surface) 30%, var(--hover) 50%, var(--surface) 70%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; border-radius: 1rem; }
   /* numere de comandă mari, cu cifre de aceeași lățime */
   .num { font-variant-numeric: tabular-nums; letter-spacing: -.035em; font-weight: 800; line-height: 1; }
@@ -157,7 +172,7 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
 @keyframes cardIn { from { transform: translateY(10px) scale(.985); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes pageIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
-@keyframes newPulse { 0%, 100% { box-shadow: 0 0 0 2px rgba(45,212,191,.75), 0 0 0 0 rgba(45,212,191,.0), var(--shadow); } 50% { box-shadow: 0 0 0 2px rgba(45,212,191,.9), 0 0 0 10px rgba(45,212,191,.16), var(--shadow); } }
+@keyframes newPulse { 0%, 100% { box-shadow: 0 0 0 2px rgb(var(--ok1) / .8), 0 0 0 0 rgb(var(--ok1) / 0), var(--shadow); } 50% { box-shadow: 0 0 0 2px rgb(var(--ok1)), 0 0 0 10px rgb(var(--ok1) / .18), var(--shadow); } }
 @keyframes splashWave { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 @keyframes splashBar { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
 .toast-in { animation: slideIn .25s ease-out; }
@@ -171,5 +186,5 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
 .dark.desktop { --glass: #131315; --glass-solid: #131315; --glass-border: rgba(255,255,255,.09); --shadow: 0 0 0 0 transparent; --bg1: #080809; --bg2: #080809; --bg3: #080809; }
 .dark.desktop .glass { backdrop-filter: none; -webkit-backdrop-filter: none; }
 .dark.desktop .btn-primary, .dark.desktop .nav-item-on, .dark.desktop .nav-item-on:hover, .dark.desktop .tab-btn-on, .dark.desktop .set-card-on, .dark.desktop .set-card-on:hover { background: rgb(var(--ac2)); box-shadow: none; }
-.dark.desktop .btn-ok { background: #0D9488; box-shadow: none; }
+.dark.desktop .btn-ok { background: rgb(var(--ok2)); box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .toast-in, .card-in, .page-in, .st-new, .skeleton { animation: none !important; } .btn, .tab-btn { transition: none; } }

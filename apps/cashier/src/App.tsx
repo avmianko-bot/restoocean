@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ClipboardList, MonitorCog, Package, PlusCircle, Settings, Tag, TrendingUp } from 'lucide-react';
-import { api, I18nProvider, PairingScreen, ReconnectBox, SessionProvider, Shell, Splash, SkeletonCards, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useOutbox, useOutboxSender, useStockAlerts, useToast, SettingsScreen, UpdateBar, WhatsNew, updater, useAutoCopy, navIcon, sound, notifyOrder, useBackgroundService, type Conn, type NavItem } from '@ro/core';
+import { accounts, api, Confirm, I18nProvider, PairingScreen, ReconnectBox, SessionProvider, Shell, Splash, SkeletonCards, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useOutbox, useOutboxSender, useStockAlerts, useToast, SettingsScreen, UpdateBar, WhatsNew, updater, useAutoCopy, navIcon, sound, notifyOrder, useBackgroundService, type Conn, type NavItem, type SettingsCat } from '@ro/core';
 import { OrdersScreen, closedByHand } from './screens/OrdersScreen';
 import { NewOrderScreen } from './screens/NewOrderScreen';
 import { StationsScreen } from './screens/StationsScreen';
@@ -25,8 +25,8 @@ function Gate() {
   return <Main />;
 }
 function Main() {
-  const { device, reload } = useSession(); const { t, lang } = useI18n(); const toast = useToast();
-  const [tab, setTab] = useState('orders');
+  const { device } = useSession(); const { t, lang } = useI18n(); const toast = useToast();
+  const [tab, setTab] = useState('orders'); const [leaving, setLeaving] = useState(false); const [cat, setCat] = useState<SettingsCat>(); const go = (to: string, c?: SettingsCat) => { setCat(c); setTab(to); };
   const c = useCatalog(); const o = useOrders();
   const conn: Conn = c.conn === 'online' && o.conn === 'online' ? 'online' : 'offline';
   useBackgroundService(t('app.cashier'), t('notif.running'));
@@ -50,8 +50,8 @@ function Main() {
       { id: 'stock', icon: <Package {...navIcon} />, label: t('nav.stock'), group: t('nav.grp.admin'), pin: true }, { id: 'labels', icon: <Tag {...navIcon} />, label: t('nav.labels'), group: t('nav.grp.admin') },
       { id: 'stations', icon: <MonitorCog {...navIcon} />, label: t('nav.stations'), group: t('nav.grp.admin') }, { id: 'history', icon: <TrendingUp {...navIcon} />, label: t('nav.history'), group: t('nav.grp.admin') },
       { id: 'settings', icon: <Settings {...navIcon} />, label: t('nav.settings'), group: t('nav.settings') }];
-  return <Shell title={c.cat.restaurant?.name ?? t('app.cashier')} active={tab} onNav={setTab} conn={conn} offline={t('common.offline')} top={<><UpdateBar /><TabletBar c={c} /><WhatsNew kind="cashier" version={APP_VERSION} /></>}
-    nav={nav} arrangeable footer={<div className="px-2 pb-1 pt-0.5 text-xs text-ocean-ink2">{t('app.cashier')} · v{APP_VERSION}</div>}>
+  return <Shell title={c.cat.restaurant?.name ?? t('app.cashier')} onTitle={{ label: t('nav.rename'), run: () => go('settings', 'place') }} active={tab} onNav={go} conn={conn} offline={t('common.offline')} top={<><UpdateBar /><TabletBar c={c} /><WhatsNew kind="cashier" version={APP_VERSION} /></>}
+    nav={nav} arrangeable version={APP_VERSION} onLogout={() => setLeaving(true)}>
     {tab === 'orders' && !o.data && <SkeletonCards n={3} />}
     {tab === 'orders' && o.data && <div className="space-y-3"><SetupGuide c={c} orders={o.data.orders} onGo={setTab} /><OrdersScreen c={c} data={o.data} /></div>}
     {tab === 'new' && <NewOrderScreen c={c} data={o.data} onGo={setTab} />}
@@ -59,6 +59,8 @@ function Main() {
     {tab === 'stock' && <StockScreen c={c} />}
     {tab === 'labels' && <LabelsScreen c={c} />}
     {tab === 'history' && <HistoryScreen c={c} />}
-    {tab.startsWith('settings') && <SettingsScreen kind="cashier" barItems={nav} device={device!} appVersion={APP_VERSION} conn={conn} onRePair={reload} restaurant={c.cat.restaurant} backup={<Backups c={c} device={device!} />} />}
+    {tab.startsWith('settings') && <SettingsScreen key={cat} kind="cashier" start={cat} barItems={nav} device={device!} appVersion={APP_VERSION} conn={conn} onLogout={() => setLeaving(true)} restaurant={c.cat.restaurant} backup={<Backups c={c} device={device!} />} />}
+    {leaving && <Confirm title={t('out.askCashier', { name: c.cat.restaurant?.name ?? '' })} text={t('out.askCashierText')} yes={t('nav.logout')} onClose={() => setLeaving(false)} onYes={() => accounts.leave(device!).catch(e => toast(e.message, 'warn'))}>
+      {waiting.length > 0 && <div className="rounded-2xl p-3 font-medium banner-warn">{t('out.waiting', { n: waiting.length })}</div>}</Confirm>}
   </Shell>;
 }

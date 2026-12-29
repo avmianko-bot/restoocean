@@ -1,4 +1,4 @@
-import { supabase } from './client';
+import { currentUser, supabase } from './client';
 import { notifyLocalChange } from './changes';
 import type { Category, Copy, CopyRow, Device, Label, Lang, MenuItem, Names, Order, OrderItem, Restaurant, Sale, SentLine, Station, StockRow } from '../../domain/types';
 
@@ -14,8 +14,7 @@ const codeColumns = (code: string | null) => (code && /^[1-9]\d{0,3}$/.test(code
 export const api = {
   // ---- identitate / împerechere ----
   /** Aparatul acesta, așa cum îl știe serverul; null = nu e legat de niciun restaurant. Fără internet dă eroare, nu null: altfel un aparat conectat ar cere din nou codul QR. */
-  async myDevice(): Promise<Device | null> { const { data, error } = await supabase.auth.getSession(); if (error) throw error; if (!data.session) return null;
-    return ok(await supabase.from('ro_devices').select('*').eq('id', data.session.user.id).maybeSingle()) as Device | null; },
+  async myDevice(): Promise<Device | null> { const id = await currentUser(); return id ? ok(await supabase.from('ro_devices').select('*').eq('id', id).maybeSingle()) as Device | null : null; },
   async createRestaurant(name: string, role: 'cashier' | 'admin', lang: Lang) { return ok(await supabase.rpc('ro_create_restaurant', { p_name: name, p_role: role, p_lang: lang })) as string; },
   async createPairing(role: 'kitchen' | 'cashier' | 'admin' = 'kitchen', station: string | null = null) { return ok(await supabase.rpc('ro_create_pairing', { p_role: role, p_station: station })) as string; },
   async claimPairing(code: string, name: string | null, lang: Lang, platform: string) { return ok(await supabase.rpc('ro_claim_pairing', { p_code: code, p_name: name, p_lang: lang, p_platform: platform })) as string; },

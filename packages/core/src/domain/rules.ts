@@ -38,7 +38,13 @@ export interface CodeEntry<P> {
   wrong: string | null;                      // primul cod de etichetă care nu există
   /** nu mai poate deveni un cod bun, orice ai scrie în continuare: greșeala se arată imediat, fără să aștepte Enter */
   dead: 'code' | 'label' | null;
+  pack: boolean;                             // scris și codul „La pachet”
 }
+/**
+ * „La pachet” are codul O: singur sau lipit de un cod (12O, 12EO, 12-30O). Singură, și cifra 0 înseamnă la fel; altfel ar putea fi începutul altui cod.
+ * Dacă un produs sau o etichetă are chiar codul O, rămâne ce e.
+ */
+const packless = (part: string): string | null => (/O[A-Z]*$/.test(part) ? part.replace(/O(?=[A-Z]*$)/, '') : null);
 /**
  * 12E, când niciun produs nu are exact acest cod: produsul 12, gătit cu ce are codul E (alt produs sau, dacă nu, o etichetă).
  * Litera vine mereu după o cifră, ca 123 să nu însemne „12 cu 3”. `prefix` = mai poate deveni un astfel de cod.
@@ -56,12 +62,16 @@ function splitCode<P extends Coded>(code: string, menu: P[], labels: Label[]): {
 }
 /** Citește caseta „Cod comandă”. Fără cod înainte de semn („-30”), etichetele sunt pentru ultimul produs din comandă. */
 export function readEntry<P extends Coded>(text: string, menu: P[], labels: Label[]): CodeEntry<P> {
-  const [code, ...rest] = cleanEntry(text).split(/(?=[+-])/).flatMap((p, i) => (i || !/^[+-]/.test(p) ? [p] : ['', p])); const p = matchCode(code, menu);
-  const v = splitCode(p.item ? '' : code, menu, labels); const item = p.item ?? v.item;
-  const out: CodeEntry<P> = { code: v.label ? item!.code! : code, item, plus: v.plus, tags: v.label ? [{ label: v.label, sign: '+' }] : [], wrong: null, dead: code && !item && (!(p.prefix || v.prefix) || rest.length) ? 'code' : null };
+  const [first, ...rest] = cleanEntry(text).split(/(?=[+-])/).flatMap((p, i) => (i || !/^[+-]/.test(p) ? [p] : ['', p]));
+  const read = (code: string) => { const p = matchCode(code, menu), v = splitCode(p.item ? '' : code, menu, labels); return { code, item: p.item ?? v.item, plus: v.plus, label: v.label, prefix: p.prefix || v.prefix }; };
+  let m = read(first), pack = text.trim() === '0'; const bare = m.item ? null : packless(first);
+  if (bare === '' || (bare && read(bare).item)) { m = read(bare); pack = true; }
+  const out: CodeEntry<P> = { code: m.label ? m.item!.code! : m.code, item: m.item, plus: m.plus, tags: m.label ? [{ label: m.label, sign: '+' }] : [], wrong: null, dead: m.code && !m.item && (!m.prefix || rest.length) ? 'code' : null, pack };
   rest.forEach((r, i) => {
-    const tag = r.slice(1); if (!tag) return; const l = matchCode(tag, labels);
-    if (l.item) { out.tags = [...out.tags.filter(g => g.label !== l.item), { label: l.item, sign: r[0] as Sign }]; return; }
+    const tag = r.slice(1); if (!tag) return; let l = matchCode(tag, labels);
+    const b = l.item ? null : packless(tag); if (b === '' && r[0] === '+') { out.pack = true; return; }
+    if (b && matchCode(b, labels).item) { l = matchCode(b, labels); out.pack = true; }
+    if (l.item) { const label = l.item; out.tags = [...out.tags.filter(g => g.label !== label), { label, sign: r[0] as Sign }]; return; }
     out.wrong ??= tag; if (!l.prefix || i < rest.length - 1) out.dead ??= 'label';
   });
   return out;
