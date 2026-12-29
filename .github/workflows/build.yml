@@ -10,10 +10,14 @@ on:
         description: Doar proba pe Android (aplicația de tabletă, pornită pe un Android virtual)
         type: boolean
         default: false
+      instalare:
+        description: Doar proba instalării, cu programul făcut la o rulare de dinainte (numărul rulării)
+        type: string
+        default: ''
 
 jobs:
   cashier-exe:
-    if: ${{ !inputs.proba }}
+    if: ${{ !inputs.proba && !inputs.instalare }}
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,19 +31,54 @@ jobs:
           name: RestoOcean-Casier-exe
           path: apps/cashier/release/RestoOcean-Casier-Setup-*.exe
           if-no-files-found: error
-      # La rulare manuală: butonul „Actualizează”, probat pe Windows. Casierul de acum se actualizează singur la unul de probă, cu un număr mai mare.
-      - name: Casierul de probă, cu o versiune mai nouă
+      - name: Casierul de probă, cu o versiune mai nouă (la rulare manuală)
         if: github.event_name == 'workflow_dispatch'
         working-directory: apps/cashier
         shell: bash
         run: npx electron-builder --win nsis --x64 --publish never -c.extraMetadata.version=99.0.0 -c.directories.output=release-proba
-      - name: Proba butonului „Actualizează”
+      - uses: actions/upload-artifact@v4
         if: github.event_name == 'workflow_dispatch'
-        timeout-minutes: 12
+        with: { name: proba-casier, path: apps/cashier/release-proba/RestoOcean-Casier-Setup-99.0.0.exe, if-no-files-found: error, retention-days: 3 }
+
+  # La rulare manuală, fiecare probă pe un Windows nou al ei:
+  #   actualizare   butonul „Actualizează”: Casierul de acum trece singur la unul de probă, cu un număr mai mare
+  #   publicata     același buton, de la versiunea publicată acum la cea nouă
+  #   instalare     programul de instalare, pornit de multe ori ca pe un calculator fără Casier; întâi cel publicat, pentru comparație
+  casier-proba:
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && !inputs.proba && (inputs.instalare || needs.cashier-exe.result == 'success') }}
+    needs: cashier-exe
+    runs-on: windows-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        proba: ${{ fromJSON(inputs.instalare && '["instalare-1","instalare-2","instalare-3","instalare-4"]' || '["actualizare","publicata","instalare-1","instalare-2","instalare-3","instalare-4"]') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/download-artifact@v4
+        with: { name: RestoOcean-Casier-exe, path: nou, run-id: "${{ inputs.instalare || github.run_id }}", github-token: "${{ github.token }}" }
+      - uses: actions/download-artifact@v4
+        if: matrix.proba == 'actualizare'
+        with: { name: proba-casier, path: proba }
+      - name: Casierul publicat acum
+        if: matrix.proba != 'actualizare'
         shell: bash
-        run: node scripts/proba-actualizare.mjs apps/cashier/release/RestoOcean-Casier-Setup-*.exe apps/cashier/release-proba/RestoOcean-Casier-Setup-99.0.0.exe
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download --repo "$GITHUB_REPOSITORY" --pattern 'RestoOcean-Casier-Setup-*.exe' --dir publicat
+      - name: Proba
+        shell: bash
+        run: |
+          case "${{ matrix.proba }}" in
+            actualizare) node scripts/proba-actualizare.mjs nou/*.exe proba/*.exe ;;
+            publicata) node scripts/proba-actualizare.mjs publicat/*.exe nou/*.exe ;;
+            *) node scripts/proba-instalare.mjs nou/*.exe publicat/*.exe ;;
+          esac
 
   android-apk:
+    if: ${{ !inputs.instalare }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -108,7 +147,7 @@ jobs:
   # Casierul ia programul de instalare (.exe), tableta fișierul .apk. Casierul în zip e pentru prima instalare.
   draft-release:
     if: github.event_name == 'workflow_dispatch'
-    needs: [cashier-exe, android-apk]
+    needs: [cashier-exe, casier-proba, android-apk]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -116,7 +155,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { sparse-checkout: store }
       - uses: actions/download-artifact@v4
-        with: { path: out }
+        with: { path: out, pattern: RestoOcean-* }
       - name: Casierul în zip și SHA256
         run: |
           mkdir pack

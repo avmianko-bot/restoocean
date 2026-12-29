@@ -6,6 +6,7 @@
   - „Șterge istoricul”: pe perioada aleasă, pentru toți bucătarii, după o întrebare de siguranță care oferă și PDF-ul. Cu cod PIN pus, îl cere înainte. Comenzile care nu sunt încă servite rămân.
 - **Casier › Setări › Pornire** (`electron/tray.cjs`): „Pornește cu Windows” și „Stă lângă ceas”. Cu a doua, X ascunde fereastra, iar comenzile și sunetele merg mai departe; iconița îl deschide sau îl închide de tot. Cu amândouă, pornește ascuns, lângă ceas.
 - **Bucătărie**: nicio schimbare; tableta nu are butoanele, iar baza de date o refuză.
+- **Programul de instalare al Casierului** se putea închide singur la prima instalare pe un calculator (0xC0000005, o greșeală din electron-builder 25). Reparat la împachetare (`apps/cashier/build/instalare.cjs`). Cine are deja Casierul nu era afectat.
 - Bază de date: o funcție nouă, `ro_clear_history` (`supabase/version_3_1_0.sql`). Nu schimbă nimic din ce există.
 
 ## 3.0.0 (2026-12-29) – aspect nou în ambele aplicații: cartele egale, fond închis

@@ -58,6 +58,7 @@
     ],
     "asar": true,
     "npmRebuild": false,
+    "beforePack": "./build/instalare.cjs",
     "win": {
       "icon": "build/icon.ico",
       "target": [

@@ -1,5 +1,6 @@
 // Proba butonului „Actualizează”, pe un Windows adevărat (GitHub Actions): instalează Casierul, îl pornește, îi cere actualizarea și așteaptă să repornească singur, cu versiunea nouă.
 //   node scripts/proba-actualizare.mjs <Setup de acum.exe> <Setup mai nou.exe>
+// Merge și de la o versiune publicată la cea de acum: înainte de 3.1.0, Casierul nu avea pornirea cu Windows, iar programul lui de instalare se putea închide singur, așa că îl mai încearcă.
 // Nimic nu ajunge pe internet: cât ține proba, „github.com” și serverul de date duc la un server de pe aceeași mașină.
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -9,7 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 if (process.platform !== 'win32' || !process.env.GITHUB_ACTIONS) throw new Error('Proba schimbă fișierul „hosts” și certificatele calculatorului: merge doar în GitHub Actions.');
-const [now, next] = process.argv.slice(2).map(f => path.resolve(f)); const name = path.basename(next); const version = f => /Setup-([\d.]+)\.exe$/.exec(f)[1];
+const [now, next] = process.argv.slice(2).map(f => path.resolve(f)); const name = path.basename(next); const version = f => /Setup-([\d.]+)\.exe$/.exec(f)[1]; const old = version(now) < '3.1.0';
 const EXE = 'RestoOcean Casier.exe', PORT = 9333, HOSTS = path.join(process.env.SystemRoot, 'System32', 'drivers', 'etc', 'hosts');
 const wait = ms => new Promise(r => setTimeout(r, ms)); const ok = (c, what) => { if (!c) throw new Error('✗ ' + what); console.log('✓ ' + what); };
 async function until(f, what, ms = 90000) { for (const t = Date.now(); ; await wait(400)) { const r = await f(); if (r) return r; if (Date.now() - t > ms) throw new Error('✗ nu s-a întâmplat: ' + what); } }
@@ -23,6 +24,8 @@ const installed = () => again(() => list(`Get-ItemProperty 'HKCU:\\Software\\Mic
   .map(x => ({ version: x.DisplayVersion, exe: x.DisplayIcon.replace(/,\d+$/, ''), all: x.all })));
 const running = () => list(`Get-CimInstance Win32_Process -Filter "Name='${EXE}'" | Where-Object { $_.CommandLine -notmatch '--type=' } | Select-Object ProcessId, ExecutablePath`).map(x => ({ pid: x.ProcessId, exe: x.ExecutablePath }));
 const stop = () => { for (const p of running()) try { execFileSync('taskkill', ['/PID', String(p.pid), '/T', '/F'], { stdio: 'ignore' }); } catch { /* s-a închis între timp */ } };
+
+const install = flag => { for (let k = 1; ; k++) try { return execFileSync(now, ['/S', flag]); } catch (e) { console.log(`programul de instalare s-a închis singur, cod 0x${(e.status ?? 0).toString(16).toUpperCase()}`); if (!old || k === 8) throw e; } };
 
 /** Pornește programul și întoarce legătura cu fereastra lui (Chrome DevTools Protocol). */
 async function start(exe, line) {   // `line` = linia scrisă în Windows pentru pornirea automată, rulată întocmai
@@ -44,18 +47,19 @@ try {
   fs.writeFileSync(HOSTS, `${hosts}\r\n127.0.0.1 github.com\r\n127.0.0.1 ${server}\r\n`); execFileSync('ipconfig', ['/flushdns'], { stdio: 'ignore' });
   const file = s => JSON.stringify({ version: version(next), url: `https://github.com/avmianko-bot/restoocean/releases/download/v${version(next)}/${name}`, size: bytes.length, sha256: s });
   for (const [flag, all, who] of [['/currentuser', false, 'doar pentru utilizatorul acesta'], ['/allusers', true, 'pentru toți utilizatorii']]) {
-    console.log(`\nInstalat ${who}`); execFileSync(now, ['/S', flag]); const [a] = await until(() => { const l = installed(); return l.length && l; }, 'instalarea', 60000); ok(a.version === version(now) && a.all === all, `instalat: ${a.version}, ${a.exe}`);
+    console.log(`\nInstalat ${who}`); install(flag); const [a] = await until(() => { const l = installed(); return l.length && l; }, 'instalarea', 60000); ok(a.version === version(now) && a.all === all, `instalat: ${a.version}, ${a.exe}`);
     let ask = await start(a.exe); await until(() => ask('!!document.querySelector("#root *")'), 'ecranul Casierului'); ok(await ask('typeof window.casier?.update') === 'function', 'programul pornește și are butonul de actualizare'); await ask(`localStorage.setItem('proba', '${flag}')`);
     // pornirea cu Windows și iconița de lângă ceas
-    const S = js => ask(`window.casier.start.${js}`); const RUN = `(Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run' -ErrorAction SilentlyContinue).'com.restoocean.casier'`; let st = await S('get()'); ok(!st.startup && !st.tray && st.visible, 'la început nu pornește cu Windows și nu stă lângă ceas');
-    st = await S('set({ startup: true, tray: true })'); const line = ps(RUN); ok(st.startup && st.tray && line.includes(a.exe) && line.includes('--pornire-windows'), `pornește cu Windows: ${line}`);
+    const S = js => ask(`window.casier.start.${js}`); const RUN = `(Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run' -ErrorAction SilentlyContinue).'com.restoocean.casier'`; let st, line; if (!old) {
+    st = await S('get()'); ok(!st.startup && !st.tray && st.visible, 'la început nu pornește cu Windows și nu stă lângă ceas');
+    st = await S('set({ startup: true, tray: true })'); line = ps(RUN); ok(st.startup && st.tray && line.includes(a.exe) && line.includes('--pornire-windows'), `pornește cu Windows: ${line}`);
     ok(ps(`(Get-Process -Id ${running()[0].pid}).CloseMainWindow()`) === 'True', 'apăsat X'); await until(async () => !(await S('get()')).visible, 'ascunderea'); ok(running().length === 1, 'închis cu X, merge mai departe lângă ceas'); spawn(a.exe, [], { stdio: 'ignore' }); await until(async () => (await S('get()')).visible, 'reapariția'); ok(true, 'pornit a doua oară, apare fereastra ascunsă');
-    stop(); await until(() => !running().length, 'închiderea'); ask = await start(a.exe, line); await until(() => ask('!!document.querySelector("#root *")'), 'ecranul Casierului'); await wait(5000); ok(!(await S('get()')).visible, 'pornit de Windows, așteaptă lângă ceas'); await S('show()'); ok((await S('get()')).visible, 'iconița îl deschide');
+    stop(); await until(() => !running().length, 'închiderea'); ask = await start(a.exe, line); await until(() => ask('!!document.querySelector("#root *")'), 'ecranul Casierului'); await wait(5000); ok(!(await S('get()')).visible, 'pornit de Windows, așteaptă lângă ceas'); await S('show()'); ok((await S('get()')).visible, 'iconița îl deschide'); }
     const bad = await ask(`window.casier.update(${file('0'.repeat(64))}, () => {}).then(() => 'a mers', e => e.message)`); ok(/nu e cel publicat/.test(bad) && running().length === 1, 'un fișier schimbat pe drum e refuzat, iar programul rămâne deschis'); const alien = await ask(`window.casier.update({ ...${file(sha)}, url: 'https://example.com/x.exe' }, () => {}).then(() => 'a mers', e => e.message)`); ok(/necunoscut/.test(alien), 'un fișier din altă parte e refuzat');
     const old = running()[0].pid, t = Date.now(); const pct = await ask(`(async () => { const p = []; await window.casier.update(${file(sha)}, x => p.push(x)); return p; })()`); ok(pct.at(-1) === 100 && pct.length > 5, `descărcat, cu progres (${pct.length} pași)`);
     const back = await until(() => running().find(p => p.pid !== old), 'repornirea', 150000); const l = installed(); ok(l.length === 1 && l[0].version === version(next) && l[0].exe === a.exe && l[0].all === all, `după ${Math.round((Date.now() - t) / 1000)} secunde: ${l.map(x => `${x.version}, ${x.exe}`).join(' + ')}`); ok(back.exe === a.exe, 'programul a repornit singur, din același loc');
     ok(ps(`(Get-Item '${a.exe}').VersionInfo.ProductVersion`).startsWith(version(next)), 'fișierele sunt cele noi'); ok(ps(`Test-Path (Join-Path ([Environment]::GetFolderPath('${all ? 'CommonDesktopDirectory' : 'Desktop'}')) 'RestoOcean Casier.lnk')`) === 'True', 'scurtătura de pe birou a rămas');
-    await wait(3000); stop(); await until(() => !running().length, 'închiderea'); ask = await start(a.exe); ok(await ask(`localStorage.getItem('proba')`) === flag, 'setările și legătura cu restaurantul se păstrează'); st = await S('get()'); ok(st.startup && st.tray, 'și pornirea cu Windows'); await S('set({ tray: false })'); stop(); await until(() => !running().length, 'închiderea');
+    await wait(3000); stop(); await until(() => !running().length, 'închiderea'); ask = await start(a.exe); ok(await ask(`localStorage.getItem('proba')`) === flag, 'setările și legătura cu restaurantul se păstrează'); st = await S('get()'); if (old) { ok(!st.startup && !st.tray && st.visible, 'versiunea nouă are pornirea cu Windows, oprită la început'); await S('set({ startup: true, tray: false })'); ok(ps(RUN).includes(a.exe), 'pornirea cu Windows se poate alege'); } else ok(st.startup && st.tray, 'și pornirea cu Windows'); await S('set({ tray: false })'); stop(); await until(() => !running().length, 'închiderea');
     execFileSync(path.join(path.dirname(a.exe), 'Uninstall RestoOcean Casier.exe'), ['/S', flag]); await until(() => !installed().length && !fs.existsSync(a.exe), 'dezinstalarea'); ok(!ps(RUN), 'dezinstalat, nu mai pornește cu Windows');
   }
   ok(served === 4, 'fișierul a venit de fiecare dată de la serverul probei'); console.log('\nActualizarea dintr-un buton merge.');
