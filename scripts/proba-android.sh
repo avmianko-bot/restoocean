@@ -3,46 +3,45 @@
 # la pornire barele Android sunt ascunse; trase cu degetul apar peste aplicație și dispar singure; la întoarcerea în aplicație sunt tot ascunse.
 # Folosire: proba-android.sh <fișier.apk> <dosar pentru capturi> <versiunea de Android, ca API: 29, 34…>. Tableta virtuală nu are internet, ca proba să nu ajungă la baza de date.
 set -uo pipefail
-APK=$1; OUT=$2; API=${3:-34}; PKG=com.restoocean.bucatarie; mkdir -p "$OUT"
+APK=$1; OUT=$2; API=${3:-34}; PKG=com.restoocean.bucatarie; PY="python3 $(dirname "$0")/proba-android-capturi.py"; mkdir -p "$OUT"
 SDK=${ANDROID_HOME:-/usr/local/lib/android/sdk}; export PATH="$SDK/cmdline-tools/latest/bin:$SDK/platform-tools:$SDK/emulator:$PATH"
+export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"   # același dosar și pentru avdmanager, și pentru emulator
 IMG="system-images;android-$API;google_apis;x86_64"
-yes 2> /dev/null | sdkmanager --install platform-tools emulator "$IMG" > "$OUT/sdk.txt" 2>&1 || { tail -5 "$OUT/sdk.txt"; exit 1; }
+{ yes 2> /dev/null || true; } | sdkmanager --install platform-tools emulator "$IMG" > "$OUT/sdk.txt" 2>&1 || { echo "✗ nu se instalează Android-ul virtual"; tr '\r' '\n' < "$OUT/sdk.txt" | grep -v '%' | tail -8; exit 1; }
 AVD=(avdmanager create avd -n tableta -k "$IMG" --force)
-echo no | "${AVD[@]}" -d "10.1in WXGA (Tablet)" > /dev/null 2>&1 || echo no | "${AVD[@]}" -d pixel_tablet || exit 1
+echo no | "${AVD[@]}" -d "10.1in WXGA (Tablet)" > "$OUT/avd.txt" 2>&1 || echo no | "${AVD[@]}" -d pixel_tablet >> "$OUT/avd.txt" 2>&1 || { echo "✗ nu se face tableta virtuală"; tail -8 "$OUT/avd.txt"; exit 1; }
 emulator -avd tableta -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back none -memory 3072 > "$OUT/emulator.txt" 2>&1 &
 EMU=$!; trap 'kill $EMU 2> /dev/null' EXIT
-timeout 300 adb wait-for-device || { tail -5 "$OUT/emulator.txt"; exit 1; }
+timeout 180 adb wait-for-device || { echo "✗ tableta virtuală nu pornește"; tail -12 "$OUT/emulator.txt"; exit 1; }
 for _ in $(seq 100); do [ "$(adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done
 adb shell svc wifi disable; adb shell svc data disable; adb shell settings put global window_animation_scale 0; adb shell settings put global transition_animation_scale 0
 adb shell wm dismiss-keyguard; sleep 5
 
 FAIL=0
-poza() { adb exec-out screencap -p > "$OUT/android-$API-$1.png"; }
-# ce bare se văd acum: numele celor vizibile, sau „-”
-bare() { adb shell dumpsys window 2> /dev/null | tr -d '\r' > "$OUT/android-$API-ferestre.txt"; python3 - "$OUT/android-$API-ferestre.txt" <<'PY'
-import re, sys
-t = open(sys.argv[1], encoding='utf-8', errors='replace').read(); on = set()
-for bar, names in (('sus', r'statusBars|ITYPE_STATUS_BAR'), ('jos', r'navigationBars|ITYPE_NAVIGATION_BAR')):
-    seen = re.findall(r'InsetsSource[^\n]*?(?:type|mType)=(?:%s)[^\n]*?(?:visible|mVisible)=(true|false)' % names, t)
-    if seen: on |= {bar} if seen[0] == 'true' else set()
-    else:   # Android 10 și mai vechi: starea ferestrei barei
-        w = re.search(r'Window #\d+ Window\{\w+ u\d+ %s\}:(.*?)(?=\n  Window #|\Z)' % ('StatusBar' if bar == 'sus' else 'NavigationBar0?'), t, re.S)
-        if w and re.search(r'isOnScreen=true|isVisible=true', w.group(1)) and not re.search(r'mHasSurface=false', w.group(1)): on.add(bar)
-print('+'.join(sorted(on)) or '-')
-PY
-}
-vreau() { local acum; acum=$(bare); if [ "$acum" = "$1" ]; then echo "✓ $2"; else echo "✗ $2 (se văd: $acum)"; FAIL=1; fi; }
+poza() { adb exec-out screencap > "$OUT/$1.raw"; $PY mica "$OUT/$1.raw" "$OUT/android-$API-$1.jpg"; }   # pixelii bruți, pentru comparat, și o imagine mică, de privit
+# ce bare crede Android că se văd acum: „sus”, „jos”, ambele, sau „-”
+bare() { adb shell dumpsys window 2> /dev/null | tr -d '\r' > "$OUT/android-$API-ferestre.txt"; $PY bare "$OUT/android-$API-ferestre.txt"; }
+spune() { if [ "$1" = da ]; then echo "✓ $2"; else echo "✗ $2 ($3)"; FAIL=1; fi; }
+ascunse() { local acum; acum=$(bare); spune "$([ "$acum" = - ] && echo da)" "$1" "se văd: $acum"; }
+# marginile ecranului (sus și jos, cât barele Android) față de o altă captură: „schimbat” sau „la fel”
+margini() { local r; r=$($PY margini "$OUT/$1.raw" "$OUT/$2.raw" "$DP"); spune "$([ "${r%% *}" = "$3" ] && echo da)" "$4 (${r#* })" "marginile: $r"; }
 
-SIZE=$(adb shell wm size | tr -d '\r' | sed -n 's/.*size: //p' | tail -1); echo "Android API $API, ecran $SIZE, densitate $(adb shell wm density | tr -d '\r' | sed 's/.*: //' | tail -1), WebView $(adb shell dumpsys package com.google.android.webview | tr -d '\r' | sed -n 's/.*versionName=//p' | head -1)"
+SIZE=$(adb shell wm size | tr -d '\r' | sed -n 's/.*size: //p' | tail -1); DPI=$(adb shell wm density | tr -d '\r' | sed 's/.*: //' | tail -1); DP=$(( 24 * ${DPI:-160} / 160 ))
+echo "Android API $API, ecran $SIZE, densitate $DPI, WebView $(adb shell dumpsys package com.google.android.webview | tr -d '\r' | sed -n 's/.*versionName=//p' | head -1)"
 adb install -g "$APK" > /dev/null || { echo "✗ nu se instalează"; exit 1; }
 echo "înainte de pornire se văd: $(bare)"; poza 0-inainte
-adb shell am start -W -n $PKG/.MainActivity > /dev/null; sleep 14; poza 1-pornit; vreau - "la pornire barele Android sunt ascunse"
-adb shell input tap 640 700; sleep 2; poza 2-atins
+porneste() { adb shell am start -W -n $PKG/.MainActivity > /dev/null; sleep "$1"; }
+porneste 14; poza 1-prima-pornire; ascunse "la prima pornire barele Android sunt ascunse"
+# mesajul Android „ecran complet, trage de sus ca să ieși” apare o singură dată: îl trec ca citit și pornesc iar
+adb shell settings put secure immersive_mode_confirmations confirmed; adb shell am force-stop $PKG; porneste 10; poza 2-pornit; ascunse "la a doua pornire barele sunt ascunse"
+grep -E 'InsetsSource|mRequestedVisibleTypes|mPolicyVisibility=false' "$OUT/android-$API-ferestre.txt" | sed 's/^ *//' | sort -u | head -8
 W=$(adb shell dumpsys window displays | tr -d '\r' | grep -oE 'cur=[0-9]+x[0-9]+' | head -1 | cut -d= -f2); X=$(( ${W%x*} / 2 )); H=${W#*x}
-adb shell input swipe $X 1 $X $((H / 3)) 250; sleep 1; poza 3-tras-de-sus; echo "trase cu degetul se văd: $(bare)"
-sleep 8; poza 4-dupa; vreau - "după câteva secunde dispar singure"
-adb shell input keyevent KEYCODE_HOME; sleep 3; echo "în afara aplicației se văd: $(bare)"; adb shell am start -W -n $PKG/.MainActivity > /dev/null; sleep 5; poza 5-intors; vreau - "la întoarcerea în aplicație sunt tot ascunse"
-adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; adb emu rotate > /dev/null 2>&1; sleep 5; poza 6-rotit; vreau - "și cu tableta întoarsă"
+adb shell input swipe $X 1 $X $((H / 3)) 250; sleep 1; poza 3-tras-de-sus; margini 2-pornit 3-tras-de-sus schimbat "trase cu degetul de sus, barele apar peste aplicație"
+sleep 8; poza 4-dupa; margini 2-pornit 4-dupa fel "după câteva secunde dispar singure"; ascunse "și Android le știe ascunse"
+adb shell input keyevent KEYCODE_HOME; sleep 3; echo "în afara aplicației se văd: $(bare)"; porneste 5; poza 5-intors; margini 2-pornit 5-intors fel "la întoarcerea în aplicație marginile sunt ale aplicației"; ascunse "la întoarcerea în aplicație barele sunt ascunse"
+adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; adb emu rotate > /dev/null 2>&1; sleep 6; poza 6-rotit; ascunse "și cu tableta întoarsă"
 adb shell pidof $PKG > /dev/null && echo "✓ aplicația merge în continuare" || { echo "✗ aplicația s-a închis"; adb logcat -d -t 200 AndroidRuntime:E '*:S'; FAIL=1; }
-adb logcat -d -t 400 > "$OUT/android-$API-jurnal.txt" 2>&1
+adb logcat -d -t 400 > "$OUT/android-$API-jurnal.txt" 2>&1; rm -f "$OUT"/*.raw
+# imaginile mici, și în jurnalul rulării: de privit fără să descarci nimic
+echo "::group::Capturi (JPEG în base64)"; for f in "$OUT"/android-"$API"-*.jpg; do echo "INCEPUT $(basename "$f")"; base64 -w 160 "$f"; echo "SFARSIT"; done; echo "::endgroup::"
 exit $FAIL
