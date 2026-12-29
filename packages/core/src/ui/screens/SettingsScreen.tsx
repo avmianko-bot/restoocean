@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { AlarmClock, ArrowUpCircle, Bell, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, DatabaseBackup, Link2, Lock, LogOut, Minus, MonitorSmartphone, Moon, Palette, PanelBottom, Plus, RotateCcw, Search, Store, Sun, SunMoon, X } from 'lucide-react';
+import { AlarmClock, ArrowUpCircle, Bell, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, DatabaseBackup, Link2, Lock, LogOut, Minus, MonitorSmartphone, Moon, Palette, PanelBottom, Power, Plus, RotateCcw, Search, Store, Sun, SunMoon, X } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { KeepAwake } from '@capacitor-community/keep-awake';
 import { api } from '../../services/supabase/api';
@@ -17,7 +17,7 @@ import { ACCENTS, BLUE, isHexColor, type AccentPreset } from '../theme/accent';
 import { PinGate } from './PinGate';
 import { LANGS, type Device, type Lang, type Restaurant } from '../../domain/types';
 
-export type SettingsCat = 'bar' | 'display' | 'place' | 'sound' | 'orders' | 'security' | 'backup' | 'connection' | 'version';
+export type SettingsCat = 'bar' | 'display' | 'start' | 'place' | 'sound' | 'orders' | 'security' | 'backup' | 'connection' | 'version';
 export interface SettingsProps {
   kind: 'kitchen' | 'cashier'; device: Device; appVersion: string; conn: Conn; onLogout: () => void;
   /** Tableta: cine gătește pe ea acum */ cook?: string; /** categoria cu care se deschide */ start?: SettingsCat;
@@ -25,16 +25,17 @@ export interface SettingsProps {
   barItems: { id: string; label: string; icon: ReactNode; pin?: boolean }[];
   /** Casierul: minutele după care o comandă se colorează */ restaurant?: Restaurant | null;
   /** Casierul: ecranul copiilor de siguranță */ backup?: ReactNode;
+  /** Casierul, în programul Windows: pornirea cu Windows și iconița de lângă ceas */ startup?: ReactNode;
 }
 const IC = { size: 20, strokeWidth: 1.9 } as const, SM = { size: 18, strokeWidth: 2.1 } as const;
-const ICONS: Record<SettingsCat, ReactNode> = { bar: <PanelBottom {...IC} />, display: <MonitorSmartphone {...IC} />, place: <Store {...IC} />, sound: <Bell {...IC} />, orders: <AlarmClock {...IC} />, security: <Lock {...IC} />, backup: <DatabaseBackup {...IC} />, connection: <Link2 {...IC} />, version: <ArrowUpCircle {...IC} /> };
+const ICONS: Record<SettingsCat, ReactNode> = { bar: <PanelBottom {...IC} />, display: <MonitorSmartphone {...IC} />, start: <Power {...IC} />, place: <Store {...IC} />, sound: <Bell {...IC} />, orders: <AlarmClock {...IC} />, security: <Lock {...IC} />, backup: <DatabaseBackup {...IC} />, connection: <Link2 {...IC} />, version: <ArrowUpCircle {...IC} /> };
 
-/** Setări, pe categorii: la Casier Afișaj, Restaurantul, Sunete, Comenzi întârziate, Cod PIN, Copie de siguranță și Versiune; pe tabletă Afișaj, Sunete, Cod PIN, Conexiune și Versiune. */
+/** Setări, pe categorii: la Casier Afișaj, Pornire, Restaurantul, Sunete, Comenzi întârziate, Cod PIN, Copie de siguranță și Versiune; pe tabletă Afișaj, Sunete, Cod PIN, Conexiune și Versiune. */
 export function SettingsScreen(p: SettingsProps) { return <PinGate><Inner {...p} /></PinGate>; }
-function Inner({ kind, device, appVersion, conn, onLogout, cook, start, barItems, restaurant, backup }: SettingsProps) {
+function Inner({ kind, device, appVersion, conn, onLogout, cook, start, barItems, restaurant, backup, startup }: SettingsProps) {
   const { t, lang } = useI18n(); const s = useSettings(); const phone = useIsPhone(); const native = Capacitor.isNativePlatform(); const kitchen = kind === 'kitchen'; const news = useUpdates();
   const [picked, setPicked] = useState<SettingsCat | null>(start ?? null); const [askReset, setAskReset] = useState(false); const cat: SettingsCat | null = picked ?? (phone ? null : 'display');
-  const cats: SettingsCat[] = ['display', ...(kitchen ? [] : ['place' as const]), ...(phone ? ['bar' as const] : []), 'sound', ...(kitchen ? [] : ['orders' as const]), 'security', kitchen ? 'connection' : 'backup', 'version'];
+  const cats: SettingsCat[] = ['display', ...(startup ? ['start' as const] : []), ...(kitchen ? [] : ['place' as const]), ...(phone ? ['bar' as const] : []), 'sound', ...(kitchen ? [] : ['orders' as const]), 'security', kitchen ? 'connection' : 'backup', 'version'];
   useEffect(() => { if (native) (s.keepAwake ? KeepAwake.keepAwake() : KeepAwake.allowSleep()).catch(() => {}); }, [s.keepAwake]); // eslint-disable-line
 
   const list = <Card className="flex w-full shrink-0 flex-col gap-0.5 self-start overflow-auto p-2 md:max-h-full md:w-[15rem] lg:w-[17.5rem]">
@@ -83,6 +84,7 @@ function Inner({ kind, device, appVersion, conn, onLogout, cook, start, barItems
       {cat === 'place' && restaurant && <><NameSection r={restaurant} /><Logout hint="place.outHint" onLogout={onLogout} /></>}
       {cat === 'security' && <PinSection />}
       {cat === 'backup' && backup}
+      {cat === 'start' && startup}
       {cat === 'connection' && <>
         <SetRow label={cook ? t('conn.now', { name: cook }) : t('set.connection')}><span className="flex items-center gap-2.5 font-semibold"><span className={`dot ${conn === 'online' ? '' : 'dot-off'}`} />{t(conn === 'online' ? 'common.online' : 'common.offlineShort')}</span></SetRow><Logout hint="conn.outHint" onLogout={onLogout} />
       </>}

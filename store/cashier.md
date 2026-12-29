@@ -10,6 +10,7 @@ Aplicația casierului: scrii numărul comenzii, codul, cantitatea și bucătarul
 ### Ce e nou în 3.1.0
 - Istoricul se salvează ca PDF, cu produsele vândute și fiecare comandă, pe perioada și bucătarul alese
 - Istoricul se poate șterge pe perioada aleasă, doar din Casier. Dacă ai pus cod PIN, îl cere înainte
+- Pornește singur cu Windows și stă lângă ceas, dacă alegi asta în Setări › Pornire
 - Aspect nou în tot programul: fond închis, totul așezat pe aceleași linii, scris mai clar
 - „Comenzi” are trei coloane: Gata de servit, În lucru și Trimise la bucătărie. Sus alegi doar cele la pachet sau întârziate
 - „Comandă nouă”: casetele, toate produsele și comanda stau alături, pe un singur ecran
@@ -26,6 +27,7 @@ Aplikácia pre pokladňu: napíšete číslo objednávky, kód jedla, množstvo 
 ### Čo je nové v 3.1.0
 - História sa dá uložiť ako PDF s predanými jedlami a každou objednávkou, za zvolené obdobie a kuchára
 - Históriu možno vymazať za zvolené obdobie, iba z Pokladne. Ak máte nastavený PIN, najprv si ho vypýta
+- Spustí sa sama s Windowsom a zostane pri hodinách, ak to zvolíte v Nastavenia › Spustenie
 - Nový vzhľad celého programu: tmavé pozadie, všetko pekne zarovnané, písmo jasnejšie
 - „Objednávky“ majú tri stĺpce: Hotová, na podávanie, Pripravuje sa a Odoslané do kuchyne. Hore si vyberiete len tie so sebou alebo meškajúce
 - „Nová objednávka“: políčka, všetky jedlá a objednávka sú vedľa seba na jednej obrazovke
@@ -42,6 +44,7 @@ Aplikácia pre pokladňu: napíšete číslo objednávky, kód jedla, množstvo 
 ### 新增内容 · 3.1.0
 - 历史可保存为 PDF,包含售出菜品和每个订单,可按时间段和厨师选择
 - 可删除所选时间段的历史,仅限收银台操作。如已设置 PIN 码,会先要求输入
+- 可随 Windows 自动启动并驻留在时钟旁(设置 › 启动)
 - 全新界面:深色背景,排列整齐,文字更清晰
 - “订单”分为三列:已完成,可上菜;制作中;已发送到厨房。顶部可只看打包或超时的订单
 - “新订单”:输入框、全部菜品和当前订单并排显示在同一屏

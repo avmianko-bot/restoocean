@@ -7,6 +7,7 @@ Ai deja 2.0.0 sau mai nou? Nu descărca nimic: aplicația îți spune singură, 
 ### Ce e nou în Casier
 - Istoricul se salvează ca PDF, cu produsele vândute și fiecare comandă, pe perioada și bucătarul alese
 - Istoricul se poate șterge pe perioada aleasă, doar din Casier. Dacă ai pus cod PIN, îl cere înainte
+- Pornește singur cu Windows și stă lângă ceas, dacă alegi asta în Setări › Pornire
 - Aspect nou în tot programul: fond închis, totul așezat pe aceleași linii, scris mai clar
 - „Comenzi” are trei coloane: Gata de servit, În lucru și Trimise la bucătărie. Sus alegi doar cele la pachet sau întârziate
 - „Comandă nouă”: casetele, toate produsele și comanda stau alături, pe un singur ecran

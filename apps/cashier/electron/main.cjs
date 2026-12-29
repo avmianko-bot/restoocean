@@ -3,6 +3,7 @@ const { app, BrowserWindow, shell, Menu } = require('electron');
 const path = require('node:path');
 require('./update.cjs');   // actualizarea dintr-un buton
 require('./pdf.cjs');   // istoricul salvat ca PDF
+const start = require('./tray.cjs');   // pornirea cu Windows și iconița de lângă ceas
 
 app.setAppUserModelId('com.restoocean.casier'); // notificările Windows apar cu numele aplicației
 
@@ -14,9 +15,9 @@ function createWindow() {
     webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false, backgroundThrottling: false },
   });
   Menu.setApplicationMenu(null);
-  win.maximize();
+  const hidden = start.attach(win); if (!hidden) win.maximize();   // `maximize` arată fereastra
   // fereastra apare abia când prima imagine e gata (fără licărire albă); plasă de siguranță: după 4 secunde apare oricum
-  win.once('ready-to-show', () => win.show()); setTimeout(() => { if (!win.isDestroyed() && !win.isVisible()) win.show(); }, 4000);
+  if (!hidden) win.once('ready-to-show', () => win.show()); if (!hidden) setTimeout(() => { if (!win.isDestroyed() && !win.isVisible()) win.show(); }, 4000);
   // F11: ecran complet (util pe casa de marcat)
   win.webContents.on('before-input-event', (e, input) => { if (input.type === 'keyDown' && input.key === 'F11') { win.setFullScreen(!win.isFullScreen()); e.preventDefault(); } });
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:\/\//i.test(url)) shell.openExternal(url); return { action: 'deny' }; });
@@ -25,7 +26,7 @@ function createWindow() {
 }
 const lock = app.requestSingleInstanceLock();
 if (!lock) app.quit(); else {
-  app.on('second-instance', () => { const w = BrowserWindow.getAllWindows()[0]; if (w) { if (w.isMinimized()) w.restore(); w.focus(); } });
+  app.on('second-instance', () => start.show());
   app.whenReady().then(() => { createWindow(); app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow(); }); });
   app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 }

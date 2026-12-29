@@ -1,9 +1,10 @@
 # Istoric versiuni
 
-## 3.1.0 (2026-12-29) – istoricul salvat ca PDF sau șters, doar din Casier
+## 3.1.0 (2026-12-29) – istoricul salvat ca PDF sau șters, Casierul pornit cu Windows
 - **Casier › Istoric**:
   - „Salvează PDF”: ce s-a vândut, pe produse, apoi fiecare comandă cu ora, produsele, etichetele și bucătarul, pentru perioada și bucătarul alese. Programul întreabă unde îl pui, apoi îl deschide (`electron/pdf.cjs`, `historyPdf.ts`).
   - „Șterge istoricul”: pe perioada aleasă, pentru toți bucătarii, după o întrebare de siguranță care oferă și PDF-ul. Cu cod PIN pus, îl cere înainte. Comenzile care nu sunt încă servite rămân.
+- **Casier › Setări › Pornire** (`electron/tray.cjs`): „Pornește cu Windows” și „Stă lângă ceas”. Cu a doua, X ascunde fereastra, iar comenzile și sunetele merg mai departe; iconița îl deschide sau îl închide de tot. Cu amândouă, pornește ascuns, lângă ceas.
 - **Bucătărie**: nicio schimbare; tableta nu are butoanele, iar baza de date o refuză.
 - Bază de date: o funcție nouă, `ro_clear_history` (`supabase/version_3_1_0.sql`). Nu schimbă nimic din ce există.
 

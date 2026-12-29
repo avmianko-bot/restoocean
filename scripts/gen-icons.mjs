@@ -42,6 +42,7 @@ for (const [app, { name }] of Object.entries(ICONS)) {
   writeFileSync(file('store/icons', `${name}-patrat-1024.png`), await png(svg(app), 1024));
 }
 writeFileSync(file('apps/cashier/build/icon.ico'), await ico('cashier', [16, 20, 24, 32, 40, 48, 64, 128, 256]));
+writeFileSync(file('apps/cashier/electron/tray.ico'), await ico('cashier', [16, 20, 24, 32, 40, 48]));   // iconița de lângă ceas
 writeFileSync(file('apps/cashier/build/icon.png'), await png(svg('cashier', { mask: 'app' }), 512));
 const DENS = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 }, res = (dir, f) => file('apps/kitchen/icons/res', dir, f);
 for (const [d, k] of Object.entries(DENS)) {

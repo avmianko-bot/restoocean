@@ -9,6 +9,7 @@ import { LabelsScreen } from './screens/LabelsScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
 import { SetupGuide } from './screens/SetupGuide';
 import { Backups } from './screens/Backups';
+import { StartSettings, useTrayTexts, windowsStart } from './StartSettings';
 import { TabletBar } from './TabletBar';
 import { version as APP_VERSION } from '../package.json';   // o singură sursă: aceeași versiune pe ecran și în installer
 
@@ -29,7 +30,7 @@ function Main() {
   const [tab, setTab] = useState('orders'); const [leaving, setLeaving] = useState(false); const [cat, setCat] = useState<SettingsCat>(); const go = (to: string, c?: SettingsCat) => { setCat(c); setTab(to); };
   const c = useCatalog(); const o = useOrders();
   const conn: Conn = c.conn === 'online' && o.conn === 'online' ? 'online' : 'offline';
-  useBackgroundService(t('app.cashier'), t('notif.running'));
+  useBackgroundService(t('app.cashier'), t('notif.running')); useTrayTexts();
   useStockAlerts(c.cat.stock, c.cat.menu, lang, toast, t, tab === 'stock');
   const waiting = useOutbox(); useOutboxSender((w, tooLate) => toast(t(tooLate ? 'wait.late' : 'wait.sent', { n: w.number }), tooLate ? 'warn' : 'ok'));   // comenzile scrise fără internet pleacă singure, de pe orice ecran
   useAutoCopy(device!, c.data, conn === 'online'); useEffect(() => updater.start('cashier', APP_VERSION), []);
@@ -59,7 +60,7 @@ function Main() {
     {tab === 'stock' && <StockScreen c={c} />}
     {tab === 'labels' && <LabelsScreen c={c} />}
     {tab === 'history' && <HistoryScreen c={c} />}
-    {tab.startsWith('settings') && <SettingsScreen key={cat} kind="cashier" start={cat} barItems={nav} device={device!} appVersion={APP_VERSION} conn={conn} onLogout={() => setLeaving(true)} restaurant={c.cat.restaurant} backup={<Backups c={c} device={device!} />} />}
+    {tab.startsWith('settings') && <SettingsScreen key={cat} kind="cashier" start={cat} barItems={nav} device={device!} appVersion={APP_VERSION} conn={conn} onLogout={() => setLeaving(true)} restaurant={c.cat.restaurant} startup={windowsStart() && <StartSettings />} backup={<Backups c={c} device={device!} />} />}
     {leaving && <Confirm title={t('out.askCashier', { name: c.cat.restaurant?.name ?? '' })} text={t('out.askCashierText')} yes={t('nav.logout')} onClose={() => setLeaving(false)} onYes={() => accounts.leave(device!).catch(e => toast(e.message, 'warn'))}>
       {waiting.length > 0 && <div className="banner-warn rounded-lg p-3 font-semibold">{t('out.waiting', { n: waiting.length })}</div>}</Confirm>}
   </Shell>;

@@ -39,7 +39,7 @@ let nid = 1000;
 /** Notificare de sistem (sunet + ecran aprins) — folosită la comandă nouă. Cu același `id` o înlocuiește pe cea veche și sună din nou. */
 export async function notifyOrder(title: string, body: string, id?: number): Promise<void> {
   if (!native()) { // pe calculator (Windows): notificare de sistem când fereastra e minimizată; sunetul îl redă aplicația
-    try { if (typeof Notification !== 'undefined' && Notification.permission === 'granted') new Notification(title, { body, silent: true }); } catch { /* indisponibil */ }
+    try { if (typeof Notification !== 'undefined' && Notification.permission === 'granted') new Notification(title, { body, silent: true }).onclick = () => { (window as { casier?: { start?: { show(): void } } }).casier?.start?.show(); }; } catch { /* indisponibil */ }
     return;
   }
   if (!settings.get().bgNotify) return;
