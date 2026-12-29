@@ -1,6 +1,7 @@
 """Ajutor pentru proba-android.sh.
   mica <captură.raw> <imagine.jpg>          imagine mică din captura brută (adb exec-out screencap)
   margini <a.raw> <b.raw> <înălțime în px>  compară fâșia de sus și cea de jos: „fel …” sau „schimbat …”
+  fond <captură.raw> <înălțime în px>       fondul fâșiei de sus: „închis …” sau „deschis …”
   bare <dumpsys window.txt>                 barele Android vizibile: sus, jos, jos+sus sau -
 """
 import re, struct, sys
@@ -31,6 +32,12 @@ def margini(a, b, n):
     return ('schimbat' if max(r) > 1 else 'fel'), r
 
 
+def fond(cale, n):
+    w, h, d = pixeli(cale)
+    p = sorted(max(d[i:i + 3]) for i in range(0, n * w * 4, 4))
+    return p[len(p) * 9 // 10]   # nouă din zece pixeli sunt cel mult atât de luminoși (0-255)
+
+
 def bare(cale):
     t = open(cale, encoding='utf-8', errors='replace').read()
     on = set()
@@ -53,5 +60,8 @@ if __name__ == '__main__':
     elif ce == 'margini':
         ce, r = margini(a[0], a[1], int(a[2]))
         print(ce, 'schimbat sus %.1f%%, jos %.1f%%' % tuple(r))
+    elif ce == 'fond':
+        c = fond(a[0], int(a[1]))
+        print('închis' if c < 70 else 'deschis', c)
     elif ce == 'bare':
         print(bare(a[0]))

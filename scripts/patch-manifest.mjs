@@ -17,15 +17,55 @@ if (!x.includes('android:screenOrientation')) x = x.replace(/<activity\b/, '<act
 writeFileSync(f, x);
 
 // Ecran complet: barele Android sunt ascunse de aplicație (Setări › Afișaj). Trase cu degetul de la margine apar peste ea câteva secunde și dispar singure; altfel ar rămâne pe ecran.
+// Până la Android 10, sistemul le arată iar după fiecare ieșire din aplicație sau fereastră a lui: dacă erau ascunse la plecare, se ascund la întoarcere.
 const app = 'android/app/src/main/java/com/restoocean/bucatarie/MainActivity.java';
 const main = readFileSync(app, 'utf8');
 if (!main.includes('setSystemBarsBehavior')) {
-  const bundle = 'import android.os.Bundle;\n', edge = '        EdgeToEdge.enable(this);\n';   // așa arată fișierul făcut de Capacitor 9
+  const bundle = 'import android.os.Bundle;\n', edge = '        EdgeToEdge.enable(this);\n    }\n}';   // așa arată fișierul făcut de Capacitor 9
   if (!main.includes(bundle) || !main.includes(edge)) throw new Error('MainActivity.java nu mai arată ca înainte: ecranul complet nu se poate pregăti');
-  writeFileSync(app, main.replace(bundle, `${bundle}import androidx.core.view.WindowCompat;\nimport androidx.core.view.WindowInsetsControllerCompat;\n`)
-    .replace(edge, `${edge}        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
-            .setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-`));
+  writeFileSync(app, main.replace(bundle, `import android.graphics.Color;\n${bundle}import android.view.View;\nimport androidx.activity.SystemBarStyle;\nimport androidx.core.view.WindowCompat;\nimport androidx.core.view.WindowInsetsCompat;\nimport androidx.core.view.WindowInsetsControllerCompat;\n`)
+    .replace(edge, `        EdgeToEdge.enable(this, SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT));
+        bars().setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+    }
+
+    private boolean inFront, wereHidden;
+
+    private WindowInsetsControllerCompat bars() {
+        return WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+    }
+
+    @SuppressWarnings("deprecation")
+    private void leaving() {
+        if (inFront) wereHidden = (getWindow().getDecorView().getSystemUiVisibility() & View.SYSTEM_UI_FLAG_HIDE_NAVIGATION) != 0;
+        inFront = false;
+    }
+
+    @Override
+    public void onPause() {
+        leaving();
+        super.onPause();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (!hasFocus) {
+            leaving();
+            return;
+        }
+        inFront = true;
+        if (wereHidden) bars().hide(WindowInsetsCompat.Type.systemBars());
+    }
+}`));
+}
+
+// Fondul ferestrei e închis la culoare, ca aplicația, iar barele au scrisul alb: altfel, lângă camera din ecran și sub bare rămâne o dungă albă.
+const st = 'android/app/src/main/res/values/styles.xml';
+const styles = readFileSync(st, 'utf8');
+if (!styles.includes('android:windowBackground')) {
+  const noBar = /(<style name="AppTheme\.NoActionBar"[^>]*>\n)/;
+  if (!noBar.test(styles)) throw new Error('styles.xml nu mai arată ca înainte: fondul ferestrei nu se poate schimba');
+  writeFileSync(st, styles.replace(noBar, '$1        <item name="android:windowBackground">#060607</item>\n'));
 }
 
 // Versiunea aplicației (din package.json) -> versionName/versionCode (ex. 1.1.0 -> 10100), ca magazinul și actualizările să o recunoască.

@@ -3,7 +3,8 @@
 ## 2.2.0 (2026-12-29) – banda „COMANDĂ NOUĂ”, ecran complet, o culoare pentru fiecare bucătar, liste mai strânse
 - **Bucătărie**:
   - Comanda nouă are sus banda „COMANDĂ NOUĂ”, în culoarea butoanelor, până o atinge bucătarul; dacă o văzuse deja și a primit un produs, scrie „PRODUS ADĂUGAT”. La una la pachet, cele două benzi stau pe același rând, ca să încapă în continuare 6 comenzi cu câte 5 produse.
-  - **Ecran complet**: barele Android de sus și de jos sunt ascunse (`SystemBars` din Capacitor, `useFullScreen`). Trase cu degetul de la margine apar câteva secunde și dispar singure (`MainActivity`, scris de `scripts/patch-manifest.mjs`). Ora stă în meniu, iar când bateria coboară sub 20% apare și ea. Se oprește din Setări › Afișaj.
+  - **Ecran complet**: barele Android de sus și de jos sunt ascunse (`SystemBars` din Capacitor, `useFullScreen`). Trase cu degetul de la margine apar câteva secunde și dispar singure (`MainActivity`, scris de `scripts/patch-manifest.mjs`). Ora stă în meniu, iar când bateria coboară sub 20% apare și ea. Se oprește din Setări › Afișaj. Pe Android 8, 9 și 10 barele se ascund la loc și după ce ieși și revii în aplicație. Lângă camera din ecran și sub bare fondul are culoarea aplicației.
+  - Pe o tabletă cu „Android System WebView” mai vechi decât versiunea 80 aplicația nu poate porni: în loc să rămână la siglă, spune ce trebuie actualizat (`webview.html`).
   - Etichetele: „+ CEAPĂ” e toată verde, „FĂRĂ CEAPĂ” rămâne albă; una lungă stă pe un singur rând, cu scrisul puțin micșorat (cel puțin 11 px; una foarte lungă trece pe două rânduri).
   - Rândurile nu se mai mută sub deget: banda unei comenzi atinse se stinge și dispare abia după 4 secunde, iar produsele rămân în ordinea lor după „Gata” (baza de date le întorcea în altă ordine).
 - **Casier**:

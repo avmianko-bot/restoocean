@@ -41,7 +41,8 @@ npm run apk:kitchen     # -> release/RestoOcean-Bucatarie.apk
 ```
 **Casierul nu are APK**: rulează doar ca program Windows (`RestoOcean-Casier-Setup-<versiune>.exe`, vezi secțiunea 3).
 Prima rulare adaugă platforma Android (`cap add android`). Pe tabletă: permite „Instalare din surse necunoscute”.
-Permisiunile din `AndroidManifest.xml` (camera pentru codul QR, instalarea actualizărilor) și ecranul complet (`MainActivity.java`) le pune `scripts/patch-manifest.mjs`, după `cap add android`.
+Permisiunile din `AndroidManifest.xml` (camera pentru codul QR, instalarea actualizărilor), ecranul complet (`MainActivity.java`) și fondul ferestrei (`styles.xml`) le pune `scripts/patch-manifest.mjs`, după `cap add android`.
+Aplicația cere „Android System WebView” 80 sau mai nou (Magazin Play îl actualizează singur). Pe unul mai vechi arată `apps/kitchen/public/webview.html`, cu ce trebuie actualizat.
 Bucătărie: instalează `RestoOcean-Bucatarie.apk` pe 2, 3 sau mai multe tablete; fiecare se conectează separat, scanând un cod QR.
 
 ## 5. Prima pornire (conectare)
@@ -70,7 +71,7 @@ De la versiunea 2.0.0 aplicațiile se actualizează dintr-un buton. Caută singu
 **Cum publici o versiune nouă**
 1. Crește `version` în `apps/cashier/package.json` și `apps/kitchen/package.json`; de acolo vin versiunea din aplicații, a installer-ului și a APK-ului. Scrie noutățile în `packages/core/src/changelog.ts`, apoi `node scripts/gen-store.mjs`.
 2. Rulezi manual workflow-ul **Build RestoOcean**. Construiește ambele aplicații, probează pe Windows butonul de actualizare și lasă fișierele într-o versiune privată (draft), cu textul din `store/noutati.md`.
-   Cu „Doar proba pe Android” bifat construiește numai aplicația de tabletă și o pornește pe un Android virtual, cu capturi de ecran.
+   Cu „Doar proba pe Android” bifat construiește numai aplicația de tabletă și o pornește pe două tablete Android virtuale (Android 10 și 14): verifică ecranul complet și lasă capturi de ecran, și în jurnalul rulării.
 3. La **Releases** deschizi versiunea privată (creionul) și apeși **Publish release**. Până atunci nu o vede nimeni. În cel mult 3 ore, aplicațiile deschise o găsesc singure; la o pornire nouă, imediat.
 
 APK-ul trebuie semnat mereu cu aceeași cheie (secretele `ANDROID_KEYSTORE_B64` și `ANDROID_KEYSTORE_PASSWORD`), altfel Android nu îl instalează peste cel vechi. Tabelul `ro_releases` și bucket-ul `ro-releases` au rămas de la o variantă mai veche și nu mai sunt folosite.
