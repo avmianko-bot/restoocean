@@ -9,7 +9,7 @@
 - **Casier**:
   - „Comenzi”: cele gata de servit stau primele (întâi cea care așteaptă de mai mult timp); cantitatea („2×”, „3×”) e pe fond colorat, ca pe tabletă, iar la o singură porție nu mai scrie „1×”.
   - **O culoare pentru fiecare bucătar**, după numărul lui: pe comenzi, la „Comandă nouă”, la „Produse & stoc”, la „Bucătari” și în Istoric. Se schimbă de la Bucătari, cu creionul, pe fiecare calculator în parte (`cookColors.ts`). Lipsesc roșul, galbenul și verdele, care au deja înțelesul lor.
-  - „Comandă nouă”: produsele stau pe câte un rând, cu codul, numele și cantitatea alături; se văd cam 20 odată în loc de 12.
+  - „Comandă nouă”: produsele stau pe câte un rând, cu codul, numele și cantitatea alături; se văd cam 20 odată în loc de 12. Când numele bucătarilor nu încap pe butonul „Trimite la”, în locul lor stau numerele, pe culoarea fiecăruia.
   - „Produse & stoc”: rânduri scunde și căutarea lângă titlu; se văd 11 produse în loc de 6.
   - Pe o fereastră îngustă sau cu textul mare, lista de produse și comanda își împart locul, ca numele să nu se rupă pe litere.
 - **Amândouă**: scrisul gri e mai deschis în tema închisă și mai închis în cea deschisă.

@@ -71,7 +71,8 @@ export function NewOrderScreen({ c, data, onGo }: { c: Cat; data?: OrdersData; o
   const picked = matchCook(cook, cooks);
   const destOf = (l: Pick<Line, 'menu_item_id' | 'station_id'>): Cook | undefined => cookById(l.station_id) ?? picked ?? cookById(c.menuById.get(l.menu_item_id)?.station_id) ?? cookById(localStorage.getItem('ro-last-cook')) ?? cooks[0];
   const dests = all.length ? cooks.filter(k => all.some(l => destOf(l)?.id === k.id)) : picked ? [picked] : cooks.length === 1 ? cooks : [];
-  const who = dests.map(k => k.name).join(' + '); const cart = useFit(5, [.9, .84, .78, .72, .66], [all, already, cookFor, lang, dests.length]);   // primele 5 produse se văd mereu întregi
+  const who = dests.map(k => k.name).join(' + '); const many = who.length > 26;   // numele nu încap pe buton: în locul lor stau numerele bucătarilor, pe culoarea fiecăruia
+  const cart = useFit(5, [.9, .84, .78, .72, .66], [all, already, cookFor, lang, dests.length]);   // primele 5 produse se văd mereu întregi
 
   const kitchenLangs = [...new Set(c.cat.devices.filter(d => d.role === 'kitchen' && d.station_id).map(d => d.lang))].filter(l => l !== lang) as Lang[];   // limbile în care bucătăria vede preparatele
   const groups = c.cat.categories.filter(k => c.cat.menu.some(m => m.active && m.category_id === k.id)); const group = groups.some(k => k.id === catFilter) ? catFilter : 'all';   // categoriile goale nu ocupă loc
@@ -257,7 +258,7 @@ export function NewOrderScreen({ c, data, onGo }: { c: Cat; data?: OrdersData; o
               {cookFor === l.key && <div className="mt-2 text-base">{cookChips(x => x.id === k?.id, x => sendLineTo(l.key, x.id))}</div>}</div>; })}
           {adding && <div className="shrink-0 space-y-[.2em] px-[.75em] py-[.4em] text-ocean-ink2"><div className="section-label">{t('order.already')}</div>
             {already.map(i => <div key={i.id} className="flex flex-wrap items-center gap-1.5">{i.qty}× {dishName(i, c.menuById, lang)}<LabelTags of={i} byId={c.labelById} lang={lang} /></div>)}</div>}</div>
-        <div className="sticky -bottom-3 z-10 -mx-3 -mb-3 p-3 md:static md:pt-1" style={phone ? { background: 'var(--glass-solid)', borderTop: '1px solid var(--glass-border)' } : undefined}><button className="btn-primary btn-lg w-full" disabled={busy || !all.length} onClick={send}><Send size={20} strokeWidth={1.75} /> <span className="min-w-0 truncate">{busy ? t('order.sending') : adding ? t('order.addTo', { n: number!, who }) : dests.length ? t('order.sendTo', { who }) : t('order.send')}</span></button></div>
+        <div className="sticky -bottom-3 z-10 -mx-3 -mb-3 p-3 md:static md:pt-1" style={phone ? { background: 'var(--glass-solid)', borderTop: '1px solid var(--glass-border)' } : undefined}><button className="btn-primary btn-lg w-full" disabled={busy || !all.length} onClick={send}><Send size={20} strokeWidth={1.75} /> <span className="min-w-0 truncate">{busy ? t('order.sending') : adding ? t('order.addTo', { n: number!, who: many ? '' : who }) : dests.length ? t('order.sendTo', { who: many ? '' : who }) : t('order.send')}</span>{many && !busy && dests.map(k => <span key={k.id} className="cook-mini ring-2 ring-white/80" style={color.style(k)} title={k.name}>{k.n}</span>)}</button></div>
       </Card>
     </div>
     {edit && <ItemModal m={edit} labels={labels} cooks={cooks} late={c.cat.restaurant?.late_minutes ?? 20} onClose={() => setEdit(null)} onAdd={l => { const k = ++seq; setLines(ls => [...ls, { ...l, key: k }]); setEdit(null); if (keyboard) focus('code'); }} />}
