@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { api } from './supabase/api';
 import { useLive } from './supabase/realtime';
 import { withRealStatus } from '../domain/rules';
@@ -25,10 +25,19 @@ export function useCatalog() {
 }
 
 export interface OrdersData { orders: Order[]; items: OrderItem[] }
+/** Produsele rămân unde au apărut prima dată: baza de date le întoarce în altă ordine după fiecare „Gata”, iar pe tabletă rândurile ar sări sub deget. */
+function useSteady(items: OrderItem[] | undefined): OrderItem[] | undefined {
+  const known = useRef<string[]>([]);
+  return useMemo(() => {
+    if (!items) return items; const place = new Map(known.current.map((id, n) => [id, n]));
+    const out = items.map((i, n) => ({ i, at: place.get(i.id) ?? place.size + n })).sort((a, b) => a.at - b.at).map(x => x.i);
+    known.current = out.map(i => i.id); return out;
+  }, [items]);
+}
 /** Comenzi active (open/complete) cu preparatele lor — live, cu tot cu „Gata” apăsat aici și încă netrimis. */
 export function useOrders() {
   const r = useLive<OrdersData>(['ro_orders', 'ro_order_items'], async () => { const orders = await api.activeOrders(); return { orders, items: await api.activeOrderItems(orders.map(o => o.id)) }; }, [], 'orders');
-  const items = useMarked(r.data?.items);
+  const items = useMarked(useSteady(r.data?.items));
   const data = useMemo(() => (r.data && items ? { orders: r.data.orders.map(o => withRealStatus(o, items.filter(i => i.order_id === o.id))), items } : undefined), [r.data, items]);
   return { ...r, data };
 }

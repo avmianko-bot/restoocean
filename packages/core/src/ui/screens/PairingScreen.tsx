@@ -104,7 +104,7 @@ export function PairingScreen({ role, note, cook, onDone }: { role: 'kitchen' | 
     <button className="btn-primary btn-lg w-full" disabled={busy || code.length < 6} onClick={() => claim(code)}>{t('pair.connect')}</button>
   </>;
   const choice = (id: 'create' | 'join', icon: JSX.Element, title: string, hint: string) =>
-    <button key={id} className={`tile ${shown === id ? 'tile-on' : ''}`} onClick={() => { setMode(id); setErr(null); }}>{icon}<span className="block"><span className="block text-lg font-bold leading-tight">{title}</span><span className="mt-0.5 block text-sm font-medium opacity-75">{hint}</span></span></button>;
+    <button key={id} className={`choice ${shown === id ? 'choice-on' : ''}`} onClick={() => { setMode(id); setErr(null); }}>{icon}<span className="block"><span className="block text-lg font-bold leading-tight">{title}</span><span className="mt-0.5 block text-sm font-medium opacity-75">{hint}</span></span></button>;
 
   return <div className="flex h-full items-center justify-center overflow-auto p-4">
     <Card className="w-full max-w-md space-y-5 p-6">

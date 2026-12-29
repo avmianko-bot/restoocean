@@ -1,5 +1,21 @@
 # Istoric versiuni
 
+## 2.2.0 (2026-12-29) – banda „COMANDĂ NOUĂ”, ecran complet, o culoare pentru fiecare bucătar, liste mai strânse
+- **Bucătărie**:
+  - Comanda nouă are sus banda „COMANDĂ NOUĂ”, în culoarea butoanelor, până o atinge bucătarul; dacă o văzuse deja și a primit un produs, scrie „PRODUS ADĂUGAT”. La una la pachet, cele două benzi stau pe același rând, ca să încapă în continuare 6 comenzi cu câte 5 produse.
+  - **Ecran complet**: barele Android de sus și de jos sunt ascunse (`SystemBars` din Capacitor, `useFullScreen`). Trase cu degetul de la margine apar câteva secunde și dispar singure (`MainActivity`, scris de `scripts/patch-manifest.mjs`). Ora stă în meniu, iar când bateria coboară sub 20% apare și ea. Se oprește din Setări › Afișaj.
+  - Etichetele: „+ CEAPĂ” e toată verde, „FĂRĂ CEAPĂ” rămâne albă; una lungă stă pe un singur rând, cu scrisul puțin micșorat (cel puțin 11 px; una foarte lungă trece pe două rânduri).
+  - Rândurile nu se mai mută sub deget: banda unei comenzi atinse se stinge și dispare abia după 4 secunde, iar produsele rămân în ordinea lor după „Gata” (baza de date le întorcea în altă ordine).
+- **Casier**:
+  - „Comenzi”: cele gata de servit stau primele (întâi cea care așteaptă de mai mult timp); cantitatea („2×”, „3×”) e pe fond colorat, ca pe tabletă, iar la o singură porție nu mai scrie „1×”.
+  - **O culoare pentru fiecare bucătar**, după numărul lui: pe comenzi, la „Comandă nouă”, la „Produse & stoc”, la „Bucătari” și în Istoric. Se schimbă de la Bucătari, cu creionul, pe fiecare calculator în parte (`cookColors.ts`). Lipsesc roșul, galbenul și verdele, care au deja înțelesul lor.
+  - „Comandă nouă”: produsele stau pe câte un rând, cu codul, numele și cantitatea alături; se văd cam 20 odată în loc de 12.
+  - „Produse & stoc”: rânduri scunde și căutarea lângă titlu; se văd 11 produse în loc de 6.
+  - Pe o fereastră îngustă sau cu textul mare, lista de produse și comanda își împart locul, ca numele să nu se rupă pe litere.
+- **Amândouă**: scrisul gri e mai deschis în tema închisă și mai închis în cea deschisă.
+- Build: `scripts/proba-android.sh` pornește fișierul `.apk` pe o tabletă Android virtuală și verifică ecranul complet (workflow-ul „Build RestoOcean”, cu „Doar proba pe Android” bifat).
+- Bază de date: nicio schimbare.
+
 ## 2.1.0 (2026-12-29) – delogare, „La pachet” cu codul O și margine roșie, culoarea butoanelor
 - **Delogare** (jos în meniu; pe telefon și pe vertical, sus):
   - **Bucătărie**: tableta întreabă „Cine gătește pe tableta asta?” și arată bucătarii; o atingere pune alt bucătar, fără cod QR. Cât e delogată nu sună și nu apare ca pornită la Casier. Bifele care nu au ajuns încă pleacă înainte de schimbare. Merge și fără internet dacă rămâne același bucătar.

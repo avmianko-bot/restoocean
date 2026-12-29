@@ -1,11 +1,12 @@
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import { Icon, api, cleanCode, Confirm, Field, Modal, NamesForm, NO_OWN_TIME, ownTime, pick, updateNames, useI18n, useToast, type Cook, type MenuItem, type Names, type useCatalog } from '@ro/core';
+import { useCookColor } from '../cookColors';
 type Cat = ReturnType<typeof useCatalog>;
 
 /** Un produs existent: nume, cod, stoc și (dacă sunt mai mulți) bucătarul. Categoria, timpul și pragul de anunț stau sub „Mai multe opțiuni”. */
 export function ProductEditor({ c, m, cooks, focusQty, onClose }: { c: Cat; m: MenuItem; cooks: Cook[]; /** deschis din „Nu se numără”: cursorul stă direct la stoc */ focusQty?: boolean; onClose: () => void }) {
-  const { t, lang } = useI18n(); const toast = useToast(); const rid = c.cat.restaurant!.id;
+  const { t, lang } = useI18n(); const toast = useToast(); const color = useCookColor(); const rid = c.cat.restaurant!.id;
   const [s] = useState(() => c.cat.stock.find(x => x.menu_item_id === m.id)); const hadQty = s?.tracked ? String(s.qty) : '';   // stocul de la deschidere: dacă nu-l schimbi, nu se rescrie (între timp poate a scăzut la „Gata”)
   const [names, setNames] = useState<Partial<Names>>(m.names); const [code, setCode] = useState(m.code ?? ''); const [qty, setQty] = useState(hadQty);
   const [cook, setCook] = useState(m.station_id); const [category, setCategory] = useState(m.category_id); const [mins, setMins] = useState(m.prep_seconds === NO_OWN_TIME ? 0 : Math.round(m.prep_seconds / 60)); /* 0 = ca la toate comenzile */ const [low, setLow] = useState(s?.low_threshold ?? 5);
@@ -31,7 +32,7 @@ export function ProductEditor({ c, m, cooks, focusQty, onClose }: { c: Cat; m: M
         <div className="w-40"><Field label={t('prod.qty')}><input className="input text-center !text-2xl font-extrabold" inputMode="numeric" placeholder="—" autoFocus={focusQty} value={qty} onChange={e => setQty(e.target.value.replace(/\D/g, '').slice(0, 5))} /></Field></div>
         <div className="min-w-[8rem] flex-1 pb-3 text-sm text-ocean-ink2">{problem ? <span className="font-semibold text-bad" role="alert">{problem}</span> : t('prod.qtyHint')}</div></div>
       <NamesForm compact value={names} onChange={setNames} onEnter={save} />
-      {cooks.length > 1 && <div><div className="label">{t('menu.target')}</div><div className="flex flex-wrap gap-1.5">{cooks.map(k => <button key={k.id} className={`cook-chip ${cook === k.id ? 'cook-chip-on' : ''}`} aria-pressed={cook === k.id} onClick={() => setCook(k.id)}><span className="cook-no">{k.n}</span><span className="min-w-0 truncate">{k.name}</span></button>)}</div></div>}
+      {cooks.length > 1 && <div><div className="label">{t('menu.target')}</div><div className="flex flex-wrap gap-1.5">{cooks.map(k => <button key={k.id} className={`cook-chip ck ${cook === k.id ? 'cook-chip-on' : ''}`} style={color.style(k)} aria-pressed={cook === k.id} onClick={() => setCook(k.id)}><span className="cook-no">{k.n}</span><span className="min-w-0 truncate">{k.name}</span></button>)}</div></div>}
       <div><button className="flex min-h-[44px] w-full items-center justify-between rounded-2xl px-3.5 text-left font-semibold surface" onClick={() => setMore(o => !o)} aria-expanded={more}>{t('menu.moreOptions')}<ChevronDown size={18} strokeWidth={2} className={`transition-transform ${more ? 'rotate-180' : ''}`} /></button>
         {more && <div className="card-in mt-3 space-y-4">
           {c.cat.categories.length > 0 && <Field label={t('menu.category')}><select className="input" value={category ?? ''} onChange={e => setCategory(e.target.value || null)}><option value="">—</option>{c.cat.categories.map(k => <option key={k.id} value={k.id}>{pick(k.names, lang)}</option>)}</select></Field>}

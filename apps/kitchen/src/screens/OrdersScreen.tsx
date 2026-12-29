@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { History, Sigma } from 'lucide-react';
-import { Icon, useIsPhone, usePortrait, addedLater, Card, EmptyState, LabelTags, Modal, OrderItemLine, TakeawayTag, Timer, dishName, haptic, markDone, NO_OWN_TIME, sound, stationQueue, timerValue, totalOf, useI18n, useNow, useSettings, useToast, waitOf, withLimit, type Device, type OrderItem, type OrdersData, type Station, type useCatalog } from '@ro/core';
+import { Icon, useIsPhone, usePortrait, addedLater, Card, EmptyState, LabelTags, Modal, OrderBands, OrderItemLine, Timer, dishName, haptic, markDone, NO_OWN_TIME, sound, stationQueue, timerValue, totalOf, useI18n, useNow, useSettings, useToast, waitOf, withLimit, type Device, type OrderItem, type OrdersData, type Station, type useCatalog } from '@ro/core';
+import type { Fresh } from '../useFresh';
 
 type Cat = ReturnType<typeof useCatalog>;
 const clock = (ms: number) => new Date(ms).toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit', hour12: false });
@@ -33,7 +34,7 @@ function useSixOnScreen(deps: unknown[]) {
   return ref;
 }
 
-export function OrdersScreen({ device, station, c, data, fresh, onTouch }: { device: Device; station?: Station; c: Cat; data: OrdersData; /** comenzile neatinse încă: sună până le atinge bucătarul */ fresh: ReadonlySet<string>; onTouch: (id: string) => void }) {
+export function OrdersScreen({ device, station, c, data, fresh, onTouch }: { device: Device; station?: Station; c: Cat; data: OrdersData; /** comenzile neatinse încă: sună până le atinge bucătarul */ fresh: Fresh; onTouch: (id: string) => void }) {
   const { t, lang } = useI18n(); const st = useSettings(); const now = useNow(); const toast = useToast(); const phone = useIsPhone(); const portrait = usePortrait(); const [panel, setPanel] = useState<'total' | 'recent' | null>(null);
   const limits = c.cat.restaurant; const own = (i: OrderItem) => i.target_seconds !== NO_OWN_TIME && timerValue(i, now).overdue;   // timpul ales chiar pentru produsul acesta a trecut
   const max = station?.max_visible_orders ?? 9;
@@ -50,7 +51,14 @@ export function OrdersScreen({ device, station, c, data, fresh, onTouch }: { dev
     try { await markDone(ids, v); if (!v) return toast.dismiss('done'); sound.done(); toast(`#${number} · ${t('order.done')}`, 'ok', { ms: 10000, tag: 'done', action: { label: t('common.undo'), run: () => done(ids, false, number) } }); }
     catch (e: any) { toast(e.message, 'warn'); }
   }
-  const list = useSixOnScreen([data, c.cat, lang, portrait]);
+  /** Comenzile abia atinse își mai țin puțin banda, stinsă: dacă ar dispărea pe loc, rândurile ar urca sub deget și s-ar bifa alt produs. */
+  const [calm, setCalm] = useState<Fresh>(new Map()); const calmEnd = useRef(new Map<string, number>());
+  const press = (id: string) => {
+    const kind = fresh.get(id) ?? calm.get(id); seen.current = fresh.has(id) ? id : null; onTouch(id); if (!kind) return;
+    clearTimeout(calmEnd.current.get(id)); setCalm(m => new Map(m).set(id, kind));
+    calmEnd.current.set(id, window.setTimeout(() => setCalm(m => { const left = new Map(m); left.delete(id); return left; }), 4000));   // numărate de la ultima atingere a comenzii
+  };
+  const list = useSixOnScreen([data, c.cat, lang, portrait, fresh, calm]);
   const mine = data.items.filter(i => i.station_id === device.station_id); const pending = mine.filter(i => i.status === 'pending'); const totals = totalOf(pending, c.menuById, lang);
   /** Terminate de bucătarul acesta și încă neservite: se pot aduce înapoi. Ultima terminată stă prima. */
   const recent = data.orders.map(order => ({ order, items: mine.filter(i => i.order_id === order.id) })).filter(x => x.items.length && x.items.every(i => i.status === 'done')).map(x => ({ ...x, at: Math.max(...x.items.map(i => +new Date(i.done_at ?? 0))) })).sort((a, b) => b.at - a.at).slice(0, 12);
@@ -79,11 +87,11 @@ export function OrdersScreen({ device, station, c, data, fresh, onTouch }: { dev
         const pendingIds = items.filter(i => i.status === 'pending').map(i => i.id);
         const isNew = fresh.has(order.id); const age = waitOf(order, items, now, limits); const { mins, warn } = age; const late = age.late || items.some(i => i.status === 'pending' && own(i));
         const first = items.filter(i => !addedLater(order, i)); const head = first.every(i => i.timer_mode === first[0].timer_mode && i.target_seconds === first[0].target_seconds) ? first : [];   // același timp la toate: un singur cronometru, sus; cele adăugate mai târziu îl au pe al lor, pe rând
-        return <Card key={order.id} style={{ animationDelay: `${Math.min(idx, 6) * 45}ms` }} className={`card-in flex flex-col gap-[.4em] p-[.6em] ${isNew ? 'st-new' : late ? 'st-late' : ''} ${order.takeaway ? 'st-pack' : ''}`} onPointerDown={() => { seen.current = isNew ? order.id : null; onTouch(order.id); }}>
-          {order.takeaway && <TakeawayTag band className="-mx-[.6em] -mt-[.6em] !text-[1em]" />}
+        return <Card key={order.id} style={{ animationDelay: `${Math.min(idx, 6) * 45}ms` }} className={`card-in flex flex-col gap-[.4em] p-[.6em] ${isNew ? 'st-new' : late ? 'st-late' : ''} ${order.takeaway ? 'st-pack' : ''} ${calm.has(order.id) ? 'overflow-hidden' : ''}`} onPointerDown={() => press(order.id)}>
+          <OrderBands fresh={fresh.get(order.id) ?? calm.get(order.id)} calm={!isNew} pack={order.takeaway} className="-mx-[.6em] -mt-[.6em]" />
           <div className="flex items-center justify-between gap-2"><div className="flex min-w-0 items-center gap-[.6em]"><div className="num text-[2.5em] text-ocean-700">#{order.number}</div>
               <div className="min-w-0 text-[max(12px,.85em)] leading-tight text-ocean-ink2">{order.table_label && <b>{t('order.table')} {order.table_label} · </b>}{clock(+new Date(order.created_at))}<br />
-                <b className={isNew ? 'animate-pulse text-good' : `whitespace-nowrap ${late ? 'late-min' : warn ? 'text-warnc' : 'text-good'}`}>{isNew ? t('order.newTap') : `${mins} min`}</b></div></div>
+                <b className={`whitespace-nowrap ${late ? 'late-min' : warn ? 'text-warnc' : 'text-good'}`}>{mins} min</b></div></div>
             {head.length > 0 && <div className="shrink-0"><Timer item={withLimit(head.find(i => i.status === 'pending') ?? head[0], limits)} now={now} /></div>}</div>
           <div data-list className="space-y-[.28em]">{items.map(i => { const timer = !head.includes(i) && <Timer item={withLimit(i, limits)} now={now} />; const later = addedLater(order, i) && i.status === 'pending'; const box = `block w-full rounded-[.75em] px-[.6em] py-[.26em] text-left surface ${i.status === 'done' ? 'opacity-50' : ''}`;
             return items.length === 1 ? <div key={i.id} className={box}><OrderItemLine oi={i} lk={c} lang={lang} later={later} timer={timer} /></div>

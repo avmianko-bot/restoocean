@@ -8,7 +8,7 @@
   --ok0: var(--ac0); --ok1: var(--ac1); --ok2: var(--ac2); --ok-fg: rgb(var(--o700)); --ok-bg: rgb(var(--ok1) / .18);
   /* o culoare, un singur înțeles: roșu = la pachet, galben = întârzie */
   --pack: #EF4444; --pack-fill: #DC2626; --late: #E0A100; --late-ink: #221700;
-  --ink: #0C2740; --ink2: #2B547E;
+  --ink: #0C2740; --ink2: #1D4265;
   --o50: 232 246 251; --o100: 216 239 248; --o200: 191 227 242; --o500: var(--ac1); --o600: var(--ac2); --o700: 7 89 133;
   --bg1: #E8F6FB; --bg2: #D8EFF8; --bg3: #E5F4FA;
   --glass: rgba(255,255,255,.62); --glass-solid: rgba(255,255,255,.94); --glass-border: rgb(var(--ac1) / .22); --shadow: 0 1px 2px rgba(12,39,64,.05), 0 16px 36px -18px rgba(12,39,64,.22);
@@ -19,7 +19,7 @@
   color-scheme: light;
 }
 .dark { /* negru mat: gri neutru, fără nuanță albastră; accentul (butoane active, cifre) rămâne albastru Ocean */
-  --ink: #F2F2F3; --ink2: #A6A6AD;
+  --ink: #F4F4F5; --ink2: #C9C9D0;
   --o50: 22 22 24; --o100: 30 30 33; --o200: 54 54 59; --o500: var(--ac1); --o600: var(--ac2); --o700: 125 211 252;
   --bg1: #060607; --bg2: #09090B; --bg3: #060607;
   --glass: rgba(30,30,34,.62); --glass-solid: rgba(19,19,21,.98); --glass-border: rgba(255,255,255,.10); --shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 18px 40px -20px rgba(0,0,0,.9);
@@ -56,7 +56,7 @@ body { margin: 0; color: var(--ink); font-size: 1rem; -webkit-font-smoothing: an
   .entry-box { @apply text-center text-2xl font-extrabold tabular-nums md:text-4xl; min-height: 60px; }
   .entry-words { @apply text-left text-lg tracking-normal md:text-2xl; }
   .entry-long { @apply text-lg md:text-2xl; } .entry-longer { @apply text-sm tracking-normal md:text-lg; }   /* mai multe coduri într-o casetă (12-30-33): scris mai mic, ca să se vadă tot */
-  .entry-box::placeholder { color: var(--ink2); opacity: .45; }
+  .entry-box::placeholder { color: var(--ink2); opacity: .38; }
   .entry-box:focus { border-color: rgb(var(--ac1)); box-shadow: 0 0 0 4px rgb(var(--ac1) / .3); }
   .prod-code { @apply inline-flex h-12 min-w-[3.25rem] shrink-0 items-center justify-center rounded-xl px-2 text-2xl font-extrabold tabular-nums; background: var(--soft-bg); color: var(--soft-fg); }
   .cook-chip { @apply inline-flex max-w-full items-center gap-2 rounded-full py-1 pl-1 pr-3 text-[15px] font-semibold transition active:scale-95; background: var(--soft-bg); color: var(--soft-fg); min-height: 38px; }
@@ -64,13 +64,19 @@ body { margin: 0; color: var(--ink); font-size: 1rem; -webkit-font-smoothing: an
   .cook-chip-on, .cook-chip-on:hover { background: rgb(var(--ac2)); color: #fff; }
   .cook-no { @apply inline-flex h-[30px] min-w-[30px] shrink-0 items-center justify-center rounded-full px-1.5 font-extrabold tabular-nums; background: var(--soft-bg); }
   .cook-chip-on .cook-no { background: rgba(255,255,255,.24); }
-  /* eticheta albă de pe un produs („FĂRĂ CEAPĂ”, iar cu semnul pe verde „+ CEAPĂ”) și butoanele cu codurile etichetelor; albă și în tema închisă, și în cea deschisă, unde are contur */
+  /* la Casier fiecare bucătar are culoarea lui (`--ck`, pusă pe element cu clasa `ck`): cercul cu numărul, produsele lui dintr-o comandă și butonul ales */
+  .ck.cook-no, .ck .cook-no { background: rgb(var(--ck)); color: #fff; } .ck.cook-chip-on, .ck.cook-chip-on:hover { background: rgb(var(--ck)); } .ck.cook-chip-on .cook-no { background: rgba(255,255,255,.26); }
+  .cook-mini { @apply inline-flex h-[1.5em] min-w-[1.5em] shrink-0 items-center justify-center rounded-full px-[.35em] text-[.92em] font-extrabold leading-none tabular-nums text-white; background: rgb(var(--ck)); }
+  .cook-box { @apply rounded-xl rounded-l-md py-1 pl-3 pr-2; background: rgb(var(--ck) / .13); box-shadow: inset 5px 0 0 rgb(var(--ck)); }
+  /* eticheta de pe un produs: „FĂRĂ CEAPĂ” albă (și în tema închisă, și în cea deschisă, unde are contur), „+ CEAPĂ” toată verde; apoi butoanele cu codurile etichetelor */
   .tag { @apply inline-block max-w-full break-words rounded-[.5em] px-[.65em] py-[.1em] text-left text-sm font-extrabold uppercase leading-normal; background: #fff; color: #0a0a0b; letter-spacing: .015em; box-shadow: 0 0 0 1px rgba(12,39,64,.45); }
   .tag-big { font-size: 1.05em; }
   .cart .tag { @apply px-[.5em] py-0; font-size: .82em; }   /* lista comenzii care se scrie: rânduri strânse, ca să încapă cel puțin 5 produse */
   .cart .stepper { @apply rounded-[.8em] p-[.12em]; } .cart .stepper button { @apply h-[2.05em] w-[2.05em] rounded-[.65em]; } .cart .stepper b { @apply min-w-[1.5em] text-[1.08em]; }
-  .tag-plus { @apply inline-flex items-stretch overflow-hidden py-0 pl-0; } .tag-plus span { @apply py-[.1em]; }
-  .tag-plus i { @apply mr-[.5em] flex shrink-0 items-center px-[.5em] font-extrabold not-italic; background: #15803d; color: #fff; }
+  .tag-plus { background: #15803d; color: #fff; box-shadow: none; } .tag-plus i { @apply font-extrabold not-italic; }
+  /* într-un rând de produs (`tag-line`) o etichetă lungă stă pe un singur rând: i se micșorează puțin scrisul, atât cât să încapă (`--w` = lățimea textului ei, în em). Nu mai jos de o limită, ca să se citească de departe: una foarte lungă trece pe două rânduri */
+  .tag-line { container-type: inline-size; }
+  @supports (width: 1cqw) { .tag-line .tag { font-size: max(11px, .84em, min(1.05em, calc(100cqw / (var(--w, 1) + 1.5)))); } .cart .tag-line .tag { font-size: max(10.5px, .76em, min(.82em, calc(100cqw / (var(--w, 1) + 1.2)))); } }
   button.tag:hover { text-decoration: line-through; }
   .tag-chip { @apply inline-flex min-h-[40px] max-w-full items-center overflow-hidden rounded-xl text-left text-[15px] font-semibold leading-tight; background: var(--soft-bg); color: var(--ink); border: 1px solid var(--glass-border); }
   .tag-chip button { @apply flex min-w-0 items-center gap-2 self-stretch px-1 transition active:scale-95; }
@@ -85,6 +91,10 @@ body { margin: 0; color: var(--ink); font-size: 1rem; -webkit-font-smoothing: an
   /* comanda la pachet: chenar roșu gros și banda „LA PACHET” sus, din margine în margine; conturul de comandă nouă sau întârziată se vede în jurul lui */
   .st-pack { @apply overflow-hidden; border: 3px solid var(--pack); }
   .pack-band { @apply flex shrink-0 items-center justify-center gap-[.45em] text-sm font-extrabold uppercase leading-normal; padding: .16em .6em .22em; letter-spacing: .05em; background: var(--pack-fill); color: #fff; }
+  /* pe tabletă, sus pe comandă: „COMANDĂ NOUĂ”, în culoarea butoanelor „Gata”, până o atinge bucătarul; dacă e și la pachet, cele două benzi stau alături, ca să nu ia loc produselor */
+  .bands { @apply flex shrink-0; container-type: inline-size; } .bands > * { @apply min-w-0 flex-auto whitespace-nowrap !text-[1em]; }
+  .new-band { background: rgb(var(--ok2)); transition: background-color .25s, color .25s; } .new-band-off { background: var(--soft-bg); color: var(--ink2); }
+  @container (max-width: 21em) { .bands > :not(:only-child) svg { display: none; } .bands > :not(:only-child) { letter-spacing: 0; padding-left: .3em; padding-right: .3em; } }
   .pack-row { @apply flex min-h-[44px] w-full items-center gap-2.5 rounded-xl px-3 font-semibold transition active:scale-[.99]; background: var(--soft-bg); color: var(--ink); border: 1px solid var(--glass-border); }
   .pack-row:hover { background: linear-gradient(var(--hover), var(--hover)), var(--soft-bg); }
   .pack-row kbd { @apply inline-flex h-[26px] min-w-[26px] items-center justify-center rounded-md text-sm font-bold; background: var(--soft-bg); color: var(--ink2); border: 1px solid var(--glass-border); }
@@ -102,7 +112,7 @@ body { margin: 0; color: var(--ink); font-size: 1rem; -webkit-font-smoothing: an
   .info-box { background: var(--info-box); }
   .seg { background: var(--soft-bg); } .seg-on { background: var(--seg-on); color: rgb(var(--o700)); box-shadow: 0 1px 4px rgba(12,39,64,.12); }
   .nav-item { @apply flex w-full items-center gap-3 rounded-2xl px-3.5 text-left font-semibold transition-colors; min-height: 46px; color: var(--ink2); }
-  .nav-group { @apply px-3 pb-1 pt-3 text-xs font-bold uppercase tracking-wider; color: var(--ink2); opacity: .7; }
+  .nav-group { @apply px-3 pb-1 pt-3 text-xs font-bold uppercase tracking-wider; color: var(--ink2); }
   .tab-btn { @apply flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-xs font-semibold transition active:scale-95; color: var(--ink2); min-height: 52px; }
   .tab-btn-on { background: linear-gradient(135deg, rgb(var(--ac1)), rgb(var(--ac2))); color: #fff; box-shadow: 0 4px 14px rgb(var(--ac1) / .3); }
   .nav-item-mini { @apply justify-center px-0; }
@@ -126,7 +136,8 @@ body { margin: 0; color: var(--ink); font-size: 1rem; -webkit-font-smoothing: an
   .set-card-on .set-ico { background: rgba(255,255,255,.22); color: #fff; }
   .h1 { @apply text-2xl font-extrabold tracking-tight; color: var(--ink); } .h2 { @apply text-lg font-bold; color: var(--ink); }
   /* stări de comandă, aceleași în toate aplicațiile: nou / în lucru / întârziat / gata */
-  .st-new { box-shadow: 0 0 0 2px rgb(var(--ok1) / .8), var(--shadow); animation: newPulse 1.8s ease-in-out infinite; }
+  .st-new { @apply overflow-hidden; box-shadow: 0 0 0 3px rgb(var(--ok1) / .9), var(--shadow); animation: newPulse 1.8s ease-in-out infinite; }
+  .st-new:not(.st-pack) { border-color: rgb(var(--ok1)); }
   .total-strip { @apply flex min-h-[40px] min-w-0 flex-1 items-center gap-x-4 overflow-x-auto whitespace-nowrap rounded-xl px-3 text-left font-semibold; background: var(--surface); border: 1px solid var(--glass-border); color: var(--ink); scrollbar-width: none; } .total-strip b { @apply text-ocean-700; }
   .st-late { box-shadow: 0 0 0 2px var(--late), var(--shadow); }
   .late-min { @apply inline-block whitespace-nowrap rounded-[.45em] px-[.4em] font-extrabold; background: var(--late); color: var(--late-ink); }
@@ -140,12 +151,18 @@ body { margin: 0; color: var(--ink); font-size: 1rem; -webkit-font-smoothing: an
   .skeleton { background: linear-gradient(100deg, var(--surface) 30%, var(--hover) 50%, var(--surface) 70%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; border-radius: 1rem; }
   /* numere de comandă mari, cu cifre de aceeași lățime */
   .num { font-variant-numeric: tabular-nums; letter-spacing: -.035em; font-weight: 800; line-height: 1; }
-  .section-label { @apply text-xs font-bold uppercase tracking-wider; color: var(--ink2); opacity: .75; }
-  /* plăcuță de preparat: o atingere adaugă; cifra din colț arată câte sunt în comandă */
-  .tile { @apply relative flex min-h-[92px] w-full flex-col items-start justify-between gap-1.5 rounded-2xl p-3 text-left transition active:scale-[.97]; background: var(--surface); border: 1px solid var(--glass-border); box-shadow: var(--shadow); }
-  .tile-on { border-color: rgb(var(--o500)); background: linear-gradient(rgb(var(--o500) / .13), rgb(var(--o500) / .13)), var(--surface); box-shadow: 0 0 0 1px rgb(var(--o500)), var(--shadow); }
+  .section-label { @apply text-xs font-bold uppercase tracking-wider; color: var(--ink2); }
+  /* alegere mare, din două (la prima pornire a Casierului) */
+  .choice { @apply relative flex min-h-[92px] w-full flex-col items-start justify-between gap-1.5 rounded-2xl p-3 text-left transition active:scale-[.97]; background: var(--surface); border: 1px solid var(--glass-border); box-shadow: var(--shadow); }
+  .choice-on { border-color: rgb(var(--o500)); background: linear-gradient(rgb(var(--o500) / .13), rgb(var(--o500) / .13)), var(--surface); box-shadow: 0 0 0 1px rgb(var(--o500)), var(--shadow); }
+  /* plăcuță de preparat, pe un rând: codul, numele și câte sunt în comandă; o atingere adaugă, creionul din dreapta deschide opțiunile */
+  .tile { @apply relative flex h-full min-h-[44px] w-full items-center gap-1.5 rounded-xl py-px pl-1 pr-[4.1rem] text-left transition active:scale-[.98] md:min-h-[38px]; background: var(--surface); border: 1px solid var(--glass-border); }
+  .tile:hover { background: var(--hover); }
+  .tile-code { @apply inline-flex h-[30px] min-w-[2.1rem] shrink-0 items-center justify-center rounded-lg px-1 text-base font-extrabold tabular-nums; background: var(--soft-bg); color: var(--soft-fg); }
+  .tile-on, .tile-on:hover { border-color: rgb(var(--o500)); background: linear-gradient(rgb(var(--o500) / .16), rgb(var(--o500) / .16)), var(--surface); box-shadow: 0 0 0 1px rgb(var(--o500)); }
   .tile-off { opacity: .5; }
-  .tile-edit { @apply absolute right-2 top-2 flex h-9 w-9 items-center justify-center rounded-xl transition active:scale-90; background: var(--soft-bg); color: var(--soft-fg); }
+  .tile-qty { @apply absolute right-8 top-1/2 -translate-y-1/2 rounded-lg bg-ocean-500 px-1.5 text-[15px] font-extrabold tabular-nums text-white; }   /* locul ei rămâne liber mereu, ca plăcuța să nu crească atunci când o atingi */
+  .tile-edit { @apply absolute inset-y-0.5 right-0.5 flex w-7 items-center justify-center rounded-lg transition active:scale-90; color: var(--ink2); } .tile-edit:hover { background: var(--soft-bg); }
   .stepper { @apply inline-flex shrink-0 items-center rounded-2xl p-0.5; background: var(--soft-bg); }
   .stepper button { @apply flex h-9 w-9 items-center justify-center rounded-xl transition active:scale-90; color: var(--ink); }
   .stepper button:hover { background: var(--hover); }
@@ -172,7 +189,7 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
 @keyframes cardIn { from { transform: translateY(10px) scale(.985); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes pageIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
-@keyframes newPulse { 0%, 100% { box-shadow: 0 0 0 2px rgb(var(--ok1) / .8), 0 0 0 0 rgb(var(--ok1) / 0), var(--shadow); } 50% { box-shadow: 0 0 0 2px rgb(var(--ok1)), 0 0 0 10px rgb(var(--ok1) / .18), var(--shadow); } }
+@keyframes newPulse { 0%, 100% { box-shadow: 0 0 0 3px rgb(var(--ok1) / .9), 0 0 0 0 rgb(var(--ok1) / 0), var(--shadow); } 50% { box-shadow: 0 0 0 3px rgb(var(--ok1)), 0 0 0 10px rgb(var(--ok1) / .18), var(--shadow); } }
 @keyframes splashWave { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 @keyframes splashBar { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
 .toast-in { animation: slideIn .25s ease-out; }

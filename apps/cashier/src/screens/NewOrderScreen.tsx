@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Icon, api, Card, EmptyState, Field, LabelTags, Modal, Segmented, TakeawayTag, cleanEntry, compareCode, digitsOnly, dishCode, dishName, haptic, isNewer, mark, matchCook, nextOrderNumber, NO_OWN_TIME, numberCooks, outbox, ownTime, pick, readEntry, signOf, stockLevel, translate, useFit, useIsPhone, useI18n, useOutbox, useToast, LANG_FLAGS, type Cook, type Label, type Lang, type Marked, type NewOrderLine, type OrderItem, type OrdersData, type Sign, type useCatalog, type MenuItem } from '@ro/core';
 import { EntryBar, type EntryBox } from './EntryBar';
+import { useCookColor } from '../cookColors';
 type Cat = ReturnType<typeof useCatalog>;
 type BoxId = 'num' | 'code' | 'qty' | 'cook';
 interface Line extends NewOrderLine { key: number }
@@ -182,7 +183,8 @@ export function NewOrderScreen({ c, data, onGo }: { c: Cat; data?: OrdersData; o
     catch (e: any) { toast(e.message, 'warn'); } finally { setBusy(false); }
   }
 
-  const cookChips = (on: (k: Cook) => boolean, choose: (k: Cook) => void) => <div className="flex flex-wrap gap-1.5">{cooks.map(k => <button key={k.id} type="button" tabIndex={-1} aria-pressed={on(k)} className={`cook-chip ${on(k) ? 'cook-chip-on' : ''}`} onClick={() => { haptic.tap(); choose(k); }}><span className="cook-no">{k.n}</span><span className="min-w-0 truncate">{k.name}</span></button>)}</div>;
+  const color = useCookColor();
+  const cookChips = (on: (k: Cook) => boolean, choose: (k: Cook) => void) => <div className="flex flex-wrap gap-1.5">{cooks.map(k => <button key={k.id} type="button" tabIndex={-1} aria-pressed={on(k)} className={`cook-chip ck ${on(k) ? 'cook-chip-on' : ''}`} style={color.style(k)} onClick={() => { haptic.tap(); choose(k); }}><span className="cook-no">{k.n}</span><span className="min-w-0 truncate">{k.name}</span></button>)}</div>;
   const target = typed.item ?? (onLast ? c.menuById.get(last.menu_item_id) : undefined);   // produsul despre care e vorba în caseta de cod
   const halted = typed.item ? stopped({ menu_item_id: typed.item.id, extra_ids: tags.extra_ids }) : undefined; const lvl = target ? levelOf(target) : 'ok';
   const codeHelp = target
@@ -216,23 +218,24 @@ export function NewOrderScreen({ c, data, onGo }: { c: Cat; data?: OrdersData; o
     <EntryBar boxes={boxes} busy={busy} phoneHelp={<><div className="text-sm">{error ? <span className="font-semibold text-bad" role="alert">{error}</span> : codeHelp}</div>{cookHelp}</>} />
     {phone && <Segmented value={pane} options={[{ id: 'menu', label: t('nav.menu') }, { id: 'cart', label: <>{t('order.number')} #{number ?? '—'}{count > 0 && <span className="ml-1.5 rounded-full bg-ocean-500 px-2 text-sm text-white">{count}</span>}</> }]} onChange={setPane} />}
     <div className="flex min-h-0 flex-1 gap-3">
-      <div className={`min-w-0 flex-1 flex-col gap-3 ${phone && pane !== 'menu' ? 'hidden' : 'flex'}`}>
+      <div className={`min-w-0 flex-1 flex-col gap-3 md:min-w-[min(14.5rem,45%)] ${phone && pane !== 'menu' ? 'hidden' : 'flex'}`}>
         <div className="flex max-h-[5.75rem] shrink-0 flex-wrap gap-1.5 overflow-y-auto p-px">{codedLabels.map(l => <LabelChip key={l.id} label={l} sign={signOf(typed.code ? tags : all[all.length - 1] ?? NO_LABELS, l.id)} onSign={s => toggleLabel(l, s)} />)}
           {plusItems.map(m => <LabelChip key={m.id} label={m} onlyPlus sign={signOf(typed.code ? tags : all[all.length - 1] ?? NO_LABELS, m.id)} onSign={() => togglePlus(m)} />)}
           {!codedLabels.length && <button type="button" tabIndex={-1} className="tag-chip gap-2 px-3" onClick={() => onGo('labels')}><Tag size={16} strokeWidth={1.9} /> {t('label.add')}</button>}</div>
         {groups.length > 0 && <div className="flex flex-wrap gap-2"><button className={`${group === 'all' ? 'btn-primary' : 'btn-ghost'} !min-h-[48px]`} onClick={() => setCatFilter('all')}>{t('common.all')}</button>
           {groups.map(k => <button key={k.id} className={`${group === k.id ? 'btn-primary' : 'btn-ghost'} !min-h-[48px]`} onClick={() => setCatFilter(k.id)}>{pick(k.names, lang)}</button>)}</div>}
-        <div className="grid flex-1 content-start gap-3 overflow-auto p-1.5 pt-2.5" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(170px,1fr))' }}>
+        <div className="grid flex-1 content-start gap-1 overflow-auto p-0.5" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(min(100%,225px),1fr))' }}>
           {items.map(m => { const s = stockOf(m); const lvl = levelOf(m); const q = qtyOf(m.id);
             return <div key={m.id} className="relative">
               <button className={`tile ${q ? 'tile-on' : ''} ${lvl === 'out' ? 'tile-off' : ''}`} onClick={() => addTile(m)}>
-                <span className="flex items-center gap-1.5">{m.code != null && <span className="chip !px-2.5 !py-0.5 !text-base !font-extrabold">{m.code}</span>}{q > 0 && <span className="chip !bg-ocean-500 !px-2.5 !py-0 !text-base !font-extrabold !text-white">{q}×</span>}</span>
-                <span className="block"><span className="block text-lg font-bold leading-tight">{pick(m.names, lang)}</span>
-                  {lvl !== 'ok' && <span className={`chip mt-1 ${lvl === 'out' ? 'chip-bad' : 'chip-warn'}`}>{lvl === 'out' ? t('stock.out') : `${t('stock.low')}${s ? `: ${s.qty}` : ''}`}</span>}</span></button>
-              <button className="tile-edit" aria-label={t('order.customize')} title={t('order.customize')} onClick={() => setEdit(m)}><Pencil size={16} strokeWidth={1.9} /></button></div>; })}
+                {m.code != null && <span className="tile-code">{m.code}</span>}
+                <span className="min-w-0 flex-1 break-words text-[15px] font-bold leading-[1.12]">{pick(m.names, lang)}
+                  {lvl !== 'ok' && <span className={`block text-xs font-bold ${lvl === 'out' ? 'text-bad' : 'text-warnc'}`}>{lvl === 'out' ? t('stock.out') : `${t('stock.low')}${s ? `: ${s.qty}` : ''}`}</span>}</span>
+                {q > 0 && <span className="tile-qty">{q}×</span>}</button>
+              <button className="tile-edit" aria-label={t('order.customize')} title={t('order.customize')} onClick={() => setEdit(m)}><Pencil size={15} strokeWidth={1.9} /></button></div>; })}
           {!items.length && <div className="col-span-full"><EmptyState icon={<Icon n="menu" size={38} />} title={t('empty.noDishes')} hint={t('empty.noDishesHint')}><button className="btn-primary" onClick={() => onGo('stock')}><Plus size={18} strokeWidth={1.9} /> {t('guide.go2')}</button></EmptyState></div>}
         </div></div>
-      <Card className={`min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-3 md:w-[24rem] md:flex-none md:shrink-0 md:!overflow-hidden lg:w-[27rem] xl:w-[29rem] ${phone && pane !== 'cart' ? 'hidden' : 'flex'} ${packed ? 'st-pack' : ''}`}>
+      <Card className={`min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-3 md:w-[24rem] md:min-w-0 md:flex-initial md:!overflow-hidden lg:w-[27rem] xl:w-[29rem] ${phone && pane !== 'cart' ? 'hidden' : 'flex'} ${packed ? 'st-pack' : ''}`}>
         {packed && <TakeawayTag band className="-mx-3 -mt-3" />}
         <div className="flex min-h-[36px] shrink-0 items-center justify-between gap-2"><div className="h1">{t('order.number')} <span className="text-ocean-700">#{number ?? '—'}</span></div>
           <div className="flex items-center gap-2">{count > 0 && <span className="chip">{t('order.portions', { n: count })}</span>}
@@ -244,10 +247,10 @@ export function NewOrderScreen({ c, data, onGo }: { c: Cat; data?: OrdersData; o
             <div className="flex items-center justify-between gap-2"><div className="min-w-0 font-bold">#{sent.number} → {sent.who}{stuck && <span className="chip chip-warn ml-2 !py-0 align-middle">{t(stuck.error ? 'wait.refused' : 'wait.title')}</span>}</div>{canFix && <button className="btn-soft !min-h-[40px] shrink-0 !px-3" title={t('order.fixHint')} disabled={busy} onClick={fixLast}><Undo2 size={18} strokeWidth={1.75} /> {t('order.fix')}</button>}</div>
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-ocean-ink2">{sent.lines.map(l => <div key={l.key} className="flex flex-wrap items-center gap-1.5">{l.qty}× {dishName(l, c.menuById, lang)}<LabelTags of={l} byId={c.labelById} lang={lang} /></div>)}</div></div>}
           {[...all].reverse().map(l => { const m = c.menuById.get(l.menu_item_id); const k = destOf(l); const no = stopped(l);
-            return <div key={l.key} className="card-in shrink-0 rounded-[.75em] py-[.22em] pl-[.75em] pr-[.3em] surface"><div className="flex items-center justify-between gap-[.5em]"><div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-[.5em] gap-y-[.12em]">
+            return <div key={l.key} className="card-in shrink-0 rounded-[.75em] py-[.22em] pl-[.75em] pr-[.3em] surface"><div className="flex items-center justify-between gap-[.5em]"><div className="tag-line flex min-w-0 flex-1 flex-wrap items-center gap-x-[.5em] gap-y-[.12em]">
                   <span className="min-w-0 break-words font-bold leading-tight">{dishName(l, c.menuById, lang)}{m?.code != null && <span className="chip ml-[.45em] !px-[.5em] !py-0 !text-[.78em] !font-bold align-middle">{dishCode(l, c.menuById)}</span>}{no && <span className="chip chip-bad ml-[.45em] !px-[.5em] !py-0 !text-[.78em] align-middle">{t('stock.out')}</span>}</span>
                   <LabelTags of={l} byId={c.labelById} lang={lang} onRemove={id => dropLabel(l.key, id)} />
-                  {k && cooks.length > 1 && <button className="inline-flex items-center gap-[.2em] text-[.88em] font-semibold text-ocean-700" aria-expanded={cookFor === l.key} title={t('order.otherCook')} onClick={() => setCookFor(cookFor === l.key ? null : l.key)}>→ {k.name}<ChevronDown size="1.1em" strokeWidth={2.2} className={`transition-transform ${cookFor === l.key ? 'rotate-180' : ''}`} /></button>}
+                  {k && cooks.length > 1 && <button className="inline-flex items-center gap-[.3em] text-[.88em] font-semibold text-ocean-ink2" aria-expanded={cookFor === l.key} title={t('order.otherCook')} onClick={() => setCookFor(cookFor === l.key ? null : l.key)}><span className="cook-mini" style={color.style(k)}>{k.n}</span>{k.name}<ChevronDown size="1.1em" strokeWidth={2.2} className={`transition-transform ${cookFor === l.key ? 'rotate-180' : ''}`} /></button>}
                   {m && kitchenLangs.map(g => <span key={g} className="text-[.88em] text-ocean-ink2" title={t('menu.kitchenSees')}>{LANG_FLAGS[g]} {dishName(l, c.menuById, g)}</span>)}
                   {l.free_note && <span className="text-[.88em] text-ocean-ink2">{l.free_note}</span>}</div>
               <div className="stepper"><button aria-label={l.qty === 1 ? t('order.removeLine') : '−'} onClick={() => bump(l.key, -1)}>{l.qty === 1 ? <Trash2 size="1.15em" strokeWidth={1.75} className="text-bad" /> : <Minus size="1.15em" strokeWidth={2} />}</button><b>{l.qty}</b><button aria-label="+" onClick={() => bump(l.key, 1)}><Plus size="1.15em" strokeWidth={2} /></button></div></div>

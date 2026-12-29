@@ -5,9 +5,15 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      proba:
+        description: Doar proba pe Android (aplicația de tabletă, pornită pe un Android virtual)
+        type: boolean
+        default: false
 
 jobs:
   cashier-exe:
+    if: ${{ !inputs.proba }}
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -68,6 +74,33 @@ jobs:
           name: RestoOcean-${{ matrix.name }}-apk
           path: release/RestoOcean-${{ matrix.name }}.apk
           if-no-files-found: error
+
+  # Cu „Doar proba pe Android” bifat: fișierul .apk pornește pe tablete virtuale (fără internet), iar capturile de ecran rămân la rularea workflow-ului.
+  android-proba:
+    if: ${{ inputs.proba }}
+    needs: android-apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [29, 34]
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: scripts }
+      - uses: actions/download-artifact@v4
+        with: { name: RestoOcean-Bucatarie-apk, path: apk }
+      - name: Accelerarea procesorului, pentru tableta virtuală
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Ecranul complet
+        run: bash scripts/proba-android.sh apk/RestoOcean-Bucatarie.apk poze ${{ matrix.api }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: proba-android-${{ matrix.api }}
+          path: poze
 
   # La rulare manuală: adună fișierele într-o versiune privată (draft), vizibilă doar colaboratorilor. Când e făcută publică, aplicațiile o găsesc singure:
   # Casierul ia programul de instalare (.exe), tableta fișierul .apk. Casierul în zip e pentru prima instalare.

@@ -58,14 +58,14 @@ export function accentVars(color: string, dark: boolean, tint = false): Record<s
       v['--bg1'] = v['--bg2'] = v['--bg3'] = hex(hslToRgb(h, k * 0.42, 0.06));
       v['--glass'] = `rgb(${tri(card)} / .92)`; v['--glass-solid'] = hex(card); v['--glass-border'] = `rgb(${tri(ac0)} / .16)`;
       v['--o50'] = tri(hslToRgb(h, k * 0.34, 0.12)); v['--o100'] = tri(hslToRgb(h, k * 0.32, 0.16)); v['--o200'] = tri(hslToRgb(h, k * 0.28, 0.27));
-      v['--ink2'] = hex(hslToRgb(h, k * 0.24, 0.71));
+      v['--ink2'] = hex(hslToRgb(h, k * 0.24, 0.81));
     }
   } else {
     const t = neutral ? 0.05 : Math.min(s, 0.8);
     v['--o50'] = tri(hslToRgb(h, t, 0.965)); v['--o100'] = tri(hslToRgb(h, t, 0.93)); v['--o200'] = tri(hslToRgb(h, t, 0.86));
     v['--o700'] = tri(hslToRgb(h, Math.min(1, s), 0.26));
     v['--bg1'] = hex(hslToRgb(h, t * 0.9, 0.955)); v['--bg2'] = hex(hslToRgb(h, t * 0.9, 0.915)); v['--bg3'] = hex(hslToRgb(h, t * 0.9, 0.94));
-    v['--ink'] = hex(hslToRgb(h, neutral ? 0.05 : Math.min(s, 0.5), 0.15)); v['--ink2'] = hex(hslToRgb(h, neutral ? 0.04 : Math.min(s, 0.35), 0.33));
+    v['--ink'] = hex(hslToRgb(h, neutral ? 0.05 : Math.min(s, 0.5), 0.15)); v['--ink2'] = hex(hslToRgb(h, neutral ? 0.04 : Math.min(s, 0.4), 0.26));
     v['--soft-fg'] = hex(hslToRgb(h, neutral ? 0.05 : Math.min(1, s), 0.25));
     v['--thumb-bd'] = `rgb(${tri(ac1)})`;
   }

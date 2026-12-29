@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, ChefHat, Monitor, Plus, Smartphone, Trash2, X } from 'lucide-react';
-import { Icon, api, Card, compareCode, Confirm, EmptyState, Field, Modal, QrCode, Toggle, digitsOnly, nextCookNumber, numberCooks, pick, useI18n, useToast, type Cook, type Device, type OrdersData, type Station, type useCatalog } from '@ro/core';
+import { Icon, api, Card, compareCode, Confirm, EmptyState, Field, Modal, QrCode, Toggle, digitsOnly, nextCookNumber, numberCooks, pick, settings, useI18n, useSettings, useToast, type Cook, type Device, type OrdersData, type Station, type useCatalog } from '@ro/core';
+import { COOK_COLORS, useCookColor } from '../cookColors';
 type Cat = ReturnType<typeof useCatalog>;
 type Target = { role: 'kitchen'; station: Station } | { role: 'cashier' };
 const isOn = (d: Device) => Date.now() - +new Date(d.last_seen) < 120000;
@@ -15,7 +16,7 @@ export function StationsScreen({ c, data }: { c: Cat; data?: OrdersData }) {
   const [del, setDel] = useState<Station | null>(null); const [unlink, setUnlink] = useState<{ d: Device; s: Station } | null>(null);
   const [max, setMax] = useState(c.cat.restaurant?.order_number_max ?? 19);
   useEffect(() => { if (c.cat.restaurant) setMax(c.cat.restaurant.order_number_max); }, [c.cat.restaurant?.order_number_max]); // eslint-disable-line
-  const cooks = numberCooks(c.cat.stations); const stationOf = (id: string) => c.cat.stations.find(s => s.id === id)!;
+  const cooks = numberCooks(c.cat.stations); const color = useCookColor(); const stationOf = (id: string) => c.cat.stations.find(s => s.id === id)!;
   const tablets = (sid: string) => c.cat.devices.filter(d => d.station_id === sid && d.role === 'kitchen').sort((a, b) => +new Date(b.last_seen) - +new Date(a.last_seen));
   const when = (iso: string) => new Date(iso).toLocaleString('ro-RO', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
   const addButton = <button className="btn-primary btn-lg" onClick={() => setAdd('new')}><Plus size={20} strokeWidth={1.9} /> {t('stn.addKitchen')}</button>;
@@ -25,7 +26,7 @@ export function StationsScreen({ c, data }: { c: Cat; data?: OrdersData }) {
         : <>{addButton}
           <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(min(100%,340px),1fr))' }}>{cooks.map(k => { const s = stationOf(k.id); const devs = tablets(k.id);
             return <Card key={k.id} className="flex flex-col gap-3 p-4">
-              <div className="flex items-center gap-3"><span className="cook-no !h-11 !min-w-[2.75rem] !text-xl" title={t('stn.numberNew', { n: k.n })}>{k.n}</span>
+              <div className="flex items-center gap-3"><span className="cook-no ck !h-11 !min-w-[2.75rem] !text-xl" style={color.style(k)} title={t('stn.numberNew', { n: k.n })}>{k.n}</span>
                 <div className="min-w-0 flex-1"><div className="h2 truncate">{k.name}</div><div className="text-sm text-ocean-ink2">{t('stn.dishes', { n: c.cat.menu.filter(m => m.active && m.station_id === k.id).length })}</div></div>
                 <button className="btn-soft !px-3" aria-label={t('common.edit')} title={t('common.edit')} onClick={() => setEdit(s)}><Icon n="edit" /></button></div>
               <div className="flex-1 space-y-1.5">
@@ -86,7 +87,7 @@ function AddCook({ c, cooks, initial, onClose }: { c: Cat; cooks: Cook[]; initia
 
 /** Numele, numărul de la „Comandă nouă”, câte comenzi vede pe tabletă și ce preparate îi revin. */
 function EditCook({ c, s, cooks, onClose }: { c: Cat; s: Station; cooks: Cook[]; onClose: () => void }) {
-  const { t, lang } = useI18n(); const toast = useToast(); const me = cooks.find(k => k.id === s.id)!;
+  const { t, lang } = useI18n(); const toast = useToast(); const me = cooks.find(k => k.id === s.id)!; const color = useCookColor(); const { cookColors } = useSettings(); const now = color.at(me);
   const [name, setName] = useState(s.name); const [num, setNum] = useState(String(me.n)); const [max, setMax] = useState(s.max_visible_orders); const [busy, setBusy] = useState(false);
   const n = +num || me.n; const other = cooks.find(k => k.n === n && k.id !== s.id);
   async function save() {
@@ -98,6 +99,8 @@ function EditCook({ c, s, cooks, onClose }: { c: Cat; s: Station; cooks: Cook[];
     <div className="flex flex-wrap gap-3"><div className="w-44"><Field label={t('stn.number')}><input className="input text-center !text-xl font-extrabold" inputMode="numeric" value={num} onChange={e => setNum(digitsOnly(e.target.value, 2))} /></Field></div>
       <div className="min-w-[14rem] flex-1"><Field label={t('common.name')}><input className="input" value={name} onChange={e => setName(e.target.value)} onKeyDown={e => e.key === 'Enter' && save()} /></Field></div></div>
     <div className="!mt-1.5 text-sm text-ocean-ink2">{other ? <b className="text-warnc">{t('stn.numberSwap', { n, name: other.name })}</b> : t('stn.numberHint')}</div>
+    <div><span className="label">{t('stn.color')}</span><div className="flex flex-wrap items-center gap-2.5">{COOK_COLORS.map((x, i) => <button key={x} type="button" className={`swatch ${now === i ? 'swatch-on' : ''}`} style={{ background: `rgb(${x})` }} aria-label={`${t('stn.color')} ${i + 1}`} aria-pressed={now === i} onClick={() => settings.set({ cookColors: { ...cookColors, [s.id]: i } })}>{now === i && <Check size={18} strokeWidth={3} />}</button>)}
+      <span className="text-sm text-ocean-ink2">{t('stn.colorHint')}</span></div></div>
     <Field label={`${t('con.maxVisible')}: ${max}`}><input type="range" min={3} max={9} value={max} onChange={e => setMax(+e.target.value)} className="w-full" /></Field>
     <div><div className="label">{t('stn.dishesFor')}</div><div className="mb-1 text-sm text-ocean-ink2">{t('stn.dishesHint')}</div>
       <div className="max-h-64 overflow-auto">{c.cat.menu.filter(m => m.active).sort(compareCode).map(m => <Toggle key={m.id} checked={m.station_id === s.id} label={`${m.code ?? '?'} · ${pick(m.names, lang)}`} onChange={v => api.setMenuStation([m.id], v ? s.id : null).catch(e => toast(e.message, 'warn'))} />)}</div></div></div></Modal>;
@@ -105,7 +108,7 @@ function EditCook({ c, s, cooks, onClose }: { c: Cat; s: Station; cooks: Cook[];
 
 /** Ștergerea unui bucătar: spune ce se întâmplă și cui îi rămân preparatele și comenzile în lucru. */
 function DeleteCook({ c, s, others, data, onClose }: { c: Cat; s: Station; others: Cook[]; data?: OrdersData; onClose: () => void }) {
-  const { t } = useI18n(); const toast = useToast(); const [to, setTo] = useState<string | null>(others[0]?.id ?? null);
+  const { t } = useI18n(); const toast = useToast(); const color = useCookColor(); const [to, setTo] = useState<string | null>(others[0]?.id ?? null);
   const dishes = c.cat.menu.filter(m => m.active && m.station_id === s.id).length; const working = (data?.items ?? []).some(i => i.station_id === s.id && i.status === 'pending');
   const blocked = working && !others.length;
   async function run() {
@@ -114,7 +117,7 @@ function DeleteCook({ c, s, others, data, onClose }: { c: Cat; s: Station; other
   }
   return <Confirm danger disabled={blocked} title={t('stn.deleteAsk', { name: s.name })} text={t('stn.deleteText')} yes={t('stn.deleteYes')} onYes={run} onClose={onClose}>
     {blocked ? <div className="rounded-2xl p-3 font-medium banner-warn">{t('stn.deleteBusy')}</div>
-      : others.length ? (dishes > 0 || working) && <div><div className="label">{t('stn.deleteTo')}</div><div className="flex flex-wrap gap-1.5">{others.map(k => <button key={k.id} className={`cook-chip ${to === k.id ? 'cook-chip-on' : ''}`} aria-pressed={to === k.id} onClick={() => setTo(k.id)}><span className="cook-no">{k.n}</span>{k.name}</button>)}</div></div>
+      : others.length ? (dishes > 0 || working) && <div><div className="label">{t('stn.deleteTo')}</div><div className="flex flex-wrap gap-1.5">{others.map(k => <button key={k.id} className={`cook-chip ck ${to === k.id ? 'cook-chip-on' : ''}`} style={color.style(k)} aria-pressed={to === k.id} onClick={() => setTo(k.id)}><span className="cook-no">{k.n}</span>{k.name}</button>)}</div></div>
       : dishes > 0 && <div className="text-ocean-ink2">{t('stn.deleteLast')}</div>}
   </Confirm>;
 }

@@ -1,4 +1,4 @@
-// Adaugă permisiunile necesare în AndroidManifest.xml după `cap add android` (rulat din apps/<app>).
+// Pregătește proiectul Android după `cap add android` (rulat din apps/<app>): permisiunile din AndroidManifest.xml, ecranul complet și versiunea.
 import { readFileSync, writeFileSync } from 'node:fs';
 const f = 'android/app/src/main/AndroidManifest.xml';
 let x = readFileSync(f, 'utf8');
@@ -15,6 +15,29 @@ if (!x.includes('android:showWhenLocked')) x = x.replace(/<activity\b/, '<activi
 // Programul se întoarce odată cu tableta, pe orizontală și pe vertical, și când rotirea automată e oprită în Android
 if (!x.includes('android:screenOrientation')) x = x.replace(/<activity\b/, '<activity android:screenOrientation="fullSensor"');
 writeFileSync(f, x);
+
+// Ecran complet: barele Android sunt ascunse de aplicație (Setări › Afișaj). Trase cu degetul de la margine apar peste ea câteva secunde și dispar singure; altfel ar rămâne pe ecran.
+const app = 'android/app/src/main/java/com/restoocean/bucatarie/MainActivity.java';
+const main = readFileSync(app, 'utf8');
+if (!main.includes('setSystemBarsBehavior')) {
+  if (!/public class MainActivity extends BridgeActivity \{\s*\}/.test(main)) throw new Error('MainActivity.java nu mai arată ca înainte: ecranul complet nu se poate pregăti');
+  writeFileSync(app, `package com.restoocean.bucatarie;
+
+import android.os.Bundle;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
+            .setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+    }
+}
+`);
+}
 
 // Versiunea aplicației (din package.json) -> versionName/versionCode (ex. 1.1.0 -> 10100), ca magazinul și actualizările să o recunoască.
 const pkg = JSON.parse(readFileSync('package.json', 'utf8'));

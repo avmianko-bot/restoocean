@@ -60,6 +60,7 @@ function Inner({ kind, device, appVersion, conn, onLogout, cook, start, barItems
         <Field label={`${t('set.fontSize')}: ${Math.round(s.textScale * 100)}%`}><input type="range" min={0.7} max={1.3} step={0.05} value={s.textScale} onChange={e => settings.set({ textScale: +e.target.value })} className="w-full" /></Field>
         <div><Toggle checked={s.fontStyle === 'readable'} onChange={v => settings.set({ fontStyle: v ? 'readable' : 'modern' })} label={t('set.clear')} />
           {kitchen && <Toggle checked={s.showTotal} onChange={v => settings.set({ showTotal: v })} label={t('set.showTotal')} hint={t('set.showTotalHint')} />}
+          {kitchen && <Toggle checked={s.fullScreen} onChange={v => settings.set({ fullScreen: v })} label={t('set.fullScreen')} hint={t('set.fullScreenHint')} />}
           {native && <Toggle checked={s.keepAwake} onChange={v => settings.set({ keepAwake: v })} label={t('set.keepAwake')} />}</div>
         {!kitchen && <div><span className="label">{t('nav.arrangeTitle')}</span><NavOrderList nav={barItems} /></div>}
         <button className="btn-ghost" onClick={() => setAskReset(true)}><RotateCcw {...IC} /> {t('set.reset')}</button>
