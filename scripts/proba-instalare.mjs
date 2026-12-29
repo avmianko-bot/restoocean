@@ -21,7 +21,7 @@ async function many(f) {
   const bad = []; const t = Date.now(); for (let k = 1; k <= TIMES; k++) { const c = await begin(f); if (c) bad.push(`a ${k}-a oară, cod 0x${c.toString(16).toUpperCase()}`); }
   console.log(`${path.basename(f)}: pornit de ${TIMES} ori în ${Math.round((Date.now() - t) / 1000)} secunde, închis de Windows de ${bad.length} ori${bad.length ? ` (${bad.join('; ')})` : ''}`); return bad.length;
 }
-const why = () => { try { console.log(execFileSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', "Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Id = 1000 } -MaxEvents 2 -ErrorAction SilentlyContinue | ForEach-Object Message"], { encoding: 'utf8' })); } catch { /* fără jurnal */ } };
+const why = () => { try { console.log(execFileSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', "Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'Application Error' } -MaxEvents 2 -ErrorAction SilentlyContinue | ForEach-Object Message"], { encoding: 'utf8' })); } catch { /* fără jurnal */ } };
 
 if (older && await many(older)) why();
 const bad = await many(setup); if (bad) { why(); throw new Error('✗ programul de instalare se închide singur'); }

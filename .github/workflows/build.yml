@@ -10,14 +10,14 @@ on:
         description: Doar proba pe Android (aplicația de tabletă, pornită pe un Android virtual)
         type: boolean
         default: false
-      instalare:
-        description: Doar proba instalării, cu programul făcut la o rulare de dinainte (numărul rulării)
+      rulare:
+        description: Nu construi nimic; ia fișierele de la o rulare de dinainte (numărul ei), probează Casierul și fă versiunea privată
         type: string
         default: ''
 
 jobs:
   cashier-exe:
-    if: ${{ !inputs.proba && !inputs.instalare }}
+    if: ${{ !inputs.proba && !inputs.rulare }}
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -45,23 +45,23 @@ jobs:
   #   publicata     același buton, de la versiunea publicată acum la cea nouă
   #   instalare     programul de instalare, pornit de multe ori ca pe un calculator fără Casier; întâi cel publicat, pentru comparație
   casier-proba:
-    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && !inputs.proba && (inputs.instalare || needs.cashier-exe.result == 'success') }}
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && !inputs.proba && (inputs.rulare || needs.cashier-exe.result == 'success') }}
     needs: cashier-exe
     runs-on: windows-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        proba: ${{ fromJSON(inputs.instalare && '["instalare-1","instalare-2","instalare-3","instalare-4"]' || '["actualizare","publicata","instalare-1","instalare-2","instalare-3","instalare-4"]') }}
+        proba: [actualizare, publicata, instalare-1, instalare-2, instalare-3, instalare-4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
       - uses: actions/download-artifact@v4
-        with: { name: RestoOcean-Casier-exe, path: nou, run-id: "${{ inputs.instalare || github.run_id }}", github-token: "${{ github.token }}" }
+        with: { name: RestoOcean-Casier-exe, path: nou, run-id: "${{ inputs.rulare || github.run_id }}", github-token: "${{ github.token }}" }
       - uses: actions/download-artifact@v4
         if: matrix.proba == 'actualizare'
-        with: { name: proba-casier, path: proba }
+        with: { name: proba-casier, path: proba, run-id: "${{ inputs.rulare || github.run_id }}", github-token: "${{ github.token }}" }
       - name: Casierul publicat acum
         if: matrix.proba != 'actualizare'
         shell: bash
@@ -78,7 +78,7 @@ jobs:
           esac
 
   android-apk:
-    if: ${{ !inputs.instalare }}
+    if: ${{ !inputs.rulare }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -146,16 +146,17 @@ jobs:
   # La rulare manuală: adună fișierele într-o versiune privată (draft), vizibilă doar colaboratorilor. Când e făcută publică, aplicațiile o găsesc singure:
   # Casierul ia programul de instalare (.exe), tableta fișierul .apk. Casierul în zip e pentru prima instalare.
   draft-release:
-    if: github.event_name == 'workflow_dispatch'
-    needs: [cashier-exe, casier-proba, android-apk]
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && !inputs.proba && needs.casier-proba.result == 'success' && (inputs.rulare || needs.android-apk.result == 'success') }}
+    needs: [casier-proba, android-apk]
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: store }
       - uses: actions/download-artifact@v4
-        with: { path: out, pattern: RestoOcean-* }
+        with: { path: out, pattern: RestoOcean-*, run-id: "${{ inputs.rulare || github.run_id }}", github-token: "${{ github.token }}" }
       - name: Casierul în zip și SHA256
         run: |
           mkdir pack
