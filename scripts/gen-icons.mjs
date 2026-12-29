@@ -1,106 +1,77 @@
-"""Generează iconițele aplicațiilor (Android mipmap pentru Bucătărie + .ico Windows pentru Casier). Rulează: python3 scripts/gen-icons.py
-Rezultatul se comite în apps/<app>/icons/ ; build-ul Android îl copiază cu scripts/apply-icons.mjs."""
-import os
-from PIL import Image, ImageDraw, ImageFilter
-S = 1024; K = 3  # supraeșantionare
-W = (255, 255, 255, 255); CUT = (0, 0, 0, 0)
+// Iconițele aplicațiilor, dintr-un singur desen SVG pe aplicație. Rulează: node scripts/gen-icons.mjs [dosar de probă]
+// Casier = bonul cu valuri, pe albastru; Bucătărie = boneta cu valuri, pe negru mat. Are nevoie de Playwright cu Chromium (npm i -g playwright).
+// Rezultatul se comite: apps/cashier/build (Windows), apps/kitchen/icons (Android, copiat la build de apply-icons.mjs), store/icons (magazin).
+import { createRequire } from 'node:module'; import { mkdirSync, writeFileSync } from 'node:fs'; import { execSync } from 'node:child_process'; import path from 'node:path';
+const need = createRequire(import.meta.url); let pw;
+try { pw = need('playwright'); } catch { pw = need(path.join(execSync('npm root -g').toString().trim(), 'playwright')); }
+const root = path.resolve(import.meta.dirname, '..'), trial = process.argv[2], S = 1024;
+const file = (...p) => { const f = trial ? path.join(trial, ...p) : path.join(root, ...p); mkdirSync(path.dirname(f), { recursive: true }); return f; };
 
-def glyph_cashier(d):
-    d.rounded_rectangle((372, 250, 652, 420), 36, fill=W)               # afișaj
-    d.rounded_rectangle((372, 270, 652, 330), 0, fill=CUT) if False else None
-    d.rounded_rectangle((300, 450, 724, 790), 56, fill=W)               # corp casă
-    d.rounded_rectangle((410, 292, 614, 378), 18, fill=CUT)             # ecran
-    for r in range(2):
-        for c in range(3): d.ellipse((380 + c * 100, 520 + r * 92, 436 + c * 100, 576 + r * 92), fill=CUT)
-    d.rounded_rectangle((380, 700, 644, 744), 22, fill=CUT)             # sertar
+// Valurile din sigla aplicației (lucide „waves”): centrate în (cx, cy), late de w, groase de sw
+const waves = (cx, cy, w, sw, rows = 3, gap = 6) => {
+  const k = w / 20, one = 'c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1';
+  return `<g fill="none" stroke="url(#sea)" stroke-width="${sw / k}" stroke-linecap="round" stroke-linejoin="round" transform="translate(${cx} ${cy}) scale(${k})">${Array.from({ length: rows }, (_, i) => `<path transform="translate(-12 ${-6 + (i - (rows - 1) / 2) * gap})" d="M2 6${one}"/>`).join('')}</g>`;
+};
+// Bonul: colțuri rotunde sus, marginea ruptă în valuri jos
+const bill = (x, r, top, bot, round, tooth) => {
+  const step = (r - x) / 6; let d = `M${x} ${top + round}a${round} ${round} 0 0 1 ${round} -${round}H${r - round}a${round} ${round} 0 0 1 ${round} ${round}V${bot}`;
+  for (let i = 0; i < 6; i++) d += `q${-step / 2} ${i % 2 ? -tooth : tooth} ${-step} 0`; return `<path d="${d}Z" fill="url(#white)"/>`;
+};
+const hat = (scale, cy) => `<path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z" transform="translate(512 ${cy}) scale(${scale}) translate(-12 -12)" fill="url(#white)"/>`;
 
-def glyph_kitchen(d):
-    for cx, cy, r in ((392, 430, 118), (512, 360, 134), (632, 430, 118)): d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=W)
-    d.rectangle((394, 430, 630, 650), fill=W)
-    d.rounded_rectangle((384, 690, 640, 780), 36, fill=W)               # bandă
+const ICONS = {
+  cashier: { name: 'casier', bg: ['blue', 'shine'], art: `<g filter="url(#shadow)">${bill(276, 748, 172, 816, 60, 58)}</g>${waves(512, 476, 318, 44)}`,
+    small: `${bill(222, 802, 110, 880, 84, 92)}${waves(512, 474, 400, 84, 2, 8.4)}` },
+  kitchen: { name: 'bucatarie', bg: ['ink', 'glow'], art: `<g filter="url(#shadow)">${hat(35, 516)}</g>${waves(512, 668, 282, 39, 2)}`,
+    small: `${hat(43, 516)}${waves(512, 690, 350, 84, 1)}` },
+};
+const DEFS = `<linearGradient id="white" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#E3F2FC"/></linearGradient>
+<linearGradient id="blue" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${S}" y2="${S}"><stop offset="0" stop-color="#4FC6FB"/><stop offset=".5" stop-color="#0C93DE"/><stop offset="1" stop-color="#04589B"/></linearGradient>
+<radialGradient id="shine" gradientUnits="userSpaceOnUse" cx="225" cy="102" r="870"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${S}" y2="${S}"><stop offset="0" stop-color="#2A2B31"/><stop offset=".55" stop-color="#121317"/><stop offset="1" stop-color="#08080A"/></linearGradient>
+<radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="512" cy="1085" r="737"><stop offset="0" stop-color="#0EA5E9" stop-opacity=".62"/><stop offset="1" stop-color="#0EA5E9" stop-opacity="0"/></radialGradient>
+<linearGradient id="sea" gradientUnits="userSpaceOnUse" x1="2" y1="0" x2="22" y2="0"><stop offset="0" stop-color="#22B4F5"/><stop offset="1" stop-color="#0369A8"/></linearGradient>
+<filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="24"/><feOffset dy="26"/><feComponentTransfer><feFuncA type="linear" slope=".34"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+const squircle = (() => { const n = 5, c = S / 2, p = []; for (let i = 0; i < 360; i++) { const t = i * Math.PI / 180, x = Math.cos(t), y = Math.sin(t); p.push(`${(c + c * Math.abs(x) ** (2 / n) * Math.sign(x)).toFixed(1)} ${(c + c * Math.abs(y) ** (2 / n) * Math.sign(y)).toFixed(1)}`); } return `<path d="M${p.join('L')}Z"/>`; })();
+const MASK = { app: squircle, round: `<circle cx="512" cy="512" r="512"/>` };
+// view = cât se vede în jurul desenului: 1 pentru iconița obișnuită, 1.5 pentru straturile Android, unde marginea se taie
+const svg = (app, { mask, bg = true, art = 'art', view = 1 } = {}) => {
+  const i = ICONS[app], o = (S * (1 - view)) / 2, z = S * view, inner = `${bg ? i.bg.map(f => `<rect x="${o}" y="${o}" width="${z}" height="${z}" fill="url(#${f})"/>`).join('') : ''}${art ? i[art] : ''}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${o} ${o} ${z} ${z}"><defs>${DEFS}${mask ? `<clipPath id="mask">${MASK[mask]}</clipPath>` : ''}</defs>${mask ? `<g clip-path="url(#mask)">${inner}</g>` : inner}</svg>`;
+};
 
-APPS = {
-  'cashier': (glyph_cashier, (0x5E, 0xEA, 0xD4), (0x0D, 0x94, 0x88)),   # turcoaz -> albastru petrol
-  'kitchen': (glyph_kitchen, (0xFF, 0xB0, 0x4A), (0xFF, 0x4D, 0x6D)),   # portocaliu -> coral
+const browser = await pw.chromium.launch(), page = await browser.newPage();
+const png = async (markup, size) => { await page.setViewportSize({ width: size, height: size }); await page.setContent(`<style>body{margin:0}svg{display:block;width:${size}px;height:${size}px}</style>${markup}`); return page.screenshot({ omitBackground: true }); };
+// fișierul .ico: câte o imagine PNG pentru fiecare mărime; sub 40 de pixeli, desenul simplificat
+const ico = async (app, sizes) => {
+  const list = []; for (const s of sizes) list.push([s, await png(svg(app, { mask: 'app', art: s < 40 ? 'small' : 'art' }), s)]);
+  const head = Buffer.alloc(6 + 16 * list.length); head.writeUInt16LE(1, 2); head.writeUInt16LE(list.length, 4); let at = head.length;
+  list.forEach(([s, d], i) => { const p = 6 + 16 * i; head[p] = head[p + 1] = s % 256; head.writeUInt16LE(1, p + 4); head.writeUInt16LE(32, p + 6); head.writeUInt32LE(d.length, p + 8); head.writeUInt32LE(at, p + 12); at += d.length; });
+  return Buffer.concat([head, ...list.map(x => x[1])]);
+};
+for (const [app, { name }] of Object.entries(ICONS)) {
+  writeFileSync(file('store/icons', `${name}.svg`), svg(app, { mask: 'app' }) + '\n');
+  for (const s of [512, 1024]) writeFileSync(file('store/icons', `${name}-${s}.png`), await png(svg(app, { mask: 'app' }), s));
+  writeFileSync(file('store/icons', `${name}-patrat-1024.png`), await png(svg(app), 1024));
 }
+writeFileSync(file('apps/cashier/build/icon.ico'), await ico('cashier', [16, 20, 24, 32, 40, 48, 64, 128, 256]));
+writeFileSync(file('apps/cashier/build/icon.png'), await png(svg('cashier', { mask: 'app' }), 512));
+const DENS = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 }, res = (dir, f) => file('apps/kitchen/icons/res', dir, f);
+for (const [d, k] of Object.entries(DENS)) {
+  writeFileSync(res(`mipmap-${d}`, 'ic_launcher.png'), await png(svg('kitchen', { mask: 'app' }), 48 * k)); writeFileSync(res(`mipmap-${d}`, 'ic_launcher_round.png'), await png(svg('kitchen', { mask: 'round' }), 48 * k));
+  writeFileSync(res(`mipmap-${d}`, 'ic_launcher_foreground.png'), await png(svg('kitchen', { bg: false, view: 1.5 }), 108 * k)); writeFileSync(res(`mipmap-${d}`, 'ic_launcher_background.png'), await png(svg('kitchen', { art: null, view: 1.5 }), 108 * k));
+}
+writeFileSync(res('drawable-xxhdpi', 'splash_icon.png'), await png(svg('kitchen', { bg: false, view: 1.5 }), 864)); // 288 dp, la pornirea aplicației
+writeFileSync(res('values', 'ic_launcher_background.xml'), '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#121317</color>\n</resources>\n');
+writeFileSync(file('apps/kitchen/icons/icon-1024.png'), await png(svg('kitchen', { mask: 'app' }), 1024));
 
-def grad(c1, c2):
-    g = Image.new('RGBA', (S, S)); px = g.load()
-    for y in range(S):
-        for x in range(S):
-            t = (x + y) / (2 * S - 2); px[x, y] = tuple(int(c1[i] + (c2[i] - c1[i]) * t) for i in range(3)) + (255,)
-    return g
-
-def glyph_layer(fn, scale):
-    big = Image.new('RGBA', (S * K, S * K), CUT); d = ImageDraw.Draw(big)
-    # desenăm la scară K, apoi scalăm glifa față de centru
-    tmp = Image.new('RGBA', (S, S), CUT)
-    fn_d = ImageDraw.Draw(tmp)
-    fn(fn_d)
-    tmp = tmp.resize((int(S * scale), int(S * scale)), Image.LANCZOS)
-    out = Image.new('RGBA', (S, S), CUT); o = (S - tmp.width) // 2; out.paste(tmp, (o, o)); return out
-
-def glyph_hi(fn, scale):
-    # desen la rezoluție mare pentru margini netede
-    big = Image.new('RGBA', (S * K, S * K), CUT); d = ImageDraw.Draw(big)
-    class Sc:  # proxy care înmulțește coordonatele cu K
-        def rounded_rectangle(s, b, r, **kw): d.rounded_rectangle(tuple(v * K for v in b), r * K, **kw)
-        def ellipse(s, b, **kw): d.ellipse(tuple(v * K for v in b), **kw)
-        def rectangle(s, b, **kw): d.rectangle(tuple(v * K for v in b), **kw)
-    fn(Sc()); g = big.resize((S, S), Image.LANCZOS)
-    if scale != 1:
-        n = int(S * scale); g = g.resize((n, n), Image.LANCZOS); o = Image.new('RGBA', (S, S), CUT); o.paste(g, ((S - n) // 2, (S - n) // 2)); g = o
-    return g
-
-def mask(kind):
-    m = Image.new('L', (S * K, S * K), 0); d = ImageDraw.Draw(m)
-    if kind == 'round': d.ellipse((0, 0, S * K - 1, S * K - 1), fill=255)
-    else:
-        import math
-        n = 5.0; c = S * K / 2; pts = []
-        for i in range(720):
-            t = 2 * math.pi * i / 720; ct, st = math.cos(t), math.sin(t)
-            pts.append((c + c * abs(ct) ** (2 / n) * (1 if ct >= 0 else -1), c + c * abs(st) ** (2 / n) * (1 if st >= 0 else -1)))
-        d.polygon(pts, fill=255)
-    return m.resize((S, S), Image.LANCZOS)
-
-from PIL import ImageChops
-def apple(bg, g):
-    out = bg.copy()
-    # luciu: elipsă luminoasă în partea de sus, estompată
-    gl = Image.new('RGBA', (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(gl)
-    d.ellipse((-S * 0.2, -S * 0.75, S * 1.2, S * 0.55), fill=(255, 255, 255, 70)); gl = gl.filter(ImageFilter.GaussianBlur(40)); out.alpha_composite(gl)
-    # umbră moale sub simbol
-    a = g.split()[3]; sh = Image.new('RGBA', (S, S), (0, 20, 60, 0)); sh.putalpha(a.point(lambda v: int(v * 0.38)))
-    sh = ImageChops.offset(sh, 0, 22).filter(ImageFilter.GaussianBlur(22)); out.alpha_composite(sh)
-    # simbol cu degrade alb -> alb-albăstrui fin
-    grad_w = Image.new('RGBA', (S, S)); px = grad_w.load()
-    for y in range(S):
-        t = y / S; c = (int(255 - 20 * t), int(255 - 14 * t), 255, 255)
-        for x in range(S): px[x, y] = c
-    grad_w.putalpha(a); out.alpha_composite(grad_w)
-    # margine interioară subtilă (rim light)
-    rim = Image.new('RGBA', (S, S), (0, 0, 0, 0)); ImageDraw.Draw(rim).rounded_rectangle((3, 3, S - 4, S - 4), 230, outline=(255, 255, 255, 60), width=6); out.alpha_composite(rim)
-    return out
-
-DENS = {'mdpi': (48, 108), 'hdpi': (72, 162), 'xhdpi': (96, 216), 'xxhdpi': (144, 324), 'xxxhdpi': (192, 432)}
-for app, (fn, c1, c2) in APPS.items():
-    base = f'apps/{app}/icons'; bg = grad(c1, c2); bgi = bg.copy(); bgi.alpha_composite(__import__('PIL.Image', fromlist=['x']).new('RGBA', (S, S), (0, 0, 0, 0)))
-    full = apple(bg, glyph_hi(fn, 1.08)); sq = full.copy(); sq.putalpha(mask('sq')); rd = full.copy(); rd.putalpha(mask('round'))
-    g0 = glyph_hi(fn, 0.82)  # în zona sigură a iconiței adaptive
-    a0 = g0.split()[3]; shd = Image.new('RGBA', (S, S), (0, 20, 60, 0)); shd.putalpha(a0.point(lambda v: int(v * 0.38)))
-    fg = ImageChops.offset(shd, 0, 18).filter(ImageFilter.GaussianBlur(18)); wh = Image.new('RGBA', (S, S), (250, 252, 255, 255)); wh.putalpha(a0); fg.alpha_composite(wh)
-    android = app != 'cashier'  # Casierul nu mai are APK (doar Windows): fără resurse Android
-    for dn, (leg, ad) in (DENS.items() if android else []):
-        p = f'{base}/res/mipmap-{dn}'; os.makedirs(p, exist_ok=True)
-        sq.resize((leg, leg), Image.LANCZOS).save(f'{p}/ic_launcher.png'); rd.resize((leg, leg), Image.LANCZOS).save(f'{p}/ic_launcher_round.png')
-        fg.resize((ad, ad), Image.LANCZOS).save(f'{p}/ic_launcher_foreground.png'); bgi.resize((ad, ad), Image.LANCZOS).save(f'{p}/ic_launcher_background.png')
-    if android:
-        os.makedirs(f'{base}/res/values', exist_ok=True)
-        open(f'{base}/res/values/ic_launcher_background.xml', 'w').write(f'<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#{c1[0]:02X}{c1[1]:02X}{c1[2]:02X}</color>\n</resources>\n')
-        sq.save(f'{base}/icon-1024.png')
-    if app == 'cashier':  # Casierul are versiune Windows (.exe)
-        os.makedirs(f'apps/{app}/build', exist_ok=True)
-        sq.save(f'apps/{app}/build/icon.ico', sizes=[(256, 256), (128, 128), (64, 64), (48, 48), (32, 32), (16, 16)])
-        sq.resize((512, 512), Image.LANCZOS).save(f'apps/{app}/build/icon.png')
-print('ok')
+if (trial) { // foaie de privit: mare, la mărimile adevărate și pe un ecran de tabletă, cu cele două forme Android
+  const u = b => `data:image/png;base64,${b.toString('base64')}`, cell = [];
+  for (const app of Object.keys(ICONS)) {
+    const big = u(await png(svg(app, { mask: 'app' }), 840)), row = []; for (const s of [128, 96, 64, 48, 40, 32, 24, 20, 16]) row.push([s, u(await png(svg(app, { mask: 'app', art: s < 40 ? 'small' : 'art' }), s))]);
+    const fg = u(await png(svg(app, { bg: false, view: 1.5 }), 432)), back = u(await png(svg(app, { art: null, view: 1.5 }), 432)), mask = r => `<span style="position:relative;display:inline-block;width:144px;height:144px;overflow:hidden;border-radius:${r}"><img src="${back}" style="position:absolute;inset:-36px;width:216px"><img src="${fg}" style="position:absolute;inset:-36px;width:216px"></span>`;
+    cell.push(`<div style="display:inline-flex;flex-direction:column;align-items:center;gap:22px;width:640px;padding:28px 0"><img src="${big}" width="420"><div style="display:flex;gap:20px;align-items:end">${row.map(([s, b]) => `<img src="${b}" width="${s}" height="${s}">`).join('')}</div><div style="display:flex;gap:16px;align-items:end">${row.filter(x => x[0] < 48).map(([s, b]) => `<img src="${b}" style="width:${s * 4}px;image-rendering:pixelated">`).join('')}</div><div style="display:flex;gap:24px">${mask('50%')}${mask('36%')}${mask('22%')}</div></div>`);
+  }
+  await page.setViewportSize({ width: 1280, height: 940 }); await page.setContent(`<body style="margin:0;background:linear-gradient(90deg,#0b0b0d 50%,#e9edf2 50%)">${cell.join('')}</body>`); await page.screenshot({ path: path.join(trial, 'foaie.png') });
+}
+await browser.close(); console.log('✔ iconițe generate');
