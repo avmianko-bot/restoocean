@@ -1,6 +1,6 @@
-import { DatabaseBackup, FileDown, FileUp, Undo2 } from 'lucide-react';
+import { Archive, DatabaseBackup, FileDown, FileUp, Undo2 } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { Icon, api, asCopy, Card, Confirm, downloadCopy, EmptyState, haptic, localCopy, makeCopy, restoreCopy, saveCopy, useI18n, useLive, useToast, type Copy, type CopyCount, type Device, type useCatalog } from '@ro/core';
+import { api, asCopy, Confirm, downloadCopy, EmptyState, haptic, localCopy, makeCopy, restoreCopy, saveCopy, useI18n, useLive, useToast, type Copy, type CopyCount, type Device, type useCatalog } from '@ro/core';
 type Cat = ReturnType<typeof useCatalog>;
 /** Ce se reface: o copie de pe server (conținutul se ia abia când apeși) sau una care e deja aici (de pe calculator ori dintr-un fișier). */
 interface Pick { at: string; count: CopyCount; load: () => Promise<Copy> }
@@ -22,20 +22,20 @@ export function Backups({ c, device }: { c: Cat; device: Device }) {
     try { const n = await restoreCopy(copy, c.cat, device); haptic.success(); toast(`${t('bk.restored')} ${count(n)}`, 'ok', { ms: 15000 }); setAsk(null); } catch (e) { console.warn('refacere', e); toast(t('bk.failed'), 'warn'); }
     c.refetch();
   }
-  const row = (key: string, p: Pick, note: string) => <Card key={key} className="flex flex-wrap items-center gap-x-4 gap-y-2 p-3"><DatabaseBackup size={22} strokeWidth={1.75} className="shrink-0 text-ocean-ink2" />
-    <span className="min-w-[11rem] flex-1"><b className="block">{when(p.at)} <span className="font-normal text-ocean-ink2">· {note}</span></b><span className="block text-sm text-ocean-ink2">{count(p.count)}</span></span>
-    <button className="btn-soft shrink-0" disabled={!ready} onClick={() => setAsk(p)}><Undo2 size={18} strokeWidth={1.9} /> {t('bk.restore')}</button></Card>;
+  const row = (key: string, p: Pick, note: string) => <div key={key} className="flex min-h-[3.75rem] flex-wrap items-center gap-x-4 gap-y-2 border-t border-line py-2">
+    <span className="min-w-[11rem] flex-1"><b className="block text-lg font-bold leading-tight">{when(p.at)} <span className="text-base font-medium text-ocean-ink2">· {note}</span></b><span className="block text-sm text-ocean-ink2">{count(p.count)}</span></span>
+    <button className="btn-soft shrink-0" disabled={!ready} onClick={() => setAsk(p)}><Undo2 size={18} strokeWidth={2.1} /> {t('bk.restore')}</button></div>;
   const rows = list.data ?? []; const onlyHere = mine && list.data && !rows.some(r => Math.abs(+new Date(r.created_at) - +new Date(mine.at)) < 60000);
   return <>
-    <div className="text-ocean-ink2">{t('bk.hint')}</div>
-    <div className="flex flex-wrap gap-2">
-      <button className="btn-primary" disabled={busy || !ready} onClick={make}><DatabaseBackup size={18} strokeWidth={1.75} /> {t('bk.now')}</button>
-      <button className="btn-ghost" disabled={!ready} onClick={() => downloadCopy(makeCopy(c.cat, 'hand'))}><FileDown size={18} strokeWidth={1.75} /> {t('bk.toFile')}</button>
-      <button className="btn-ghost" disabled={!ready} onClick={() => file.current?.click()}><FileUp size={18} strokeWidth={1.75} /> {t('bk.fromFile')}</button>
+    <div className="py-3.5 leading-snug text-ocean-ink2">{t('bk.hint')}</div>
+    <div className="flex flex-wrap gap-2 pb-4">
+      <button className="btn-primary" disabled={busy || !ready} onClick={make}><DatabaseBackup size={18} strokeWidth={2.1} /> {t('bk.now')}</button>
+      <button className="btn-soft" disabled={!ready} onClick={() => downloadCopy(makeCopy(c.cat, 'hand'))}><FileDown size={18} strokeWidth={2.1} /> {t('bk.toFile')}</button>
+      <button className="btn-soft" disabled={!ready} onClick={() => file.current?.click()}><FileUp size={18} strokeWidth={2.1} /> {t('bk.fromFile')}</button>
       <input ref={file} type="file" accept=".json,application/json" className="hidden" onChange={e => { open(e.target.files?.[0]); e.target.value = ''; }} /></div>
-    <div className="space-y-2">{onlyHere && row('local', { at: mine.at, count: mine.count, load: async () => mine }, t('bk.local'))}
+    <div>{onlyHere && row('local', { at: mine.at, count: mine.count, load: async () => mine }, t('bk.local'))}
       {rows.map(r => row(r.id, { at: r.created_at, count: r.count, load: () => api.copy(r.id) }, t(`bk.${r.why}`)))}</div>
-    {list.data && !rows.length && !onlyHere && <EmptyState icon={<Icon n="archive" size={38} />} title={t('bk.none')} hint={t('bk.noneHint')} />}
-    {ask && <Confirm title={t('bk.ask', { at: when(ask.at) })} text={t('bk.askText')} yes={t('bk.restore')} onClose={() => setAsk(null)} onYes={() => restore(ask)}><div className="rounded-xl p-3 font-semibold surface">{count(ask.count)}</div><div className="text-sm text-ocean-ink2">{t('bk.askCooks')}</div></Confirm>}
+    {list.data && !rows.length && !onlyHere && <EmptyState icon={<Archive size={34} strokeWidth={1.8} />} title={t('bk.none')} hint={t('bk.noneHint')} />}
+    {ask && <Confirm title={t('bk.ask', { at: when(ask.at) })} text={t('bk.askText')} yes={t('bk.restore')} onClose={() => setAsk(null)} onYes={() => restore(ask)}><div className="rounded-lg p-3 font-semibold surface">{count(ask.count)}</div><div className="text-sm text-ocean-ink2">{t('bk.askCooks')}</div></Confirm>}
   </>;
 }

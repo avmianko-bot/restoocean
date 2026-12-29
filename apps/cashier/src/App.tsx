@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ClipboardList, MonitorCog, Package, PlusCircle, Settings, Tag, TrendingUp } from 'lucide-react';
+import { ChefHat, CirclePlus, ClipboardList, History, Package, Settings, Tag, Utensils } from 'lucide-react';
 import { accounts, api, Confirm, I18nProvider, PairingScreen, ReconnectBox, SessionProvider, Shell, Splash, SkeletonCards, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useOutbox, useOutboxSender, useStockAlerts, useToast, SettingsScreen, UpdateBar, WhatsNew, updater, useAutoCopy, navIcon, sound, notifyOrder, useBackgroundService, type Conn, type NavItem, type SettingsCat } from '@ro/core';
 import { OrdersScreen, closedByHand } from './screens/OrdersScreen';
 import { NewOrderScreen } from './screens/NewOrderScreen';
@@ -14,7 +14,7 @@ import { version as APP_VERSION } from '../package.json';   // o singură sursă
 
 export default function App() {
   const s = useSettings();
-  return <I18nProvider lang={s.lang}><ThemeApplier /><ToastProvider corner="bottom"><SessionProvider appVersion={APP_VERSION}><Gate /></SessionProvider></ToastProvider></I18nProvider>;
+  return <I18nProvider lang={s.lang}><ThemeApplier /><ToastProvider corner="menu"><SessionProvider appVersion={APP_VERSION}><Gate /></SessionProvider></ToastProvider></I18nProvider>;
 }
 function Gate() {
   const { loading, error, device, reload } = useSession(); const { t } = useI18n();
@@ -46,14 +46,14 @@ function Main() {
   if ((c.loading || o.loading) && !c.data) return <Splash />;
   const active = (o.data?.orders.length ?? 0) + waiting.length;
   const nav: NavItem[] = [
-      { id: 'orders', icon: <ClipboardList {...navIcon} />, label: t('nav.orders'), badge: active, group: t('nav.grp.serve'), pin: true }, { id: 'new', icon: <PlusCircle {...navIcon} />, label: t('nav.newOrder'), group: t('nav.grp.serve'), pin: true },
+      { id: 'orders', icon: <ClipboardList {...navIcon} />, label: t('nav.orders'), badge: active, pin: true }, { id: 'new', icon: <CirclePlus {...navIcon} />, label: t('nav.newOrder'), pin: true },
       { id: 'stock', icon: <Package {...navIcon} />, label: t('nav.stock'), group: t('nav.grp.admin'), pin: true }, { id: 'labels', icon: <Tag {...navIcon} />, label: t('nav.labels'), group: t('nav.grp.admin') },
-      { id: 'stations', icon: <MonitorCog {...navIcon} />, label: t('nav.stations'), group: t('nav.grp.admin') }, { id: 'history', icon: <TrendingUp {...navIcon} />, label: t('nav.history'), group: t('nav.grp.admin') },
-      { id: 'settings', icon: <Settings {...navIcon} />, label: t('nav.settings'), group: t('nav.settings') }];
-  return <Shell title={c.cat.restaurant?.name ?? t('app.cashier')} onTitle={{ label: t('nav.rename'), run: () => go('settings', 'place') }} active={tab} onNav={go} conn={conn} offline={t('common.offline')} top={<><UpdateBar /><TabletBar c={c} /><WhatsNew kind="cashier" version={APP_VERSION} /></>}
-    nav={nav} arrangeable version={APP_VERSION} onLogout={() => setLeaving(true)}>
+      { id: 'stations', icon: <ChefHat {...navIcon} />, label: t('nav.stations'), group: t('nav.grp.admin') }, { id: 'history', icon: <History {...navIcon} />, label: t('nav.history'), group: t('nav.grp.admin') },
+      { id: 'settings', icon: <Settings {...navIcon} />, label: t('nav.settings'), group: t('nav.grp.app') }];
+  return <Shell mark={<Utensils size={19} strokeWidth={2.2} />} title={c.cat.restaurant?.name ?? t('app.cashier')} onTitle={{ label: t('nav.rename'), run: () => go('settings', 'place') }} active={tab} onNav={go} conn={conn} offline={t('common.offline')} top={<><UpdateBar /><TabletBar c={c} /><WhatsNew kind="cashier" version={APP_VERSION} /></>}
+    nav={nav} version={APP_VERSION} onLogout={() => setLeaving(true)}>
     {tab === 'orders' && !o.data && <SkeletonCards n={3} />}
-    {tab === 'orders' && o.data && <div className="space-y-3"><SetupGuide c={c} orders={o.data.orders} onGo={setTab} /><OrdersScreen c={c} data={o.data} /></div>}
+    {tab === 'orders' && o.data && <OrdersScreen c={c} data={o.data} guide={<SetupGuide c={c} orders={o.data.orders} onGo={setTab} />} />}
     {tab === 'new' && <NewOrderScreen c={c} data={o.data} onGo={setTab} />}
     {tab === 'stations' && <StationsScreen c={c} data={o.data} />}
     {tab === 'stock' && <StockScreen c={c} />}
@@ -61,6 +61,6 @@ function Main() {
     {tab === 'history' && <HistoryScreen c={c} />}
     {tab.startsWith('settings') && <SettingsScreen key={cat} kind="cashier" start={cat} barItems={nav} device={device!} appVersion={APP_VERSION} conn={conn} onLogout={() => setLeaving(true)} restaurant={c.cat.restaurant} backup={<Backups c={c} device={device!} />} />}
     {leaving && <Confirm title={t('out.askCashier', { name: c.cat.restaurant?.name ?? '' })} text={t('out.askCashierText')} yes={t('nav.logout')} onClose={() => setLeaving(false)} onYes={() => accounts.leave(device!).catch(e => toast(e.message, 'warn'))}>
-      {waiting.length > 0 && <div className="rounded-2xl p-3 font-medium banner-warn">{t('out.waiting', { n: waiting.length })}</div>}</Confirm>}
+      {waiting.length > 0 && <div className="banner-warn rounded-lg p-3 font-semibold">{t('out.waiting', { n: waiting.length })}</div>}</Confirm>}
   </Shell>;
 }

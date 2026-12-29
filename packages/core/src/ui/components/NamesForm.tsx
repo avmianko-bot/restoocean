@@ -44,13 +44,13 @@ export function NamesForm({ value, onChange, compact = false, autoFocus, onEnter
   };
   const shown = compact && !open ? order.slice(0, 1) : order;
   const others = order.slice(1);
-  return <div className="space-y-2">{shown.map(l => <label key={l} className="block"><span className="label flex items-center gap-1.5">{LANG_FLAGS[l]} {LANGS.find(x => x.id === l)!.label}
-      {auto.includes(l) && <span className="chip !px-1.5 !py-0 !text-[11px]">{t('menu.autoTag')}</span>}
+  return <div className="space-y-3">{shown.map(l => <label key={l} className="block"><span className="label flex items-center gap-1.5">{LANG_FLAGS[l]} {LANGS.find(x => x.id === l)!.label}
+      {auto.includes(l) && <span className="chip !px-1.5 !py-0 !text-xs">{t('menu.autoTag')}</span>}
       {busy.includes(l) && <span className="flex items-center gap-1 text-xs font-normal normal-case text-ocean-ink2"><Icon n="loader" size={13} className="animate-spin" /> {t('menu.translating')}</span>}</span>
     <div className="flex gap-2"><input className="input" autoFocus={autoFocus && l === lang} value={value[l] ?? ''} onBlur={() => blur(l)} onKeyDown={e => { if (e.key === 'Enter' && onEnter && !e.nativeEvent.isComposing) { e.preventDefault(); onEnter(); } }} onChange={e => edit(l, e.target.value)} />
-      <button type="button" className="btn-soft shrink-0" title={t('menu.autoTranslate')} aria-label={t('menu.autoTranslate')} disabled={busy.includes(l) || !sourceLang(value, lang, l)}
+      <button type="button" className="btn-soft shrink-0 !px-3.5" title={t('menu.autoTranslate')} aria-label={t('menu.autoTranslate')} disabled={busy.includes(l) || !sourceLang(value, lang, l)}
         onClick={() => { const from = sourceLang(valRef.current, lang, l); if (from) translate([l], from); }}><Icon n="sparkles" /></button></div></label>)}
-    {compact && <button type="button" className="flex min-h-[40px] w-full items-center justify-between rounded-2xl px-3.5 text-left text-sm font-semibold surface" onClick={() => setOpen(o => !o)} aria-expanded={open}>
-      <span className="flex items-center gap-2">{t('menu.translations')}{others.some(l => busy.includes(l)) && <Icon n="loader" size={14} className="animate-spin" />}{!open && others.every(l => value[l]?.trim()) && <span className="chip chip-ok !px-1.5 !py-0 !text-[11px]">{others.map(l => LANG_FLAGS[l]).join(' ')}</span>}</span>
+    {compact && <button type="button" className="flex min-h-[44px] w-full items-center justify-between rounded-lg px-3.5 text-left font-semibold surface" onClick={() => setOpen(o => !o)} aria-expanded={open}>
+      <span className="flex items-center gap-2">{t('menu.translations')}{others.some(l => busy.includes(l)) && <Icon n="loader" size={14} className="animate-spin" />}{!open && others.every(l => value[l]?.trim()) && <span className="chip !px-1.5 !py-0 !text-xs">{others.map(l => LANG_FLAGS[l]).join(' ')}</span>}</span>
       <ChevronDown size={16} strokeWidth={2} className={`transition-transform ${open ? 'rotate-180' : ''}`} /></button>}</div>;
 }

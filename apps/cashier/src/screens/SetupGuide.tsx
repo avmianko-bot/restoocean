@@ -1,4 +1,5 @@
-import { Icon, Card, Progress, settings, useI18n, useSettings, type Order, type useCatalog } from '@ro/core';
+import { Check, X } from 'lucide-react';
+import { Card, Progress, settings, useI18n, useSettings, type Order, type useCatalog } from '@ro/core';
 type Cat = ReturnType<typeof useCatalog>;
 /** Ghid la prima pornire: 4 pași spre prima comandă. Dispare singur când totul e făcut sau când e ascuns. */
 export function SetupGuide({ c, orders, onGo }: { c: Cat; orders: Order[]; onGo: (tab: string) => void }) {
@@ -13,14 +14,14 @@ export function SetupGuide({ c, orders, onGo }: { c: Cat; orders: Order[]; onGo:
   ];
   const done = steps.filter(x => x.done).length; if (done === steps.length) return null;
   const next = steps.find(x => !x.done)!;
-  return <Card className="card-in space-y-3 p-4">
-    <div className="flex items-start justify-between gap-2"><div><div className="h2">{t('guide.title')}</div><div className="text-sm text-ocean-ink2">{done} {t('order.of')} {steps.length} {t('guide.stepsDone')}</div></div>
-      <button className="btn-ghost !min-h-[36px] !px-2.5" aria-label={t('guide.hide')} title={t('guide.hide')} onClick={() => settings.set({ guideHidden: true })}><Icon n="x" /></button></div>
-    <Progress value={done} max={steps.length} />
-    <div className="space-y-1.5">{steps.map((x, i) => <div key={x.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl p-2 surface">
-      <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold ${x.done ? 'chip-ok' : x === next ? 'text-white' : 'chip'}`} style={x === next ? { background: 'linear-gradient(135deg, rgb(var(--ac0)), rgb(var(--ac2)))' } : undefined}>{x.done ? <Icon n="check" size={16} /> : i + 1}</span>
-      <span className={`min-w-[9rem] flex-1 font-semibold ${x.done ? 'text-ocean-ink2 line-through' : ''}`}>{x.label}</span>
-      {x === next && x.btn && <button className="btn-primary !min-h-[40px] !px-4 max-sm:w-full" onClick={() => onGo(x.id)}>{x.btn}</button>}
+  return <Card className="card-in shrink-0">
+    <div className="pn-head">{t('guide.title')}<small>{done} {t('order.of')} {steps.length} {t('guide.stepsDone')}</small>
+      <button className="ico-btn -mr-2 !h-9 !w-9" aria-label={t('guide.hide')} title={t('guide.hide')} onClick={() => settings.set({ guideHidden: true })}><X size={18} strokeWidth={2.2} /></button></div>
+    <div className="px-3.5 pt-3"><Progress value={done} max={steps.length} /></div>
+    <div className="px-3.5 pb-1.5 pt-1">{steps.map((x, i) => <div key={x.id} className="flex min-h-[3.25rem] flex-wrap items-center gap-x-3 gap-y-2 border-t border-line py-1.5 first:border-t-0">
+      <span className={`cook-no ${x === next ? '!bg-ocean-600 !text-white' : ''}`}>{x.done ? <Check size={17} strokeWidth={3} className="text-ocean-700" /> : i + 1}</span>
+      <span className={`min-w-[9rem] flex-1 text-lg font-semibold ${x.done ? 'text-off line-through' : x === next ? '' : 'text-ocean-ink2'}`}>{x.label}</span>
+      {x === next && x.btn && <button className="btn-primary !min-h-[40px] max-sm:w-full" onClick={() => onGo(x.id)}>{x.btn}</button>}
     </div>)}</div>
   </Card>;
 }

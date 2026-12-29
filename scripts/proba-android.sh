@@ -36,7 +36,7 @@ porneste() { adb shell am start -W -n $PKG/.MainActivity > /dev/null; sleep "$1"
 porneste 14; poza 1-prima-pornire; ascunse "la prima pornire barele Android sunt ascunse"
 # mesajul Android „ecran complet, trage de sus ca să ieși” apare o singură dată: îl trec ca citit și pornesc iar
 adb shell settings put secure immersive_mode_confirmations confirmed; adb shell am force-stop $PKG; porneste 10; poza 2-pornit; ascunse "la a doua pornire barele sunt ascunse"
-if [ "${WV%%.*}" -ge 80 ]; then scrie Conectare "aplicația a pornit: se vede ecranul de conectare"; else scrie "Android System WebView" "WebView $WV e prea vechi, iar tableta spune ce trebuie actualizat"; fi
+if [ "${WV%%.*}" -ge 84 ]; then scrie Conectare "aplicația a pornit: se vede ecranul de conectare"; else scrie "Android System WebView" "WebView $WV e prea vechi, iar tableta spune ce trebuie actualizat"; fi
 grep -E 'InsetsSource|mRequestedVisibleTypes|mPolicyVisibility=false' "$OUT/android-$API-ferestre.txt" | sed 's/^ *//' | sort -u | head -8
 W=$(adb shell dumpsys window displays | tr -d '\r' | grep -oE 'cur=[0-9]+x[0-9]+' | head -1 | cut -d= -f2); X=$(( ${W%x*} / 2 )); H=${W#*x}
 adb shell input swipe $X 1 $X $((H / 3)) 250; sleep 1; poza 3-tras-de-sus; margini 2-pornit 3-tras-de-sus schimbat "trase cu degetul de sus, barele apar peste aplicație"

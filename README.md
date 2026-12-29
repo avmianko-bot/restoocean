@@ -2,7 +2,7 @@
 
 Două aplicații: **Casier** (program Windows) și **Bucătărie** (tabletă / telefon Android).
 
-Monorepo: `packages/core` (domain, i18n ro/sk/zh-CN, services/supabase, tema Ocean Glass, Setări, conectare) +
+Monorepo: `packages/core` (domain, i18n ro/sk/zh-CN, services/supabase, tema și piesele comune ale ecranelor, Setări, conectare) +
 `apps/cashier` (Electron `.exe`, doar Windows, în fereastră nativă, fără Edge), `apps/kitchen` (APK Android).
 
 Backend-ul (tabele `ro_`, funcții, RLS, Realtime, bucket-uri `ro-media` și `ro-releases`) este deja aplicat în proiectul Supabase.
@@ -42,7 +42,7 @@ npm run apk:kitchen     # -> release/RestoOcean-Bucatarie.apk
 **Casierul nu are APK**: rulează doar ca program Windows (`RestoOcean-Casier-Setup-<versiune>.exe`, vezi secțiunea 3).
 Prima rulare adaugă platforma Android (`cap add android`). Pe tabletă: permite „Instalare din surse necunoscute”.
 Permisiunile din `AndroidManifest.xml` (camera pentru codul QR, instalarea actualizărilor), ecranul complet (`MainActivity.java`) și fondul ferestrei (`styles.xml`) le pune `scripts/patch-manifest.mjs`, după `cap add android`.
-Aplicația cere „Android System WebView” 80 sau mai nou (Magazin Play îl actualizează singur). Pe unul mai vechi arată `apps/kitchen/public/webview.html`, cu ce trebuie actualizat.
+Aplicația cere „Android System WebView” 84 sau mai nou (Magazin Play îl actualizează singur). Pe unul mai vechi arată `apps/kitchen/public/webview.html`, cu ce trebuie actualizat.
 Bucătărie: instalează `RestoOcean-Bucatarie.apk` pe 2, 3 sau mai multe tablete; fiecare se conectează separat, scanând un cod QR.
 
 ## 5. Prima pornire (conectare)
@@ -54,7 +54,7 @@ Nu există conturi cu nume și parolă: totul se conectează cu **cod QR** sau c
 5. În **Casier → Etichete**: scrii codul și numele a ceea ce se poate scoate sau adăuga, de exemplu `30` și „ceapă” (vezi secțiunea 7).
 6. Dacă un dispozitiv a fost conectat greșit (de ex. un cod de Casier scanat în Bucătărie), aplicația arată „Dispozitiv conectat greșit” cu butonul „Conectează din nou”.
 
-**Delogare** (jos în meniu):
+**Delogare** (la Casier jos în meniu, pe tabletă sus, în colț):
 - pe **tabletă** apare lista bucătarilor; o atingere pune alt bucătar, fără cod QR;
 - în **Casier** restaurantul rămâne în lista calculatorului, iar tu intri înapoi cu o apăsare sau adaugi alt restaurant („Restaurant nou” / „Am deja restaurant”).
 
@@ -81,7 +81,7 @@ APK-ul trebuie semnat mereu cu aceeași cheie (secretele `ANDROID_KEYSTORE_B64` 
 ## 7. Cum merg numărul comenzii (1–19), codurile și bucătarii
 **Comandă nouă** se completează doar din tastatură: **Nr. comandă ⏎**, apoi **Cod comandă ⏎ Cantitate ⏎** pentru fiecare produs. Când nu mai e nimic de adăugat, **⏎** pe codul gol duce la **Bucătar**, iar **⏎** acolo trimite toată comanda.
 - **Nr. comandă**: dacă nu scrii nimic, se folosește următorul număr liber. Dacă numărul e la o comandă încă în lucru, produsele se **adaugă** la ea; dacă e la una gata de servit, aceea se închide singură și numărul se refolosește.
-- **La pachet**: litera **O** (sau cifra **0**), scrisă singură la cod ori lipită de codul produsului (`12O`, `12O-30`). Merge și butonul de sub numărul comenzii. Comanda întreagă primește o margine roșie și banda „LA PACHET”, în Casier și pe tabletă. Un produs nu poate avea codul O sau 0.
+- **La pachet**: litera **O** (sau cifra **0**), scrisă singură la cod ori lipită de codul produsului (`12O`, `12O-30`). Merge și butonul „La pachet”, de lângă numărul comenzii. Comanda întreagă primește o margine roșie și banda „LA PACHET”, în Casier și pe tabletă. Un produs nu poate avea codul O sau 0.
 - **Cod comandă**: codul produsului. Același cod scris de două ori se adună. Produsele se pot adăuga și cu o atingere; creionul de pe produs deschide opțiunile (porții, etichete, mențiune).
 - **Variante**: litera de după cod adaugă alt produs pe același rând: `12E` = produsul 12 împreună cu produsul E. E trebuie să fie și el în listă, cu un cod format doar din litere.
 - **Etichete**: după codul produsului, minus și codul etichetei înseamnă „fără”, iar plus înseamnă „în plus”: `12-30` = produsul 12 „FĂRĂ CEAPĂ”, `12+30` = produsul 12 „+ CEAPĂ”. Merg mai multe odată (`12-30+31`). Un `-30` sau `+30` scris singur se pune pe ultimul produs din comandă. Bucătarul le vede lângă numele produsului, în limba lui: „fără” pe alb, „+” pe verde.
@@ -92,4 +92,4 @@ APK-ul trebuie semnat mereu cu aceeași cheie (secretele `ANDROID_KEYSTORE_B64` 
 
 **Bucătarii** se adaugă, se redenumesc și se șterg din **Casier → Bucătari** (în baza de date sunt rândurile din `ro_stations`). La ștergere alegi cine îi preia produsele și comenzile în lucru; ce a gătit rămâne în Istoric, iar tableta lui cere singură alt cod QR.
 Fiecare tabletă vede produsele în limba ei (ex. bucătarul în chineză, casierul în slovacă) din numele salvate la produs; limbile lipsă se traduc automat la salvare (serviciu online gratuit, doar numele pleacă pe internet; traducerea se poate corecta din creion).
-Numărul maxim al comenzilor (implicit 19) se schimbă în Casier → Bucătari → „Numere de comandă”. Fiecare bucătar primește doar produsele lui, cu același număr mare `#N`, plus starea celorlalți bucătari. La Casier fiecare bucătar are culoarea lui (se schimbă din „Editează”, pe fiecare calculator), iar comenzile gata de servit stau primele. Pe tabletă încap 6 comenzi pe ecran: scrisul se micșorează singur doar cât e nevoie. Câte comenzi se arată cel mult (3–9) se alege la fiecare bucătar, din „Editează”. Pentru și mai mult loc, „Strânge bara” lasă din meniu doar pictogramele, în ambele aplicații. Tableta merge pe orizontală și pe vertical, cu barele Android ascunse: ora e în meniu, iar barele apar dacă tragi cu degetul de sus în jos (se poate opri din Setări › Afișaj › „Ecran complet”). O comandă nouă are banda „COMANDĂ NOUĂ” și sună până este atinsă, iar sus stă totalul de gătit din fiecare produs. „Gata” scade stocul (din greșeală? se anulează 10 secunde din notificare, apoi din „Ultimele terminate”); când toți bucătarii sunt gata, Casierul vede „Gata de servit” și închide comanda cu „Servită”.
+Numărul maxim al comenzilor (implicit 19) se schimbă în Casier → Bucătari → „Numere de comandă”. Fiecare bucătar primește doar produsele lui, cu același număr mare `#N`, plus starea celorlalți bucătari. La Casier fiecare bucătar are culoarea lui (se schimbă din „Editează”, pe fiecare calculator), iar comenzile stau pe trei coloane: „Gata de servit”, „În lucru” și „Trimise la bucătărie”. Pe tabletă încap 6 comenzi pe ecran, în cartele egale: scrisul se micșorează singur doar la o comandă lungă, cât e nevoie. Câte comenzi se arată cel mult (3–9) se alege la fiecare bucătar, din „Editează”. La Casier, pentru și mai mult loc, „Strânge bara” lasă din meniu doar pictogramele. Tableta merge pe orizontală și pe vertical, cu barele Android ascunse: ora e sus, iar barele apar dacă tragi cu degetul de sus în jos (se poate opri din Setări › Afișaj › „Ecran complet”). O comandă nouă are banda „COMANDĂ NOUĂ” și sună până este atinsă, iar sus stă totalul de gătit din fiecare produs. „Gata” scade stocul (din greșeală? se anulează 10 secunde din notificare, apoi din „Ultimele terminate”); când toți bucătarii sunt gata, Casierul vede „Gata de servit” și închide comanda cu „Servită”.

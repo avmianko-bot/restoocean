@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, ChefHat, Monitor, Plus, Smartphone, Trash2, X } from 'lucide-react';
-import { Icon, api, Card, compareCode, Confirm, EmptyState, Field, Modal, QrCode, Toggle, digitsOnly, nextCookNumber, numberCooks, pick, settings, useI18n, useSettings, useToast, type Cook, type Device, type OrdersData, type Station, type useCatalog } from '@ro/core';
+import { Check, ChefHat, Monitor, Pencil, Plus, Tablet, Trash2, X } from 'lucide-react';
+import { api, Card, compareCode, Confirm, EmptyState, Field, Modal, QrCode, SetRow, Toggle, digitsOnly, nextCookNumber, numberCooks, pick, settings, useI18n, useSettings, useToast, type Cook, type Device, type OrdersData, type Station, type useCatalog } from '@ro/core';
 import { COOK_COLORS, useCookColor } from '../cookColors';
 type Cat = ReturnType<typeof useCatalog>;
 type Target = { role: 'kitchen'; station: Station } | { role: 'cashier' };
@@ -19,28 +19,25 @@ export function StationsScreen({ c, data }: { c: Cat; data?: OrdersData }) {
   const cooks = numberCooks(c.cat.stations); const color = useCookColor(); const stationOf = (id: string) => c.cat.stations.find(s => s.id === id)!;
   const tablets = (sid: string) => c.cat.devices.filter(d => d.station_id === sid && d.role === 'kitchen').sort((a, b) => +new Date(b.last_seen) - +new Date(a.last_seen));
   const when = (iso: string) => new Date(iso).toLocaleString('ro-RO', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
-  const addButton = <button className="btn-primary btn-lg" onClick={() => setAdd('new')}><Plus size={20} strokeWidth={1.9} /> {t('stn.addKitchen')}</button>;
-  return <div className="space-y-3">
-    <div className="h1">{t('nav.stations')}</div>
-      {!cooks.length ? <Card className="p-6"><EmptyState icon={<ChefHat size={38} strokeWidth={1.5} />} title={t('stn.noStations')} hint={t('stn.noStationsHint')}><div className="mt-3">{addButton}</div></EmptyState></Card>
-        : <>{addButton}
-          <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(min(100%,340px),1fr))' }}>{cooks.map(k => { const s = stationOf(k.id); const devs = tablets(k.id);
-            return <Card key={k.id} className="flex flex-col gap-3 p-4">
-              <div className="flex items-center gap-3"><span className="cook-no ck !h-11 !min-w-[2.75rem] !text-xl" style={color.style(k)} title={t('stn.numberNew', { n: k.n })}>{k.n}</span>
-                <div className="min-w-0 flex-1"><div className="h2 truncate">{k.name}</div><div className="text-sm text-ocean-ink2">{t('stn.dishes', { n: c.cat.menu.filter(m => m.active && m.station_id === k.id).length })}</div></div>
-                <button className="btn-soft !px-3" aria-label={t('common.edit')} title={t('common.edit')} onClick={() => setEdit(s)}><Icon n="edit" /></button></div>
-              <div className="flex-1 space-y-1.5">
-                {devs.map(d => { const on = isOn(d); return <div key={d.id} className="flex items-center gap-2 rounded-xl py-1 pl-3 pr-1 surface"><Smartphone size={18} strokeWidth={1.75} className="shrink-0 text-ocean-ink2" />
-                  <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{d.name ?? t('stn.tablet')} <span className="text-sm font-normal text-ocean-ink2">v{d.app_version ?? '?'}</span></span>{!on && <span className="block text-xs text-ocean-ink2">{t('stn.lastSeen', { at: when(d.last_seen) })}</span>}</span>
-                  <span className={`chip shrink-0 ${on ? 'chip-ok' : 'chip-warn'}`}>{on ? t('dev.online') : t('dev.offline')}</span>
-                  <button className="btn-ghost !min-h-[40px] shrink-0 !px-2.5" aria-label={t('stn.unlink')} title={t('stn.unlink')} onClick={() => setUnlink({ d, s })}><X size={18} strokeWidth={2} /></button></div>; })}
-                {!devs.length && <div className="text-sm text-ocean-ink2">{t('stn.noTablet')}</div>}</div>
-              <div className="flex gap-2"><button className={`${devs.length ? 'btn-ghost' : 'btn-primary'} min-w-0 flex-1 whitespace-nowrap !px-3`} onClick={() => setAdd({ role: 'kitchen', station: s })}><Smartphone size={18} strokeWidth={1.75} /> {t('stn.addTablet')}</button>
-                <button className="btn-danger !px-3" onClick={() => setDel(s)}><Trash2 size={18} strokeWidth={1.75} /> {t('common.delete')}</button></div></Card>; })}</div></>}
-      <Card className="space-y-2 p-4"><div className="h2">{t('stn.orderNumbers')}</div><div className="text-sm text-ocean-ink2">{t('stn.orderNumbersHint')}</div>
-        <div className="flex flex-wrap items-end gap-3"><Field label={t('con.maxNumber')}><input className="input !w-28" type="number" inputMode="numeric" min={1} max={99} value={max} onChange={e => setMax(Math.min(99, Math.max(1, +e.target.value || 1)))} /></Field>
-          <button className="btn-primary" disabled={max === c.cat.restaurant?.order_number_max} onClick={() => api.updateRestaurant({ order_number_max: max }).then(() => toast(t('common.save'), 'ok')).catch(e => toast(e.message, 'warn'))}>{t('common.save')}</button></div></Card>
-      <button className="btn-soft" onClick={() => setAdd({ role: 'cashier' })}><Monitor size={18} strokeWidth={1.75} /> {t('stn.addCashier')}</button>
+  const addButton = <button className="btn-primary" onClick={() => setAdd('new')}><Plus size={20} strokeWidth={2.4} /> {t('stn.addKitchen')}</button>;
+  return <div className="space-y-4">
+    <div className="head"><h1 className="h1 mr-auto">{t('nav.stations')}</h1>{cooks.length > 0 && addButton}</div>
+    {!cooks.length ? <Card><EmptyState icon={<ChefHat size={34} strokeWidth={1.8} />} title={t('stn.noStations')} hint={t('stn.noStationsHint')}><div className="mt-2">{addButton}</div></EmptyState></Card>
+      : <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(min(100%,330px),1fr))' }}>{cooks.map(k => { const s = stationOf(k.id); const devs = tablets(k.id);
+        return <Card key={k.id} className="order">
+          <div className="band"><div className="band-no ck" style={color.style(k)} title={t('stn.numberNew', { n: k.n })}>{k.n}</div><div className="min-w-0 flex-1 self-center py-2 pl-3.5"><div className="truncate text-xl font-extrabold leading-tight">{k.name}</div><div className="text-sm leading-tight text-ocean-ink2">{t('stn.dishes', { n: c.cat.menu.filter(m => m.active && m.station_id === k.id).length })}</div></div>
+            <button className="ico-btn mr-2 self-center hover:!bg-line2" aria-label={t('common.edit')} title={t('common.edit')} onClick={() => setEdit(s)}><Pencil size={18} strokeWidth={2.1} /></button></div>
+          <div className="flex-1">{devs.map(d => { const on = isOn(d); return <div key={d.id} className="flex min-h-[3.25rem] items-center gap-3 border-b border-line pl-3.5 pr-2"><Tablet size={20} strokeWidth={2} className="shrink-0 text-ocean-ink2" />
+              <span className="min-w-0 flex-1 leading-tight"><span className="block truncate font-bold">{d.name ?? t('stn.tablet')} <span className="text-sm font-medium text-ocean-ink2">{d.app_version ?? '?'}</span></span>{!on && <span className="block text-sm text-ocean-ink2">{t('stn.lastSeen', { at: when(d.last_seen) })}</span>}</span>
+              <span className="flex shrink-0 items-center gap-2 text-sm font-semibold"><span className={`dot ${on ? '' : 'dot-off'}`} />{on ? t('dev.online') : t('dev.offline')}</span>
+              <button className="ico-btn !h-9 !w-9" aria-label={t('stn.unlink')} title={t('stn.unlink')} onClick={() => setUnlink({ d, s })}><X size={18} strokeWidth={2.2} /></button></div>; })}
+            {!devs.length && <div className="flex min-h-[3.25rem] items-center border-b border-line px-3.5 text-ocean-ink2">{t('stn.noTablet')}</div>}</div>
+          <div className="flex gap-1.5 p-1.5"><button className={`${devs.length ? 'btn-ghost' : 'btn-primary'} min-w-0 flex-1 !px-3`} onClick={() => setAdd({ role: 'kitchen', station: s })}><Tablet size={18} strokeWidth={2.1} /> {t('stn.addTablet')}</button>
+            <button className="btn-danger w-11 shrink-0 !px-0" aria-label={`${t('common.delete')} ${k.name}`} title={t('common.delete')} onClick={() => setDel(s)}><Trash2 size={18} strokeWidth={2.1} /></button></div></Card>; })}</div>}
+    <Card className="px-4 md:px-5">
+      <SetRow label={t('stn.orderNumbers')} hint={t('stn.orderNumbersHint')}><div className="flex items-center gap-2"><input className="input !w-[5.5rem] text-center !text-xl !font-extrabold" type="number" inputMode="numeric" aria-label={t('con.maxNumber')} title={t('con.maxNumber')} min={1} max={99} value={max} onChange={e => setMax(Math.min(99, Math.max(1, +e.target.value || 1)))} />
+        <button className="btn-primary" disabled={max === c.cat.restaurant?.order_number_max} onClick={() => api.updateRestaurant({ order_number_max: max }).then(() => toast(t('common.save'), 'ok')).catch(e => toast(e.message, 'warn'))}>{t('common.save')}</button></div></SetRow>
+      <SetRow label={t('stn.addCashier')} hint={t('stn.scanHintCashier')}><button className="btn-soft" onClick={() => setAdd({ role: 'cashier' })}><Monitor size={18} strokeWidth={2.1} /> {t('stn.cashierCode')}</button></SetRow></Card>
     {add && <AddCook c={c} cooks={cooks} initial={add === 'new' ? undefined : add} onClose={() => setAdd(null)} />}
     {edit && <EditCook c={c} s={edit} cooks={cooks} onClose={() => setEdit(null)} />}
     {del && <DeleteCook c={c} s={del} others={cooks.filter(k => k.id !== del.id)} data={data} onClose={() => setDel(null)} />}
@@ -73,14 +70,14 @@ function AddCook({ c, cooks, initial, onClose }: { c: Cat; cooks: Cook[]; initia
   useEffect(() => { if (!connected) return; const id = setTimeout(onClose, 3500); return () => clearTimeout(id); }, [connected]); // eslint-disable-line
   const title = target ? (target.role === 'kitchen' ? target.station.name : t('stn.addCashier')) : t('stn.newStation');
   return <Modal title={title} onClose={onClose} footer={!target ? <button className="btn-primary btn-lg w-full" disabled={busy || !name.trim()} onClick={create}>{t('stn.createShow')}</button> : undefined}>
-    {!target ? <div className="space-y-2">
-      <Field label={t('stn.stationName')}><input ref={input} className="input !text-lg font-semibold" autoFocus value={name} onChange={e => setName(e.target.value)} onKeyDown={e => e.key === 'Enter' && create()} /></Field>
-      <div className="flex items-center gap-2 text-sm text-ocean-ink2"><span className="cook-no">{nextCookNumber(cooks, name)}</span>{t('stn.numberNew', { n: nextCookNumber(cooks, name) })}</div></div>
+    {!target ? <div className="space-y-3">
+      <Field label={t('stn.stationName')}><input ref={input} className="input !min-h-[52px] !text-xl !font-bold" autoFocus value={name} onChange={e => setName(e.target.value)} onKeyDown={e => e.key === 'Enter' && create()} /></Field>
+      <div className="flex items-center gap-2.5 text-ocean-ink2"><span className="cook-no">{nextCookNumber(cooks, name)}</span>{t('stn.numberNew', { n: nextCookNumber(cooks, name) })}</div></div>
     : !code ? <div className="py-8 text-center text-ocean-ink2">…</div>
-    : connected ? <div className="flex flex-col items-center gap-3 py-6 text-center"><div className="flex h-20 w-20 items-center justify-center rounded-full chip-ok"><Check size={44} strokeWidth={2.2} /></div><div className="h2">{t('stn.connected')}</div>
+    : connected ? <div className="flex flex-col items-center gap-3 py-6 text-center"><div className="empty-ico chip-ok"><Check size={36} strokeWidth={2.6} /></div><div className="h2">{t('stn.connected')}</div>
         <button className="btn-primary btn-lg" onClick={onClose}>{t('stn.done')}</button></div>
-    : <div className="flex flex-col items-center gap-3 text-center"><QrCode value={code} size={260} /><div className="font-mono text-2xl font-bold tracking-widest">{code}</div>
-        <div className="text-ocean-ink2">{target.role === 'cashier' ? t('stn.scanHintCashier') : t('stn.scanHint', { name: target.station.name })}</div>
+    : <div className="flex flex-col items-center gap-3 text-center"><QrCode value={code} size={260} /><div className="text-2xl font-extrabold tracking-[.14em]">{code}</div>
+        <div className="max-w-md leading-snug text-ocean-ink2">{target.role === 'cashier' ? t('stn.scanHintCashier') : t('stn.scanHint', { name: target.station.name })}</div>
         <div className="text-sm text-ocean-ink2">{t('pair.expires')}{target.role === 'kitchen' && ` · ${t('stn.later')}`}</div></div>}
   </Modal>;
 }
@@ -96,14 +93,14 @@ function EditCook({ c, s, cooks, onClose }: { c: Cat; s: Station; cooks: Cook[];
     catch (e: any) { toast(e.message, 'warn'); } finally { setBusy(false); }
   }
   return <Modal title={s.name} onClose={onClose} wide footer={<div className="flex justify-end gap-2"><button className="btn-ghost" onClick={onClose}>{t('common.back')}</button><button className="btn-primary" disabled={busy || !name.trim()} onClick={save}>{t('common.save')}</button></div>}><div className="space-y-4">
-    <div className="flex flex-wrap gap-3"><div className="w-44"><Field label={t('stn.number')}><input className="input text-center !text-xl font-extrabold" inputMode="numeric" value={num} onChange={e => setNum(digitsOnly(e.target.value, 2))} /></Field></div>
+    <div className="flex flex-wrap gap-3"><div className="w-44"><Field label={t('stn.number')}><input className="input text-center !text-xl !font-extrabold" inputMode="numeric" value={num} onChange={e => setNum(digitsOnly(e.target.value, 2))} /></Field></div>
       <div className="min-w-[14rem] flex-1"><Field label={t('common.name')}><input className="input" value={name} onChange={e => setName(e.target.value)} onKeyDown={e => e.key === 'Enter' && save()} /></Field></div></div>
     <div className="!mt-1.5 text-sm text-ocean-ink2">{other ? <b className="text-warnc">{t('stn.numberSwap', { n, name: other.name })}</b> : t('stn.numberHint')}</div>
     <div><span className="label">{t('stn.color')}</span><div className="flex flex-wrap items-center gap-2.5">{COOK_COLORS.map((x, i) => <button key={x} type="button" className={`swatch ${now === i ? 'swatch-on' : ''}`} style={{ background: `rgb(${x})` }} aria-label={`${t('stn.color')} ${i + 1}`} aria-pressed={now === i} onClick={() => settings.set({ cookColors: { ...cookColors, [s.id]: i } })}>{now === i && <Check size={18} strokeWidth={3} />}</button>)}
       <span className="text-sm text-ocean-ink2">{t('stn.colorHint')}</span></div></div>
     <Field label={`${t('con.maxVisible')}: ${max}`}><input type="range" min={3} max={9} value={max} onChange={e => setMax(+e.target.value)} className="w-full" /></Field>
-    <div><div className="label">{t('stn.dishesFor')}</div><div className="mb-1 text-sm text-ocean-ink2">{t('stn.dishesHint')}</div>
-      <div className="max-h-64 overflow-auto">{c.cat.menu.filter(m => m.active).sort(compareCode).map(m => <Toggle key={m.id} checked={m.station_id === s.id} label={`${m.code ?? '?'} · ${pick(m.names, lang)}`} onChange={v => api.setMenuStation([m.id], v ? s.id : null).catch(e => toast(e.message, 'warn'))} />)}</div></div></div></Modal>;
+    <div><div className="label">{t('stn.dishesFor')}</div><div className="mb-2 text-sm text-ocean-ink2">{t('stn.dishesHint')}</div>
+      <div className="max-h-72 overflow-auto rounded-lg px-3.5 surface">{c.cat.menu.filter(m => m.active).sort(compareCode).map(m => <Toggle key={m.id} checked={m.station_id === s.id} label={`${m.code ?? '?'} · ${pick(m.names, lang)}`} onChange={v => api.setMenuStation([m.id], v ? s.id : null).catch(e => toast(e.message, 'warn'))} />)}</div></div></div></Modal>;
 }
 
 /** Ștergerea unui bucătar: spune ce se întâmplă și cui îi rămân preparatele și comenzile în lucru. */
@@ -116,7 +113,7 @@ function DeleteCook({ c, s, others, data, onClose }: { c: Cat; s: Station; other
     catch (e: any) { toast(/foreign key/i.test(e.message) ? t('stn.deleteFail') : e.message, 'warn'); }
   }
   return <Confirm danger disabled={blocked} title={t('stn.deleteAsk', { name: s.name })} text={t('stn.deleteText')} yes={t('stn.deleteYes')} onYes={run} onClose={onClose}>
-    {blocked ? <div className="rounded-2xl p-3 font-medium banner-warn">{t('stn.deleteBusy')}</div>
+    {blocked ? <div className="banner-warn rounded-lg p-3 font-semibold">{t('stn.deleteBusy')}</div>
       : others.length ? (dishes > 0 || working) && <div><div className="label">{t('stn.deleteTo')}</div><div className="flex flex-wrap gap-1.5">{others.map(k => <button key={k.id} className={`cook-chip ck ${to === k.id ? 'cook-chip-on' : ''}`} style={color.style(k)} aria-pressed={to === k.id} onClick={() => setTo(k.id)}><span className="cook-no">{k.n}</span>{k.name}</button>)}</div></div>
       : dishes > 0 && <div className="text-ocean-ink2">{t('stn.deleteLast')}</div>}
   </Confirm>;

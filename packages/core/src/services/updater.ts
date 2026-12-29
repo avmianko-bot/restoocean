@@ -37,7 +37,7 @@ export const updater = {
   async check() {
     if (!me || state.step === 'checking' || state.step === 'loading') return; const was = state.step; set({ step: 'checking' });
     try {
-      const r = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { cache: 'no-store', signal: AbortSignal.timeout(15000) });
+      const r = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { cache: 'no-store', signal: AbortSignal.timeout?.(15000) });
       if (r.status === 404) return set({ step: was, failed: null, checked: true, latest: null, file: null });   // nicio versiune publică
       if (!r.ok) throw new Error(String(r.status));
       const j = await r.json(); const version = /^v?(\d+\.\d+\.\d+)/.exec(j.tag_name)?.[1] ?? null;

@@ -1,5 +1,22 @@
 # Istoric versiuni
 
+## 3.0.0 (2026-12-29) – aspect nou în ambele aplicații: cartele egale, fond închis
+- **Baza comună** (`packages/core/src/ui/theme/ocean.css`): suprafețe plate, fără sticlă, umbre și valuri; tot ce se vede stă pe aceleași linii și are aceleași înălțimi. Scrisul e Sofia Sans, îngust (în `theme/fonts`, licența OFL), ca numele lungi să încapă pe un rând. O culoare are un singur înțeles: albastru (sau culoarea aleasă) = nouă ori gata de servit, roșu = la pachet, galben = întârzie, verde = se pune în plus. Scrisul gri are contrast de cel puțin 7 la 1 pe ambele teme.
+- **Banda unei comenzi** e aceeași pe tabletă, la Casier și pe comanda care se scrie (`OrderBand`): numărul în pătratul lui, ce e special la ea și minutele. O comandă nouă la pachet are banda roșie și numărul în culoarea aplicației, până e atinsă.
+- **Bucătărie**:
+  - Meniul stă sus, pe un singur rând, cu ora mare; pe un ecran îngust (sub 700 px) butoanele sunt jos.
+  - Comenzile sunt cartele egale: 6 umplu exact ecranul (3 pe rând, pe vertical 2), fiecare cu cinci rânduri la aceeași înălțime, bifă mare și „Gata toate” cât lățimea cartelei. Mărimile cresc odată cu ecranul; doar o comandă cu mai multe produse sau etichete își micșorează scrisul (`useCards`).
+  - Notificările stau pe rândul „Total de gătit” și nu acoperă comenzile, meniul sau „Ultimele terminate”.
+  - Cere „Android System WebView” 84 sau mai nou (înainte 80); pe unul mai vechi spune ce trebuie actualizat.
+- **Casier**:
+  - „Comenzi”: trei coloane, „Gata de servit”, „În lucru” și „Trimise la bucătărie”, cu filtre pentru cele la pachet și cele întârziate. Când nu e nimic în lucru sau cele trimise nu mai încap pe o coloană, ele stau pe două. Scrisul se micșorează puțin doar dacă ajută să încapă toate.
+  - „Comandă nouă”: casetele, produsele cu etichetele lor și comanda stau alături. Produsele își aleg singure numărul de coloane, ca să se vadă toate fără derulare. Etichetele au butoanele „− fără” și „+ cu”.
+  - „Îl am din nou” apare de cum scrii codul unui produs oprit, nu abia după Enter.
+  - Produsele, istoricul și setările sunt tabele cu rânduri egale. Notificările încap în meniul lateral.
+  - Ecranele se potrivesc după locul pe care îl au (container queries), de la 900×600 la monitor mare, și cu „Mărime text” la 130%.
+- **Iconițe noi**, plate: tacâmurile (Casier) și boneta (Bucătărie), albe pe albastru (`scripts/gen-icons.mjs`).
+- Bază de date: nicio schimbare.
+
 ## 2.2.0 (2026-12-29) – banda „COMANDĂ NOUĂ”, ecran complet, o culoare pentru fiecare bucătar, liste mai strânse
 - **Bucătărie**:
   - Comanda nouă are sus banda „COMANDĂ NOUĂ”, în culoarea butoanelor, până o atinge bucătarul; dacă o văzuse deja și a primit un produs, scrie „PRODUS ADĂUGAT”. La una la pachet, cele două benzi stau pe același rând, ca să încapă în continuare 6 comenzi cu câte 5 produse.

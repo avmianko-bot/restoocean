@@ -30,4 +30,4 @@ export { PinGate } from './ui/screens/PinGate';
 export { SalesScreen } from './ui/screens/SalesScreen';
 export { Icon, type IconName } from './ui/components/Icon';
 export * from './changelog';
-export { useFullScreen, useIsPhone, usePortrait } from './services/device';
+export { useFullScreen, useIsNarrow, useIsPhone, usePortrait } from './services/device';

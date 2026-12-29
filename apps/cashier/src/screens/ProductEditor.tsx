@@ -1,6 +1,6 @@
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { Icon, api, cleanCode, Confirm, Field, Modal, NamesForm, NO_OWN_TIME, ownTime, pick, updateNames, useI18n, useToast, type Cook, type MenuItem, type Names, type useCatalog } from '@ro/core';
+import { api, cleanCode, Confirm, Field, Modal, NamesForm, NO_OWN_TIME, ownTime, pick, updateNames, useI18n, useToast, type Cook, type MenuItem, type Names, type useCatalog } from '@ro/core';
 import { useCookColor } from '../cookColors';
 type Cat = ReturnType<typeof useCatalog>;
 
@@ -24,17 +24,17 @@ export function ProductEditor({ c, m, cooks, focusQty, onClose }: { c: Cat; m: M
     } catch (e: any) { toast(/duplicate key/i.test(e.message) ? t('menu.codeTaken', { code, name: '…' }) : e.message, 'warn'); } finally { setBusy(false); }
   }
   const enter = (e: React.KeyboardEvent) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); save(); } };
-  return <><Modal title={pick(m.names, lang)} onClose={onClose} footer={<div className="flex flex-wrap items-center justify-between gap-2"><button className="btn-danger" onClick={() => setDel(true)}><Icon n="trash" /> {t('common.delete')}</button>
+  return <><Modal title={pick(m.names, lang)} onClose={onClose} footer={<div className="flex flex-wrap items-center justify-between gap-2"><button className="btn-danger" onClick={() => setDel(true)}><Trash2 size={18} strokeWidth={2.1} /> {t('common.delete')}</button>
       <div className="flex flex-wrap gap-2"><button className="btn-ghost" onClick={onClose}>{t('common.back')}</button><button className="btn-primary" disabled={busy || !!problem} onClick={save}>{t('common.save')}</button></div></div>}>
     <div className="space-y-5">
       <div className="flex flex-wrap items-end gap-3" onKeyDown={enter}>
-        <div className="w-32"><Field label={t('prod.code')}><input className={`input text-center !text-2xl font-extrabold ${badCode ? 'entry-bad' : ''}`} autoComplete="off" spellCheck={false} aria-invalid={!!badCode} value={code} onChange={e => setCode(cleanCode(e.target.value))} /></Field></div>
-        <div className="w-40"><Field label={t('prod.qty')}><input className="input text-center !text-2xl font-extrabold" inputMode="numeric" placeholder="—" autoFocus={focusQty} value={qty} onChange={e => setQty(e.target.value.replace(/\D/g, '').slice(0, 5))} /></Field></div>
-        <div className="min-w-[8rem] flex-1 pb-3 text-sm text-ocean-ink2">{problem ? <span className="font-semibold text-bad" role="alert">{problem}</span> : t('prod.qtyHint')}</div></div>
+        <div className="w-32"><Field label={t('prod.code')}><input className={`input !min-h-[52px] text-center !text-2xl !font-extrabold ${badCode ? 'entry-bad' : ''}`} autoComplete="off" spellCheck={false} aria-invalid={!!badCode} value={code} onChange={e => setCode(cleanCode(e.target.value))} /></Field></div>
+        <div className="w-40"><Field label={t('prod.qty')}><input className="input !min-h-[52px] text-center !text-2xl !font-extrabold" inputMode="numeric" placeholder="—" autoFocus={focusQty} value={qty} onChange={e => setQty(e.target.value.replace(/\D/g, '').slice(0, 5))} /></Field></div>
+        <div className="flex min-h-[52px] min-w-[8rem] flex-1 items-center leading-snug text-ocean-ink2">{problem ? <span className="font-semibold text-bad" role="alert">{problem}</span> : t('prod.qtyHint')}</div></div>
       <NamesForm compact value={names} onChange={setNames} onEnter={save} />
       {cooks.length > 1 && <div><div className="label">{t('menu.target')}</div><div className="flex flex-wrap gap-1.5">{cooks.map(k => <button key={k.id} className={`cook-chip ck ${cook === k.id ? 'cook-chip-on' : ''}`} style={color.style(k)} aria-pressed={cook === k.id} onClick={() => setCook(k.id)}><span className="cook-no">{k.n}</span><span className="min-w-0 truncate">{k.name}</span></button>)}</div></div>}
-      <div><button className="flex min-h-[44px] w-full items-center justify-between rounded-2xl px-3.5 text-left font-semibold surface" onClick={() => setMore(o => !o)} aria-expanded={more}>{t('menu.moreOptions')}<ChevronDown size={18} strokeWidth={2} className={`transition-transform ${more ? 'rotate-180' : ''}`} /></button>
-        {more && <div className="card-in mt-3 space-y-4">
+      <div><button className="flex min-h-[44px] w-full items-center justify-between rounded-lg px-3.5 text-left font-semibold surface" onClick={() => setMore(o => !o)} aria-expanded={more}>{t('menu.moreOptions')}<ChevronDown size={18} strokeWidth={2} className={`transition-transform ${more ? 'rotate-180' : ''}`} /></button>
+        {more && <div className="card-in mt-4 space-y-4">
           {c.cat.categories.length > 0 && <Field label={t('menu.category')}><select className="input" value={category ?? ''} onChange={e => setCategory(e.target.value || null)}><option value="">—</option>{c.cat.categories.map(k => <option key={k.id} value={k.id}>{pick(k.names, lang)}</option>)}</select></Field>}
           <div className="flex flex-wrap gap-3"><div className="min-w-[10rem] flex-1"><Field label={t('menu.prep')}><input className="input" type="number" min={1} placeholder={String(c.cat.restaurant?.late_minutes ?? 20)} value={mins || ''} onChange={e => setMins(Math.max(0, Math.round(+e.target.value || 0)))} /></Field></div>
             <div className="min-w-[10rem] flex-1"><Field label={t('prod.warnAt')}><input className="input" type="number" min={0} value={low} onChange={e => setLow(Math.max(0, Math.round(+e.target.value || 0)))} /></Field></div></div></div>}</div>

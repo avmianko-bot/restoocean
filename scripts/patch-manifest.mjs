@@ -65,7 +65,7 @@ const styles = readFileSync(st, 'utf8');
 if (!styles.includes('android:windowBackground')) {
   const noBar = /(<style name="AppTheme\.NoActionBar"[^>]*>\n)/;
   if (!noBar.test(styles)) throw new Error('styles.xml nu mai arată ca înainte: fondul ferestrei nu se poate schimba');
-  writeFileSync(st, styles.replace(noBar, '$1        <item name="android:windowBackground">#060607</item>\n'));
+  writeFileSync(st, styles.replace(noBar, '$1        <item name="android:windowBackground">#0C0E11</item>\n'));
 }
 
 // Versiunea aplicației (din package.json) -> versionName/versionCode (ex. 1.1.0 -> 10100), ca magazinul și actualizările să o recunoască.
