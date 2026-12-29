@@ -40,6 +40,7 @@ ipcMain.handle('start:show', e => { ours(e); show(); });
 ipcMain.handle('start:set', (e, p) => {
   ours(e); if (typeof p.startup === 'boolean') startWithWindows(p.startup);
   if (typeof p.tray === 'boolean') opt.tray = p.tray; if (p.texts) for (const k of Object.keys(opt.texts)) if (typeof p.texts[k] === 'string') opt.texts[k] = p.texts[k].slice(0, 200);
-  menu(); save(); return state();
+  try { menu(); } catch (x) { opt.tray = false; throw x; } finally { save(); }
+  return state();
 });
 module.exports = { attach, show };
