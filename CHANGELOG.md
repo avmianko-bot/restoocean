@@ -1,5 +1,19 @@
 # Istoric versiuni
 
+## 3.3.0 (2026-12-29) – anunțuri care nu se pierd, comenzi terminate care se închid singure
+- **Casier › „Gata de servit”** (`ReadyNotice.tsx`, `useReady.ts`): un singur anunț cu toate comenzile abia terminate, cu „Servită” la fiecare. Stă în meniul din stânga, la locul lui, pe orice ecran al programului. Sună din 6 în 6 secunde până apeși pe el ori, cu fereastra ascunsă, pe notificarea Windows (Setări › Sunete). O comandă servită sau luată înapoi de bucătar pleacă singură din anunț. La pornire se anunță doar ce s-a terminat de curând, nu și ce a rămas de aseară.
+- **Casier › „Servită”**: zece secunde se poate anula. Dacă între timp numărul l-a primit altă comandă, spune asta și nu strică nimic.
+- **Casier › Comenzi**:
+  - Minutele unei comenzi terminate se numără de când a fost gata toată („gata la 13:44”), iar prima stă cea care așteaptă de cel mai mult timp.
+  - Comenzile terminate se închid singure după 30 de minute, și cele rămase de ieri, la pornire. Timpul se alege sau se oprește în Setări › Comenzi, pe fiecare calculator. Înainte de închidere, Casierul întreabă serverul dacă e tot gata (`api.closeReady`). Una adusă înapoi cu „Anulează” rămâne.
+  - În meniu, sub „Comenzi”, scrie câte sunt gata; numărul mare rămâne totalul.
+- **Casier › Comandă nouă**: cu un singur bucătar nu mai există caseta „Bucătar”, iar Enter pe codul gol trimite. Caseta apare singură de la al doilea bucătar. Un Enter în plus, imediat după trimitere, nu trece la comanda următoare.
+- **Casier, dimineața** (`BackBar.tsx`): produsele oprite cu „S-a terminat” înainte de ora 4 apar într-o bară, cu „Da, pe toate”, câte o apăsare pe fiecare sau „Încă nu” (întreabă iar a doua zi).
+- **Bucătărie › Comenzi** (`useGone.ts`): o comandă anulată la Casier rămâne pe locul ei, tăiată, până la „Am înțeles”, și sună o dată. Dacă în locul ei vine alta cu același număr („Corectează”), pe cea nouă scrie „Comandă corectată”. Una închisă cu „E deja servită” pleacă fără anunț.
+- **Bucătărie › Produse & stoc**: două coloane, pe orizontală și pe vertical; pe telefon rămâne una.
+- Minutele se socotesc după ceasul serverului, citit din răspunsurile lui (`services/clock.ts`): un calculator cu ora greșită nu mai arată întârzieri false și nu închide comenzi prea devreme.
+- Bază de date: nicio schimbare.
+
 ## 3.2.0 (2026-12-29) – Casierul vede pe loc ce termină bucătarul, comenzile în două părți
 - **Reparat: vestile pe loc (Realtime), în ambele aplicații** (`services/supabase/realtime.ts`):
   - La pornire, canalul de comenzi se deschidea înainte ca aplicația să-și citească din memorie cheia de acces. Serverul îl primea ca pe al unui străin și nu îi trimitea nimic până la prima reînnoire a cheii, cel mult o oră. De aceea Casierul nu afla ce bifează bucătarul. Acum cheia se citește întâi.

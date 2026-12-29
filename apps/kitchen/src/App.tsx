@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { BellRing, ChefHat, ClipboardList, History, Package, Settings } from 'lucide-react';
+import { BellRing, ChefHat, CircleX, ClipboardList, History, Package, Settings } from 'lucide-react';
 import { stopBackground, Confirm, I18nProvider, PairingScreen, ReconnectBox, SessionProvider, Shell, Splash, SkeletonCards, ThemeApplier, ToastProvider, ErrorBox, useSession, useSettings, useI18n, useCatalog, useOrders, useStockAlerts, useToast, SettingsScreen, UpdateBar, WhatsNew, updater, navIcon, useBackgroundService, useFullScreen, type Conn, type NavItem } from '@ro/core';
 import { OrdersScreen } from './screens/OrdersScreen';
 import { StockScreen } from './screens/StockScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
 import { useFresh } from './useFresh';
+import { useGone } from './useGone';
 import { version as APP_VERSION } from '../package.json';   // o singură sursă: aceeași versiune pe ecran și în APK
 
 
@@ -33,6 +34,7 @@ function Main() {
   const mine = c.cat.devices.find(d => d.id === device!.id); const moved = !!mine && (mine.station_id !== device!.station_id || mine.role !== device!.role);
   useEffect(() => { if (moved) reload(); }, [moved]); // eslint-disable-line -- Casierul a mutat sau a scos tableta: ecranul se schimbă singur, fără repornire
   const { fresh, touch } = useFresh(o.data, device!.station_id!, station?.max_visible_orders ?? 9);
+  const { gone, fixed, ok } = useGone(o.data, device!.station_id!); const off = gone.filter(x => x.sure);
   useStockAlerts(c.cat.stock.filter(x => myMenu.some(m => m.id === x.menu_item_id)), c.cat.menu, lang, toast, t, tab === 'stock');
   const newLabels = c.data && o.data?.items.flatMap(i => [...i.removed_ingredient_ids, ...i.extra_ids]).filter(id => !c.labelById.has(id)).join();
   useEffect(() => { if (newLabels) c.refetch(); }, [newLabels]); // eslint-disable-line -- comanda are o etichetă pe care tableta încă nu o știe: fără reîncărcare, bucătarul nu ar vedea „FĂRĂ CEAPĂ”
@@ -43,7 +45,8 @@ function Main() {
     nav={nav} version={APP_VERSION} onLogout={() => setLeaving(true)}>
     {tab === 'orders' && !o.data && <div className="pt-3"><SkeletonCards n={3} /></div>}
     {tab !== 'orders' && fresh.size > 0 && <button className="btn-ok btn-lg mb-4 w-full" onClick={() => setTab('orders')}><BellRing size={22} strokeWidth={2} /> {t('notif.new')}: {o.data!.orders.filter(x => fresh.has(x.id)).map(x => `#${x.number}`).join(', ')}</button>}
-    {tab === 'orders' && o.data && <OrdersScreen device={device!} station={station} c={c} data={o.data} fresh={fresh} onTouch={touch} />}
+    {tab !== 'orders' && off.length > 0 && <button className="btn-gone btn-lg mb-4 w-full" onClick={() => setTab('orders')}><CircleX size={22} strokeWidth={2} /> {t('order.isGone')}: {off.map(x => `#${x.order.number}`).join(', ')}</button>}
+    {tab === 'orders' && o.data && <OrdersScreen device={device!} station={station} c={c} data={o.data} fresh={fresh} onTouch={touch} gone={gone} fixed={fixed} onGone={ok} />}
     {tab === 'stock' && <StockScreen stationId={device!.station_id!} c={c} />}
     {tab === 'history' && <HistoryScreen stationId={device!.station_id!} c={c} />}
     {tab.startsWith('settings') && <SettingsScreen kind="kitchen" barItems={nav} device={device!} appVersion={APP_VERSION} conn={conn} cook={station?.name} onLogout={() => setLeaving(true)} />}

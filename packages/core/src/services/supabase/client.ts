@@ -1,5 +1,6 @@
 import { createClient, isAuthRetryableFetchError, type SupabaseClient } from '@supabase/supabase-js';
 import { Preferences } from '@capacitor/preferences';
+import { heard } from '../clock';
 
 const url = (import.meta as any).env?.VITE_SUPABASE_URL as string | undefined;
 const key = (import.meta as any).env?.VITE_SUPABASE_KEY as string | undefined;
@@ -16,6 +17,7 @@ const storage = {
 export const supabase: SupabaseClient = createClient(url ?? 'http://localhost', key ?? 'missing', {
   auth: { persistSession: true, autoRefreshToken: true, storage, storageKey: AUTH_KEY },
   realtime: { params: { eventsPerSecond: 20 } },
+  global: { fetch: (url, init) => fetch(url, init).then(heard) },
 });
 
 /** Identitatea aparatului (auth.uid), aceeași între porniri; null = nu are încă. */

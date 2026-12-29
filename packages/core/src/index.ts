@@ -7,6 +7,7 @@ export { accounts, type Account } from './services/accounts';
 export { api, refused } from './services/supabase/api';
 export { outbox, useOutbox, useOutboxSender, type Waiting } from './services/outbox';
 export { notifyLocalChange } from './services/supabase/changes';
+export { serverNow } from './services/clock';
 export { useLive, type Conn } from './services/supabase/realtime';
 export * from './services/settings';
 export { sound, playTone } from './services/sound';

@@ -8,6 +8,7 @@ export interface EntryBox<Id extends string = string> {
   words?: boolean;                                    // caseta primește un text (nume), nu o cifră mare
   fits?: number;                                      // câte semne încap la mărimea întreagă (7, dacă nu e spus); peste ele scrisul se micșorează
   error: string | null;                               // ce nu e bine; se vede pe rândul de sub casete
+  sends?: boolean;                                    // Enter aici termină tot (trimite sau adaugă), nu trece la altă casetă: așa scrie pe tasta de pe ecranele tactile
   skip?: boolean;                                     // Backspace sare peste ea la întoarcere (ex. cantitatea, când nu e scris niciun cod)
   after?: ReactNode;                                  // ceva pus imediat după casetă, pe același rând (ex. „Tip: La pachet”)
   onChange: (raw: string) => void;
@@ -17,7 +18,7 @@ export interface EntryBox<Id extends string = string> {
 const sizeOf = ({ value, placeholder, fits = 7 }: EntryBox) => { const n = (value || placeholder).length; return n > fits * 1.8 ? 'entry-longer' : n > fits ? 'entry-long' : ''; };
 
 /**
- * Rând de casete completate doar din tastatură, în ordine: la „Comandă nouă” Nr. comandă → Cod produs → Cantitate → Bucătar, la „Produse & stoc” Cod → Nume → Stoc.
+ * Rând de casete completate doar din tastatură, în ordine: la „Comandă nouă” Nr. comandă → Cod produs → Cantitate (→ Bucătar, dacă sunt mai mulți), la „Produse & stoc” Cod → Nume → Stoc.
  * Se trece mai departe doar cu Enter (nu sare singură, ca un Enter apăsat din obișnuință să nu ajungă în caseta greșită);
  * în ultima casetă Enter trimite / adaugă. Backspace pe o casetă goală se întoarce la cea dinainte, Esc o golește.
  * Sub casete e un singur rând, mereu la fel de înalt: ce nu e bine, cu roșu, sau `line` = ce înseamnă ce ai scris (`at` = caseta în care ești acum).
@@ -36,7 +37,7 @@ export function EntryBar<Id extends string>({ boxes, busy, line, on, keep, side,
     <div className="flex flex-wrap items-end gap-2 md:flex-nowrap md:gap-2.5">{boxes.map((b, i) => <Fragment key={b.id}>
       <label className={`block ${b.width}`}><span className="label truncate max-md:!text-xs">{b.label}</span>
         <input ref={b.ref} className={`input entry-box ${b.words ? 'entry-words' : sizeOf(b)} ${b.error ? 'entry-bad' : ''}`} value={b.value} placeholder={b.placeholder} inputMode={b.keys}
-          enterKeyHint={i === boxes.length - 1 ? 'send' : 'next'} autoComplete="off" autoCapitalize={b.words ? 'sentences' : 'off'} spellCheck={false} aria-label={b.label} aria-invalid={!!b.error} readOnly={busy}
+          enterKeyHint={b.sends ? 'send' : 'next'} autoComplete="off" autoCapitalize={b.words ? 'sentences' : 'off'} spellCheck={false} aria-label={b.label} aria-invalid={!!b.error} readOnly={busy}
           onFocus={e => { setAt(b.id); e.currentTarget.select(); }} onChange={e => b.onChange(e.target.value)} onKeyDown={e => onKey(e, i)} /></label>
       {b.after}</Fragment>)}
       {action}</div>

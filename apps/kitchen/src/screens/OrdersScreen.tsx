@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ChefHat, Check, History, Undo2 } from 'lucide-react';
-import { useIsPhone, usePortrait, addedLater, Card, EmptyState, LabelTags, Minutes, Modal, OrderBand, OrderRow, Qty, Timer, dishName, haptic, markDone, NO_OWN_TIME, numberCooks, sound, stationQueue, timerValue, totalOf, useI18n, useNow, useSettings, useToast, waitOf, withLimit, type Device, type OrderItem, type OrdersData, type Station, type useCatalog } from '@ro/core';
+import { useIsPhone, usePortrait, addedLater, Card, EmptyState, LabelTags, Minutes, Modal, OrderBand, OrderRow, Qty, Timer, dishName, haptic, markDone, NO_OWN_TIME, numberCooks, sound, stationQueue, timerValue, totalOf, useI18n, useServerNow, useSettings, useToast, waitOf, withLimit, type Device, type OrderItem, type OrdersData, type Station, type useCatalog } from '@ro/core';
 import type { Fresh } from '../useFresh';
+import type { Gone } from '../useGone';
 
 type Cat = ReturnType<typeof useCatalog>;
 const clock = (ms: number) => new Date(ms).toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit', hour12: false });
@@ -30,11 +31,12 @@ function useCards(deps: unknown[], free: boolean) {
   return ref;
 }
 
-export function OrdersScreen({ device, station, c, data, fresh, onTouch }: { device: Device; station?: Station; c: Cat; data: OrdersData; /** comenzile neatinse încă: sună până le atinge bucătarul */ fresh: Fresh; onTouch: (id: string) => void }) {
-  const { t, lang } = useI18n(); const st = useSettings(); const now = useNow(); const toast = useToast(); const phone = useIsPhone(); const portrait = usePortrait(); const [panel, setPanel] = useState<'total' | 'recent' | null>(null);
+export function OrdersScreen({ device, station, c, data, fresh, onTouch, gone, fixed, onGone }: { device: Device; station?: Station; c: Cat; data: OrdersData; /** comenzile neatinse încă: sună până le atinge bucătarul */ fresh: Fresh; onTouch: (id: string) => void;
+  /** anulate la Casier: rămân tăiate până la „Am înțeles” */ gone: Gone[]; onGone: (id: string) => void; /** cele venite în locul uneia anulate */ fixed: ReadonlySet<string> }) {
+  const { t, lang } = useI18n(); const st = useSettings(); const now = useServerNow(); const toast = useToast(); const phone = useIsPhone(); const portrait = usePortrait(); const [panel, setPanel] = useState<'total' | 'recent' | null>(null);
   const limits = c.cat.restaurant; const own = (i: OrderItem) => i.target_seconds !== NO_OWN_TIME && timerValue(i, now).overdue;   // timpul ales chiar pentru produsul acesta a trecut
   const max = station?.max_visible_orders ?? 9; const cooks = numberCooks(c.cat.stations);
-  const { visible, waiting } = stationQueue(data.orders, data.items, device.station_id!, max);
+  const { visible, waiting } = stationQueue(data.orders, data.items, device.station_id!, max); const cards: (Pick<Gone, 'order' | 'items'> & Partial<Gone>)[] = [...visible, ...gone].sort((a, b) => +new Date(a.order.created_at) - +new Date(b.order.created_at));   // cele anulate stau unde erau
   const alerted = useRef<Set<string>>(new Set()); const seen = useRef<string | null>(null);   // comanda care tocmai a fost văzută: atingerea care oprește soneria nu bifează și un produs, dacă nu a fost chiar pe bifa lui
   useEffect(() => { // o singură notificare, cu toate comenzile întârziate acum, ca să nu acopere ecranul
     const late = visible.filter(v => { const red = waitOf(v.order, v.items, now, limits).late; return v.items.filter(i => i.status === 'pending' && (red || own(i)) && !alerted.current.has(i.id) && alerted.current.add(i.id)).length; });
@@ -48,7 +50,7 @@ export function OrdersScreen({ device, station, c, data, fresh, onTouch }: { dev
     catch (e: any) { toast(e.message, 'warn'); }
   }
   const press = (id: string) => { seen.current = fresh.has(id) ? id : null; onTouch(id); };
-  const list = useCards([data, c.cat, lang, portrait, phone, fresh], phone);
+  const list = useCards([data, c.cat, lang, portrait, phone, fresh, gone], phone);
   const mine = data.items.filter(i => i.station_id === device.station_id); const pending = mine.filter(i => i.status === 'pending'); const totals = totalOf(pending, c.menuById, lang);
   /** Terminate de bucătarul acesta și încă neservite: se pot aduce înapoi. Ultima terminată stă prima. */
   const recent = data.orders.map(order => ({ order, items: mine.filter(i => i.order_id === order.id) })).filter(x => x.items.length && x.items.every(i => i.status === 'done')).map(x => ({ ...x, at: Math.max(...x.items.map(i => +new Date(i.done_at ?? 0))) })).sort((a, b) => b.at - a.at).slice(0, 12);
@@ -61,7 +63,7 @@ export function OrdersScreen({ device, station, c, data, fresh, onTouch }: { dev
   </>;
   const strip = st.showTotal && new Set(pending.map(i => i.order_id)).size > 1;   // la o singură comandă totalul ar repeta ce scrie pe ea
   const recentButton = <button className="flex h-11 shrink-0 items-center gap-2 pl-2 font-semibold text-ocean-ink2 transition-colors hover:text-ocean-ink" aria-label={t('order.recent')} title={t('order.recent')} onClick={() => setPanel('recent')}><History size={phone ? 22 : 19} strokeWidth={2} /> {(!phone || !strip) && t('order.recent')}</button>;
-  if (!visible.length) return <div className="flex h-full items-center justify-center"><EmptyState icon={<ChefHat size={34} strokeWidth={1.8} />} title={t('order.noOrders')} hint={t('order.noOrdersKitchen')}>{recent.length > 0 && <button className="btn-soft mt-2" onClick={() => setPanel('recent')}><History size={19} strokeWidth={2} /> {t('order.recent')}</button>}</EmptyState>{panels}</div>;
+  if (!cards.length) return <div className="flex h-full items-center justify-center"><EmptyState icon={<ChefHat size={34} strokeWidth={1.8} />} title={t('order.noOrders')} hint={t('order.noOrdersKitchen')}>{recent.length > 0 && <button className="btn-soft mt-2" onClick={() => setPanel('recent')}><History size={19} strokeWidth={2} /> {t('order.recent')}</button>}</EmptyState>{panels}</div>;
   return <div className="flex h-full flex-col">
     <div className="flex h-11 shrink-0 items-center gap-3 px-1">
       {waiting > 0 && <span className="chip chip-warn">+{waiting} {t('order.waiting')}</span>}
@@ -69,13 +71,17 @@ export function OrdersScreen({ device, station, c, data, fresh, onTouch }: { dev
       {recentButton}</div>
     {panels}
     <div ref={list} className="relative -mx-[3px] -mb-[3px] min-h-0 flex-1 overflow-auto"><div className="cards grid gap-3 p-[3px]" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${portrait || phone ? 'max(270px, 40%)' : 'max(205px, 30%)'}, 1fr))` }}>
-      {visible.map(({ order, items }) => {
+      {cards.map(({ order, items, sure }) => {
+        if (sure !== undefined) return <Card key={order.id} className={`order st-gone ${sure ? 'st-gone-sure' : ''}`}>
+          <OrderBand no={order.number} gone={sure} pack={!sure && order.takeaway} small={sure ? t('order.goneHint') : t('order.since', { at: clock(+new Date(order.created_at)) })} />
+          <div data-list className="order-list">{items.map(i => <OrderRow key={i.id} oi={i} lk={c} lang={lang} onPress={() => {}} />)}</div>
+          <button className="go" onClick={() => { haptic.tap(); onGone(order.id); }}>{t('common.ok')}</button></Card>;
         const byStation = new Map<string | null, OrderItem[]>(); data.items.filter(i => i.order_id === order.id && i.station_id !== device.station_id).forEach(i => byStation.set(i.station_id, [...(byStation.get(i.station_id) ?? []), i]));
         const pendingIds = items.filter(i => i.status === 'pending').map(i => i.id); const news = fresh.get(order.id);
         const age = waitOf(order, items, now, limits); const late = age.late || items.some(i => i.status === 'pending' && own(i));
         const first = items.filter(i => !addedLater(order, i)); const head = first.every(i => i.timer_mode === first[0].timer_mode && i.target_seconds === first[0].target_seconds) ? first : [];   // același timp la toate: un singur cronometru, sus; cele adăugate mai târziu îl au pe al lor, pe rând
         return <Card key={order.id} className={`order card-in ${news ? 'st-new' : ''} ${late ? 'st-late' : ''} ${order.takeaway ? 'st-pack' : ''}`} onPointerDown={() => press(order.id)}>
-          <OrderBand no={order.number} fresh={news} pack={order.takeaway} late={late} warn={age.warn} right={<Minutes n={age.mins} />}
+          <OrderBand no={order.number} fresh={news && fixed.has(order.id) ? 'fixed' : news} pack={order.takeaway} late={late} warn={age.warn} right={<Minutes n={age.mins} />}
             small={<>{order.table_label && <>{t('order.table')} {order.table_label} · </>}{t('order.since', { at: clock(+new Date(order.created_at)) })}{head.length > 0 && <> · <Timer item={withLimit(head.find(i => i.status === 'pending') ?? head[0], limits)} now={now} /></>}</>} />
           <div data-list className="order-list">{items.map(i => <OrderRow key={i.id} oi={i} lk={c} lang={lang} later={addedLater(order, i) && i.status === 'pending'} timer={!head.includes(i) && <Timer item={withLimit(i, limits)} now={now} />}
             onPress={onTick => { if (seen.current !== order.id || onTick) done([i.id], i.status !== 'done', order.number); }} />)}</div>

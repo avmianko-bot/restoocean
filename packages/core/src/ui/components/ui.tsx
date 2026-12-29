@@ -105,8 +105,8 @@ export function Confirm({ title, text, yes, onYes, onClose, danger, disabled, ch
 
 // ---- notificări blânde ----
 type Tone = 'info' | 'warn' | 'ok';
-/** `ms` = cât rămâne pe ecran (0 = până o închizi); `action` = un buton chiar pe notificare (ex. „Servită”); `tag` = o notificare nouă cu aceeași etichetă o înlocuiește pe cea veche. */
-export interface ToastOptions { ms?: number; tag?: string; action?: { label: string; run: () => void } }
+/** `ms` = cât rămâne pe ecran (0 = până o închizi); `action` = un buton chiar pe notificare (`quiet` = neutru, ex. „Anulează”); `tag` = o notificare nouă cu aceeași etichetă o înlocuiește pe cea veche. */
+export interface ToastOptions { ms?: number; tag?: string; action?: { label: string; run: () => void; quiet?: boolean } }
 type Toast = { id: number; text: string; tone: Tone; tag?: string; action?: ToastOptions['action'] };
 const TOAST_TONE = { info: 'toast-info', warn: 'toast-warn', ok: 'toast-ok' } as const; // nume întregi, ca Tailwind să nu le elimine
 const NO_NET = /failed to fetch|networkerror|load failed|timeouterror|aborterror|timed out/i;   // cum spune browserul „nu merge internetul”
@@ -116,25 +116,31 @@ const TOAST_MS = { ok: 5000, info: 8000, warn: 20000 } as const;   // toate disp
 export type ToastFn = ((text: string, tone?: Tone, opts?: ToastOptions) => void) & { dismiss: (tag: string) => void };
 const ToastCtx = createContext<ToastFn>(Object.assign(() => {}, { dismiss: () => {} }));
 export const useToast = () => useContext(ToastCtx);
+const PinCtx = createContext<{ place: HTMLElement | null; setSide: (e: HTMLElement | null) => void }>({ place: null, setSide: () => {} });
+/** Un anunț care stă pe ecran cât e nevoie (ex. „Gata de servit” la Casier): în meniul lateral, la locul lui, ca să nu acopere nimic, iar unde nu e meniu întreg, la un loc cu notificările. */
+export function Pinned({ children }: { children: ReactNode }) { const { place } = useContext(PinCtx); return place && createPortal(children, place); }
+/** Apăsat cu mouse-ul, un buton nu mai ia cursorul din caseta în care scriai. */
+export const keepFocus = (e: MouseEvent) => e.preventDefault();
 /**
  * Unde stau notificările, ca să nu acopere casetele și comenzile. `corner="menu"` (Casier): jos, peste meniul lateral, iar cu meniul strâns lângă el.
  * `corner="strip"` (tableta): pe rândul „Total de gătit”, sub bara de sus, una lângă alta; butonul „Ultimele terminate” rămâne liber. Pe telefon stau sus.
  */
 export function ToastProvider({ children, corner }: { children: ReactNode; corner: 'menu' | 'strip' }) {
-  const [items, setItems] = useState<Toast[]>([]); const { t } = useI18n(); const st = useSettings(); const phone = useIsPhone(); const narrow = useIsNarrow();
+  const [items, setItems] = useState<Toast[]>([]); const [pin, setPin] = useState<HTMLElement | null>(null); const [side, setSide] = useState<HTMLElement | null>(null); const pinned = useMemo(() => ({ place: side ?? pin, setSide }), [side, pin]);
+  const { t } = useI18n(); const st = useSettings(); const phone = useIsPhone(); const narrow = useIsNarrow();
   const drop = useCallback((id: number) => setItems(x => x.filter(y => y.id !== id)), []);
   const push = useMemo<ToastFn>(() => Object.assign((said: string, tone: Tone = 'info', opts: ToastOptions = {}) => {
     const id = Date.now() + Math.random(); const ms = opts.ms ?? TOAST_MS[tone]; const text = NO_NET.test(said) ? t('common.noNet') : said;
     setItems(x => [...x.filter(y => !opts.tag || y.tag !== opts.tag), { id, text, tone, tag: opts.tag, action: opts.action }].slice(corner === 'menu' ? -3 : -4)); if (ms) setTimeout(() => drop(id), ms);
   }, { dismiss: (tag: string) => setItems(x => (x.some(y => y.tag === tag) ? x.filter(y => y.tag !== tag) : x)) }), [drop, t, corner]);
   const strip = corner === 'strip' && !narrow, tall = corner === 'menu' && !phone && !st.navMini;   // `tall`: loc îngust, butonul stă sub text
-  return <ToastCtx.Provider value={push}>{children}
+  return <ToastCtx.Provider value={push}><PinCtx.Provider value={pinned}>{children}</PinCtx.Provider>
     <div style={strip ? { '--pop': '0 0 0 1px var(--line2)' } as CSSProperties : undefined} className={`pointer-events-none fixed z-50 flex gap-2 ${strip ? 'left-3 right-[12.5rem] top-[3.6rem] flex-row-reverse flex-wrap' : `flex-col ${corner === 'strip' || phone ? 'right-3 top-14 w-[min(92vw,380px)]' : tall ? 'bottom-2 left-2 w-[12.5rem]' : 'bottom-3 left-[4.5rem] w-72'}`}`}>
-      {items.map(i => <div key={i.id} className={`toast toast-in ${TOAST_TONE[i.tone]} pointer-events-auto ${strip ? 'max-w-[26rem] !py-1' : ''} ${tall && i.action ? 'flex-wrap !gap-y-1 !py-1' : ''}`}>
+      {items.map(i => <div key={i.id} onMouseDown={keepFocus} className={`toast toast-in ${TOAST_TONE[i.tone]} pointer-events-auto ${strip ? 'max-w-[26rem] !py-1' : ''} ${tall && i.action ? 'flex-wrap !gap-y-1 !py-1' : ''}`}>
         <span className="min-w-0 flex-1 font-semibold leading-tight">{i.text}</span>
-        {i.action && <button className={`btn-ok !px-3.5 !py-1 ${tall ? 'order-last mb-0.5 mr-1.5 !min-h-[2rem] w-full' : '!min-h-[36px]'}`} onClick={() => { i.action!.run(); drop(i.id); }}>{i.action.label}</button>}
+        {i.action && <button className={`${i.action.quiet ? 'btn-soft !bg-panel' : 'btn-ok'} !px-3.5 !py-1 ${tall ? 'order-last mb-0.5 mr-1.5 !min-h-[2rem] w-full' : '!min-h-[36px]'}`} onClick={() => { i.action!.run(); drop(i.id); }}>{i.action.label}</button>}
         <button className={`ico-btn hover:!bg-panel ${tall ? '!h-7 !w-7' : '!h-9 !w-9'}`} aria-label={t('common.ok')} title={t('common.ok')} onClick={() => drop(i.id)}><X size={17} strokeWidth={2.2} /></button></div>)}
-    </div></ToastCtx.Provider>;
+      <div ref={setPin} className="contents" /></div></ToastCtx.Provider>;
 }
 
 /** Micșorează scrisul unei liste care derulează, doar cât e nevoie ca primele `first` rânduri să încapă întregi. Mărimile din listă sunt în `em`; `sizes` (în rem) încep cu cea obișnuită. */
@@ -148,7 +154,7 @@ export function useFit(first: number, sizes: number[], deps: unknown[]) {
   return ref;
 }
 
-export interface NavItem { id: string; label: string; icon: ReactNode; badge?: number; group?: string; pin?: boolean }
+export interface NavItem { id: string; label: string; icon: ReactNode; badge?: number; /** câte din ele așteaptă ceva de la tine (ex. „2 gata”): se scriu cu culoare, iar totalul rămâne neutru */ ready?: { n: number; text: string }; group?: string; pin?: boolean }
 const NAV_ICON = { size: 21, strokeWidth: 1.9 } as const;
 export const navIcon = NAV_ICON;
 
@@ -171,8 +177,11 @@ export function NavOrderList({ nav }: { nav: { id: string; label: string; icon: 
     {st.navOrder && <button className="btn-soft mt-2 w-full" onClick={() => settings.set({ navOrder: null })}><RotateCcw size={16} strokeWidth={2} /> {t('nav.arrangeReset')}</button>}
   </div>;
 }
-/** Pictograma unui buton din meniu, cu numărul de comenzi pe colț (bara de jos și meniul strâns). */
-function BadgeIcon({ n }: { n: NavItem }) { return <span className="relative">{n.icon}{!!n.badge && <span className="badge absolute -right-3.5 -top-2 !h-[1.15rem] !min-w-[1.15rem] !px-1 !text-[.8125rem]">{n.badge}</span>}</span>; }
+/** Pictograma unui buton din meniu, cu numărul de comenzi pe colțul din dreapta și câte sunt gata pe cel din stânga (bara de jos și meniul strâns). */
+function BadgeIcon({ n }: { n: NavItem }) {
+  const mini = 'absolute -top-2 !h-[1.15rem] !min-w-[1.15rem] !px-1 !text-[.8125rem]';
+  return <span className="relative">{n.icon}{!!n.ready?.n && <span className={`badge badge-ok -left-3.5 ${mini}`} title={n.ready.text}>{n.ready.n}</span>}{!!n.badge && <span className={`badge ${n.ready ? 'badge-quiet' : ''} -right-3.5 ${mini}`}>{n.badge}</span>}</span>;
+}
 /** Ora; pe tabletă și bateria, doar cât e pe terminate (barele Android sunt ascunse, altfel nu s-ar mai vedea). */
 function Clock({ battery, className = '' }: { battery?: boolean; className?: string }) {
   const { t } = useI18n(); const now = useNow(5000); const left = useLowBattery();
@@ -189,10 +198,10 @@ interface ShellProps {
  * Pe un ecran îngust amândouă au o bară sus și butoanele jos.
  */
 export function Shell({ title, mark, onTitle, nav, active, onNav, conn, offline, top, children, version, onLogout, tabs, flush }: ShellProps) {
-  const { t } = useI18n(); const st = useSettings(); const phone = useIsPhone(); const narrow = useIsNarrow(); const bar = tabs ? narrow : phone;
+  const { t } = useI18n(); const st = useSettings(); const phone = useIsPhone(); const narrow = useIsNarrow(); const bar = tabs ? narrow : phone; const { setSide } = useContext(PinCtx);
   const [drawer, setDrawer] = useState(false); const [arrange, setArrange] = useState(false);
   const ordered = tabs ? nav : orderNav(nav, st.navOrder); const custom = !tabs && !!st.navOrder?.length;   // cu ordine proprie dispar titlurile de grup („Administrare”)
-  const mini = st.navMini && !bar; const keepFocus = (e: MouseEvent) => e.preventDefault();   // cursorul rămâne în caseta în care scriai
+  const mini = st.navMini && !bar;
   const go = (id: string) => { onNav(id); setDrawer(false); };
   useEffect(() => { if (!bar) setDrawer(false); }, [bar]);
   useEffect(() => { if (!drawer && bar) setArrange(false); }, [drawer, bar]);
@@ -211,7 +220,8 @@ export function Shell({ title, mark, onTitle, nav, active, onNav, conn, offline,
       <button className="btn-primary" onClick={() => setArrange(false)}>{t('nav.arrangeDone')}</button></div>
     : <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto">{ordered.map((n, i) => <div key={n.id}>
         {!custom && i > 0 && n.group && n.group !== ordered[i - 1].group && <div className="nav-group">{n.group}</div>}
-        <button onClick={() => go(n.id)} className={`nav-item ${active === n.id ? 'nav-item-on' : ''}`}><span className="nav-ico">{n.icon}</span><span className="min-w-0 flex-1">{n.label}</span>{!!n.badge && <span className="badge">{n.badge}</span>}</button></div>)}</nav>}
+        <button onClick={() => go(n.id)} className={`nav-item ${active === n.id ? 'nav-item-on' : ''}`}><span className="nav-ico">{n.icon}</span><span className="min-w-0 flex-1">{n.label}{!!n.ready?.n && <b className="nav-ready">{n.ready.text}</b>}</span>{!!n.badge && <span className={`badge ${n.ready ? 'badge-quiet' : ''}`}>{n.badge}</span>}</button></div>)}</nav>}
+    {!bar && <div ref={setSide} className="side-pin" />}
     {!arrange && <div className="nav-tools">
       {!tabs && <button aria-label={t('nav.arrange')} title={t('nav.arrange')} onClick={() => setArrange(true)}><ArrowUpDown size={19} strokeWidth={2} /></button>}
       {!bar && <button aria-label={t('nav.mini')} title={t('nav.mini')} onMouseDown={keepFocus} onClick={() => settings.set({ navMini: true })}><PanelLeftClose size={19} strokeWidth={2} /></button>}

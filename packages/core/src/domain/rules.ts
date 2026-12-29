@@ -159,6 +159,8 @@ export function waitOf(o: Pick<Order, 'created_at'>, items: Pick<OrderItem, 'sta
   const since = Math.min(...items.filter(i => i.status === 'pending').map(i => +new Date(i.created_at))); const mins = Math.max(0, Math.floor((now - (Number.isFinite(since) ? since : +new Date(o.created_at))) / 60000));
   return { mins, late: mins >= (r?.late_minutes ?? 20), warn: mins >= (r?.warn_minutes ?? 10) };
 }
+/** De când e gata toată comanda: ultimul „Gata” al bucătarilor (0 = nu se știe). */
+export const readySince = (items: Pick<OrderItem, 'done_at'>[]) => Math.max(0, ...items.map(i => +new Date(i.done_at ?? 0)));
 /** Un produs pus la o comandă care era deja la bucătar (toate cele trimise odată au aceeași oră). */
 export function addedLater(o: Pick<Order, 'created_at'>, i: Pick<OrderItem, 'created_at'>): boolean { return +new Date(i.created_at) - +new Date(o.created_at) > 1000; }
 
@@ -173,6 +175,9 @@ export function dayRange(p: Period | string, now: Date): { from: Date; to: Date 
   const one = /^(\d{4})-(\d\d)-(\d\d)$/.exec(p); if (one) return { from: at(+one[1], +one[2] - 1, +one[3]), to: at(+one[1], +one[2] - 1, +one[3] + 1) };
   return { from: at(y, m, d), to };
 }
+
+/** Când a început ziua de lucru în care suntem: la 4 dimineața, ca o seară trecută de miezul nopții să fie tot „azi”. */
+export function workDay(now: number): number { const d = new Date(now); if (d.getHours() < 4) d.setDate(d.getDate() - 1); return d.setHours(4, 0, 0, 0); }
 
 /** Primul număr liber 1..max, în ordine circulară după ultimul folosit. Null dacă toate sunt ocupate. */
 export function nextOrderNumber(active: number[], max: number, lastUsed = 0): number | null {

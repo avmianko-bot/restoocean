@@ -3,7 +3,7 @@
  * Se scriu doar prin locul acesta: la delogare pleacă toate odată cu restaurantul, iar un răspuns întârziat nu mai are voie să scrie ceva care ar ajunge la următorul.
  */
 export const CACHE = 'ro-cache-';
-const NAMES = ['ro-outbox', 'ro-marks', 'ro-copy', 'ro-copy-auto', 'ro-last-number', 'ro-last-cook'];
+const NAMES = ['ro-outbox', 'ro-marks', 'ro-copy', 'ro-copy-auto', 'ro-last-number', 'ro-last-cook', 'ro-back-later'];
 const mine = () => Object.keys(localStorage).filter(k => k.startsWith(CACHE) || NAMES.includes(k));
 let closed = false;
 export const local = {

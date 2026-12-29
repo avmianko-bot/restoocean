@@ -57,7 +57,7 @@ function AddLabel({ c, labels }: { c: Cat; labels: Label[] }) {
   const boxes: EntryBox<Box>[] = [
     { id: 'code', width: 'w-[5.25rem] shrink-0 md:w-36', label: t('prod.code'), ref: refs.code, value: code, placeholder: auto, error: errorOf('code', code ? taken : null),
       onChange: r => { setCode(cleanCode(r)); setNote(null); }, onClear: () => setCode(''), onEnter: () => { if (checkCode()) focus('text'); } },
-    { id: 'text', width: 'min-w-0 flex-1', words: true, label: t('label.text'), ref: refs.text, value: text, placeholder: t('label.ph'), error: errorOf('text'),
+    { id: 'text', width: 'min-w-0 flex-1', words: true, label: t('label.text'), ref: refs.text, value: text, placeholder: t('label.ph'), sends: true, error: errorOf('text'),
       onChange: r => { setText(r.slice(0, 40)); setNote(null); }, onClear: () => setText(''), onEnter: add },
   ];
   const fresh = added && !text && !code;

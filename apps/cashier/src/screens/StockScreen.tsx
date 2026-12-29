@@ -84,7 +84,7 @@ function AddProduct({ c, cooks }: { c: Cat; cooks: Cook[] }) {
       onChange: r => { setCode(cleanCode(r)); setNote(null); }, onClear: () => setCode(''), onEnter: () => { if (checkCode()) focus('name'); } },
     { id: 'name', width: 'min-w-0 flex-1', words: true, label: t('prod.name'), ref: refs.name, value: name, placeholder: t('prod.namePh'), error: errorOf('name'),
       onChange: r => { setName(r.slice(0, 80)); setNote(null); }, onClear: () => setName(''), onEnter: () => { if (checkName()) focus('qty'); } },
-    { id: 'qty', width: 'w-[5.25rem] shrink-0 md:w-36', label: t('prod.qty'), ref: refs.qty, value: qty, placeholder: '—', keys: 'numeric', error: errorOf('qty'),
+    { id: 'qty', width: 'w-[5.25rem] shrink-0 md:w-36', label: t('prod.qty'), ref: refs.qty, value: qty, placeholder: '—', keys: 'numeric', sends: true, error: errorOf('qty'),
       onChange: r => setQty(r.normalize('NFKC').replace(/\D/g, '').slice(0, 5)), onClear: () => setQty(''), onEnter: add },
   ];
   const fresh = added && !name && !code;

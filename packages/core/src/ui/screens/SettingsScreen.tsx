@@ -4,7 +4,7 @@ import { Capacitor } from '@capacitor/core';
 import { KeepAwake } from '@capacitor-community/keep-awake';
 import { api } from '../../services/supabase/api';
 import type { Conn } from '../../services/supabase/realtime';
-import { hashPin, settings, useSettings } from '../../services/settings';
+import { DEFAULTS, hashPin, settings, useSettings } from '../../services/settings';
 import { sound } from '../../services/sound';
 import { TONES } from '../../services/tones';
 import { haptic } from '../../services/haptics';
@@ -30,7 +30,7 @@ export interface SettingsProps {
 const IC = { size: 20, strokeWidth: 1.9 } as const, SM = { size: 18, strokeWidth: 2.1 } as const;
 const ICONS: Record<SettingsCat, ReactNode> = { bar: <PanelBottom {...IC} />, display: <MonitorSmartphone {...IC} />, start: <Power {...IC} />, place: <Store {...IC} />, sound: <Bell {...IC} />, orders: <AlarmClock {...IC} />, security: <Lock {...IC} />, backup: <DatabaseBackup {...IC} />, connection: <Link2 {...IC} />, version: <ArrowUpCircle {...IC} /> };
 
-/** Setări, pe categorii: la Casier Afișaj, Pornire, Restaurantul, Sunete, Comenzi întârziate, Cod PIN, Copie de siguranță și Versiune; pe tabletă Afișaj, Sunete, Cod PIN, Conexiune și Versiune. */
+/** Setări, pe categorii: la Casier Afișaj, Pornire, Restaurantul, Sunete, Comenzi, Cod PIN, Copie de siguranță și Versiune; pe tabletă Afișaj, Sunete, Cod PIN, Conexiune și Versiune. */
 export function SettingsScreen(p: SettingsProps) { return <PinGate><Inner {...p} /></PinGate>; }
 function Inner({ kind, device, appVersion, conn, onLogout, cook, start, barItems, restaurant, backup, startup }: SettingsProps) {
   const { t, lang } = useI18n(); const s = useSettings(); const phone = useIsPhone(); const native = Capacitor.isNativePlatform(); const kitchen = kind === 'kitchen'; const news = useUpdates();
@@ -73,14 +73,16 @@ function Inner({ kind, device, appVersion, conn, onLogout, cook, start, barItems
           <SetRow label={t('set.volume')}><div className="flex flex-wrap items-center gap-4"><input type="range" min={0} max={1} step={0.05} aria-label={t('set.volume')} value={s.volume} onChange={e => settings.set({ volume: +e.target.value })} className="w-44 sm:w-64" /><b className="w-14 text-right">{Math.round(s.volume * 100)}%</b>
             <button className="btn-soft shrink-0" onClick={sound.newOrder}><Bell {...SM} /> {t('set.listen')}</button></div></SetRow>
           <SetRow label={t('set.ringtone')}><div className="grid w-full gap-1.5 sm:w-[26rem] sm:grid-cols-2">{TONES.map(x => <button key={x.id} className={`cook-chip justify-between !px-3.5 ${s.ringtone === x.id ? 'cook-chip-on' : ''}`} aria-pressed={s.ringtone === x.id} onClick={() => { settings.set({ ringtone: x.id }); sound.playTone(x.id); }}><span>{t(`tone.${x.id}`)}</span>{s.ringtone === x.id && <Check size={18} strokeWidth={2.6} className="text-ocean-700" />}</button>)}</div></SetRow>
-          {kitchen && <Toggle checked={s.ringRepeat} onChange={v => settings.set({ ringRepeat: v })} label={t('set.ringRepeat')} hint={t('set.ringRepeatHint')} />}
+          <Toggle checked={s.ringRepeat} onChange={v => settings.set({ ringRepeat: v })} label={t(kitchen ? 'set.ringRepeat' : 'set.ringReady')} hint={t(kitchen ? 'set.ringRepeatHint' : 'set.ringReadyHint')} />
           <Toggle checked={s.soundAlert} onChange={v => settings.set({ soundAlert: v })} label={t(kitchen ? 'set.soundAlert' : 'set.soundOut')} />
         </>}
         {native && <><Toggle checked={s.haptics} onChange={v => { settings.set({ haptics: v }); if (v) haptic.success(); }} label={t('set.haptics')} />
           <Toggle checked={s.bgNotify} onChange={v => settings.set({ bgNotify: v })} label={t('set.bgNotify')} hint={t('set.bgNotifyHint')} /></>}
       </>}
       {cat === 'bar' && <BarSection items={kitchen ? barItems : orderNav(barItems, s.navOrder)} />}
-      {cat === 'orders' && restaurant && <LateSection r={restaurant} />}
+      {cat === 'orders' && <><Toggle checked={s.closeAfter > 0} onChange={v => settings.set({ closeAfter: v ? DEFAULTS.closeAfter : 0 })} label={t('set.closeAfter')} hint={t('set.closeAfterHint')} />
+        {s.closeAfter > 0 && <SetRow label={t('set.closeWhen')} hint={t('set.closeWhenHint')}><Mins value={s.closeAfter} onSet={n => settings.set({ closeAfter: Math.min(240, Math.max(1, n)) })} /></SetRow>}
+        {restaurant && <LateSection r={restaurant} />}</>}
       {cat === 'place' && restaurant && <><NameSection r={restaurant} /><Logout hint="place.outHint" onLogout={onLogout} /></>}
       {cat === 'security' && <PinSection />}
       {cat === 'backup' && backup}
@@ -128,9 +130,13 @@ function LateSection({ r }: { r: Restaurant }) {
   useEffect(() => { if (!unsaved.current) return; const i = setTimeout(() => saveRef.current(), 600); return () => clearTimeout(i); }, [v]);
   useEffect(() => () => saveRef.current(), []);   // ieși din Setări imediat după apăsare: se salvează și așa
   const set = (i: 0 | 1, to: number) => { const n = Math.min(239 + i, Math.max(1 + i, Math.round(to) || 0)); const next = i ? [Math.min(v[0], n - 1), n] : [n, Math.max(v[1], n + 1)]; unsaved.current = next; setV(next); };
-  const row = (i: 0 | 1, tone: string, label: string) => <SetRow label={<span className={`chip ${tone} !px-2.5 !py-1 !text-base`}>{t(label)}</span>}><span className="flex items-center gap-1.5"><span className="mr-2 text-ocean-ink2">{t('late.after')}</span>
-      <button className="btn-soft w-11 !px-0" aria-label="−" onClick={() => set(i, v[i] - 1)}><Minus {...SM} /></button><Num value={v[i]} onSet={n => set(i, n)} /><button className="btn-soft w-11 !px-0" aria-label="+" onClick={() => set(i, v[i] + 1)}><Plus {...SM} /></button><span className="ml-2 text-ocean-ink2">{t('late.minutes')}</span></span></SetRow>;
-  return <><div className="py-3.5 leading-snug text-ocean-ink2">{t('late.hint')}</div><div className="border-t border-line">{row(0, 'chip-warn', 'late.warn')}{row(1, 'chip-late', 'late.late')}</div></>;
+  const row = (i: 0 | 1, tone: string, label: string) => <SetRow label={<span className={`chip ${tone} !px-2.5 !py-1 !text-base`}>{t(label)}</span>}><Mins value={v[i]} onSet={n => set(i, n)} /></SetRow>;
+  return <div className="border-t border-line"><div className="py-3.5"><b className="block text-lg font-bold leading-tight">{t('late.title')}</b><small className="mt-0.5 block text-sm font-medium leading-snug text-ocean-ink2">{t('late.hint')}</small></div><div className="border-t border-line">{row(0, 'chip-warn', 'late.warn')}{row(1, 'chip-late', 'late.late')}</div></div>;
+}
+/** „după − 30 + minute”. */
+function Mins({ value, onSet }: { value: number; onSet: (n: number) => void }) {
+  const { t } = useI18n();
+  return <span className="flex items-center gap-1.5"><span className="mr-2 text-ocean-ink2">{t('late.after')}</span><button className="btn-soft w-11 !px-0" aria-label="−" onClick={() => onSet(value - 1)}><Minus {...SM} /></button><Num value={value} onSet={onSet} /><button className="btn-soft w-11 !px-0" aria-label="+" onClick={() => onSet(value + 1)}><Plus {...SM} /></button><span className="ml-2 text-ocean-ink2">{t('late.minutes')}</span></span>;
 }
 function Num({ value, onSet }: { value: number; onSet: (n: number) => void }) {
   const [txt, setTxt] = useState<string | null>(null); const done = () => { if (txt !== null && txt !== '') onSet(+txt); setTxt(null); };

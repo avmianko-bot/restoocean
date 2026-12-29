@@ -1,12 +1,11 @@
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Check, ClipboardList, Clock, CloudOff, X } from 'lucide-react';
-import { api, Card, Confirm, EmptyState, LabelTags, Minutes, OrderBand, Qty, Segmented, TakeawayTag, dishName, haptic, numberCooks, orderSummary, outbox, useI18n, useIsPhone, useNow, useOutbox, useToast, waitOf, type Order, type OrderItem, type OrdersData, type Waiting, type useCatalog } from '@ro/core';
+import { api, Card, Confirm, EmptyState, LabelTags, Minutes, OrderBand, Qty, Segmented, TakeawayTag, dishName, haptic, numberCooks, orderSummary, outbox, readySince, useI18n, useIsPhone, useOutbox, useServerNow, useSettings, useToast, waitOf, type Order, type OrderItem, type OrdersData, type Waiting, type useCatalog } from '@ro/core';
 import { useCookColor } from '../cookColors';
+import { quietOnce, useServe } from '../useReady';
 type Cat = ReturnType<typeof useCatalog>;
 type Filter = 'all' | 'pack' | 'late';
-/** Comenzi închise de aici cu „E deja servită”: pentru ele nu mai anunțăm „gata de servit”. */
-export const closedByHand = new Set<string>();
-const clock = (iso: string) => new Date(iso).toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit', hour12: false });
+const clock = (at: string | number) => new Date(at).toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit', hour12: false });
 
 const FIT = [1, .95, .9, .85, .8];   // cât se micșorează comenzile când nu mai încap; mai mic nu s-ar mai citi
 /** Toate comenzile la vedere: când o coloană nu mai încape pe ecran, se micșorează toate, la fel. Abia după ultima treaptă se derulează. */
@@ -47,13 +46,13 @@ function share(ready: Row[], work: Row[], { cols, rows }: { cols: number; rows: 
 
 /** Casier: comenzile în două grupe. „Terminate”: tot ce e gata de servit, cea care așteaptă de mai mult timp prima. „În lucru în bucătărie”: celelalte, fiecare produs terminat de bucătar cu „Gata” pe el. Pe telefon grupele stau una sub alta. O comandă se poate închide și când bucătarul a uitat să apese „Gata”. */
 export function OrdersScreen({ c, data, guide }: { c: Cat; data: OrdersData; /** pașii de început, cât nu sunt toți făcuți */ guide?: ReactNode }) {
-  const { t, lang } = useI18n(); const toast = useToast(); const now = useNow(); const phone = useIsPhone(); const [flt, setFlt] = useState<Filter>('all');
+  const { t, lang } = useI18n(); const toast = useToast(); const now = useServerNow(); const phone = useIsPhone(); const { closeAfter } = useSettings(); const serve = useServe(); const [flt, setFlt] = useState<Filter>('all');
   const [ask, setAsk] = useState<{ o: Order; what: 'cancel' | 'close' } | null>(null); const waiting = useOutbox(); const [drop, setDrop] = useState<Waiting | null>(null); const color = useCookColor(); const cooks = numberCooks(c.cat.stations);
   const run = async (f: () => Promise<void>) => { try { await f(); } catch (e: any) { toast(e.message, 'warn'); } };
   const list = data.orders.map(o => {
     const items = data.items.filter(i => i.order_id === o.id); const ready = orderSummary(items).complete; const age = waitOf(o, items, now, c.cat.restaurant);
-    /** Când a fost gata toată comanda (ultimul „Gata” al bucătarilor). */ const readyAt = ready ? Math.max(...items.map(i => +new Date(i.done_at ?? 0))) : 0;
-    return { o, items, ready, mins: age.mins, late: !ready && age.late, warn: !ready && age.warn, at: ready ? readyAt : +new Date(o.created_at) };
+    const at = (ready && readySince(items)) || +new Date(o.created_at);   // una terminată așteaptă de când a fost gata toată, nu de când a fost primită
+    return { o, items, ready, mins: ready ? Math.max(0, Math.floor((now - at) / 60000)) : age.mins, late: !ready && age.late, warn: !ready && age.warn, at };
   });
   const shown = list.filter(x => flt === 'all' || (flt === 'pack' ? x.o.takeaway : x.late)).sort((a, b) => a.at - b.at);
   const groups = [{ id: 'ready', name: t('order.col.done'), none: t('order.none.done'), rows: shown.filter(x => x.ready) }, { id: 'work', name: t('order.col.work'), none: t('order.none.work'), rows: shown.filter(x => !x.ready) }];
@@ -67,11 +66,11 @@ export function OrdersScreen({ c, data, guide }: { c: Cat; data: OrdersData; /**
         <p className="tag-line"><span className="ln-name">{i.qty > 1 && <Qty n={i.qty} />}<span className="min-w-0 break-words">{dishName(i, c.menuById, lang)}</span></span><LabelTags of={i} byId={c.labelById} lang={lang} />{i.free_note && <span className="note">{i.free_note}</span>}</p>
         {!done ? <Clock size={18} strokeWidth={2} aria-label={t('order.working')} /> : ready ? <Check size={20} strokeWidth={2.8} aria-label={t('order.done')} /> : <b className="ln-ok"><Check size="1.15em" strokeWidth={3.2} />{t('order.markDone')}</b>}</div>; });
   };
-  const card = ({ o, items, ready, mins, late, warn }: (typeof list)[number]) => <Card key={o.id} className={`order card-in shrink-0 ${late ? 'st-late' : ''} ${o.takeaway ? 'st-pack' : ''}`}>
-    <OrderBand no={o.number} ready={ready} pack={o.takeaway} late={late} warn={warn} right={<Minutes n={mins} />} small={<>{o.table_label && <>{t('order.table')} {o.table_label} · </>}{t('order.since', { at: clock(o.created_at) })}</>} />
+  const card = ({ o, items, ready, mins, late, warn, at }: (typeof list)[number]) => <Card key={o.id} className={`order card-in shrink-0 ${late ? 'st-late' : ''} ${o.takeaway ? 'st-pack' : ''}`}>
+    <OrderBand no={o.number} ready={ready} pack={o.takeaway} late={late} warn={warn} right={<Minutes n={mins} />} small={<>{o.table_label && <>{t('order.table')} {o.table_label} · </>}{t(ready ? 'order.readyAt' : 'order.since', { at: clock(at) })}</>} />
     <div>{linesOf(items, ready)}</div>
     <div className="order-foot">
-      {o.status === 'complete' ? <button className="btn-ok min-w-0 flex-1 !font-extrabold" onClick={() => { haptic.success(); run(() => api.setOrderStatus(o.id, 'served')); }}><Check size={21} strokeWidth={2.6} /> {t('order.served')}</button>
+      {o.status === 'complete' ? <button className="btn-ok min-w-0 flex-1 !font-extrabold" onClick={() => { haptic.success(); serve(o); }}><Check size={21} strokeWidth={2.6} /> {t('order.served')}</button>
         : <button className="btn-ghost min-w-0 flex-1 text-ocean-ink2" onClick={() => setAsk({ o, what: 'close' })}>{t('order.closeOpen')}</button>}
       <button className="btn-ghost w-11 shrink-0 !px-0 text-ocean-ink2" aria-label={t('order.cancel')} title={t('order.cancel')} onClick={() => { haptic.warn(); setAsk({ o, what: 'cancel' }); }}><X size={19} strokeWidth={2.2} /></button></div>
   </Card>;
@@ -88,10 +87,10 @@ export function OrdersScreen({ c, data, guide }: { c: Cat; data: OrdersData; /**
         {w.error && <button className="btn-primary !min-h-[40px]" onClick={() => outbox.retry(w.key)}>{t('common.retry')}</button>}
         <button className="ico-btn surface" aria-label={t('wait.drop')} title={t('wait.drop')} onClick={() => { haptic.warn(); setDrop(w); }}><X size={19} strokeWidth={2.2} /></button></div>)}</Card>}
     {!empty && <div ref={box} className={phone ? 'space-y-5' : 'kan'} style={phone ? undefined : { gridTemplateColumns: `repeat(${room.cols}, minmax(0, 1fr))`, gridTemplateRows: `${cols.includes(0) ? 'auto ' : ''}minmax(0, 1fr)` }}>{groups.map((g, at) => { const n = phone ? 1 : cols[at]; return <section key={g.id} className={`kan-col ${n ? '' : 'kan-line'}`} data-col={g.id} style={{ gridColumn: n ? `span ${n}` : '1 / -1' }}>
-      <div className="flex h-7 shrink-0 items-center gap-2.5 px-0.5 text-lg font-extrabold">{g.name}<span className="font-semibold text-ocean-ink2">{g.rows.length}</span>{!n && <small className="truncate font-medium">{g.none}</small>}</div>
+      <div className="flex h-7 shrink-0 items-center gap-2.5 px-0.5 text-lg font-extrabold">{g.name}<span className="font-semibold text-ocean-ink2">{g.rows.length}</span>{!n ? <small className="truncate font-medium">{g.none}</small> : g.id === 'ready' && closeAfter > 0 && g.rows.length > 0 && <small className="kan-auto">{t('order.closesAfter', { n: closeAfter })}</small>}</div>
       {n > 0 && <div className={`kan-list ${n > 1 && g.rows.length ? 'kan-cols' : ''}`}>{!g.rows.length ? <div className="kan-none">{g.none}</div> : n > 1 ? split(g.rows, n).map((part, i) => <div key={i} className="kan-part">{part.map(card)}</div>) : g.rows.map(card)}</div>}</section>; })}</div>}
     {drop && <Confirm danger title={t('wait.dropAsk', { n: drop.number })} text={t('wait.dropText')} yes={t('wait.drop')} onClose={() => setDrop(null)} onYes={() => { outbox.drop(drop.key); setDrop(null); }} />}
     {ask?.what === 'cancel' && <Confirm danger title={t('order.cancelAsk', { n: ask.o.number })} text={t('order.cancelText')} yes={t('order.cancel')} onClose={() => setAsk(null)} onYes={() => run(() => api.setOrderStatus(ask.o.id, 'cancelled')).then(() => setAsk(null))} />}
-    {ask?.what === 'close' && <Confirm title={t('order.closeAsk', { n: ask.o.number })} text={t('order.closeText')} yes={t('order.closeYes')} onClose={() => setAsk(null)} onYes={() => { closedByHand.add(ask.o.id); return run(() => api.finishOrder(ask.o.id)).then(() => setAsk(null)); }} />}
+    {ask?.what === 'close' && <Confirm title={t('order.closeAsk', { n: ask.o.number })} text={t('order.closeText')} yes={t('order.closeYes')} onClose={() => setAsk(null)} onYes={() => { const { id } = ask.o; quietOnce.add(id); return run(() => api.finishOrder(id).catch(e => { quietOnce.delete(id); throw e; })).then(() => setAsk(null)); }} />}
   </div>;
 }

@@ -29,7 +29,7 @@ const lineOf = (i: OrderItem): Line => ({ key: ++seq, menu_item_id: i.menu_item_
 
 /**
  * Comandă nouă, gândită pentru tastatură: Nr. comandă ⏎, apoi Cod comandă ⏎ Cantitate ⏎ pentru fiecare produs. Enter pe codul gol
- * înseamnă „atât”: cursorul ajunge la Bucătar, unde ⏎ trimite tot. Fără masă.
+ * înseamnă „atât”: cu un singur bucătar comanda pleacă direct, iar cu mai mulți cursorul ajunge la Bucătar, unde ⏎ trimite tot. Fără masă.
  * O etichetă albă se scrie după codul produsului: cu minus se scoate ceva (12-30 = „FĂRĂ CEAPĂ”), cu plus se pune în plus (12+30 = „+ CEAPĂ”);
  * „-30” sau „+30” singur o pune pe ultimul produs adăugat. 12E = produsul 12 gătit cu produsul E, pe un singur rând.
  * Numărul unei comenzi aflate la bucătar adaugă produsele la ea. Codul O (sau 0), singur ori lipit de un cod (12O), înseamnă „La pachet” pentru toată comanda; O și P merg și lângă număr.
@@ -68,7 +68,7 @@ export function NewOrderScreen({ c, data, onGo }: { c: Cat; data?: OrdersData; o
   const all = withTyped(mine, 0); const count = all.reduce((a, l) => a + l.qty, 0);
   // ---- 3. bucătarul: ales pe linie › scris în casetă › cel din meniu › ultimul folosit. Comanda nu pleacă niciodată „nicăieri”.
   const cooks = useMemo(() => numberCooks(c.cat.stations), [c.cat.stations]); const cookById = (id?: string | null) => (id ? cooks.find(k => k.id === id) : undefined);
-  const picked = matchCook(cook, cooks);
+  const solo = cooks.length === 1, picked = matchCook(cook, cooks); useEffect(() => { if (solo) setCook(''); }, [solo]);   // un singur bucătar: nu e nimic de ales, deci nici casetă
   const destOf = (l: Pick<Line, 'menu_item_id' | 'station_id'>): Cook | undefined => cookById(l.station_id) ?? picked ?? cookById(c.menuById.get(l.menu_item_id)?.station_id) ?? cookById(localStorage.getItem('ro-last-cook')) ?? cooks[0];
   const dests = all.length ? cooks.filter(k => all.some(l => destOf(l)?.id === k.id)) : picked ? [picked] : cooks.length === 1 ? cooks : [];
   const who = dests.map(k => k.name).join(' + ');
@@ -153,9 +153,10 @@ export function NewOrderScreen({ c, data, onGo }: { c: Cat; data?: OrdersData; o
       ...(noPlus ? l.extra_ids.flatMap(id => c.menuById.get(id) ?? []).map(m => `+ ${pick(m.names, noPlus)}`) : []), ...(l.free_note?.split(' · ') ?? [])];
     return [...new Set(say)].join(' · ') || undefined;
   }
+  const sentAt = useRef(0);   // când a plecat ultima comandă
   async function send() {
     if (busy || !checkNum() || !checkCode()) return;
-    if (!cooks.length) return fail('cook', t('order.fast.noCook')); if (cook.trim() && !picked) return fail('cook', t('order.fast.unknownCook', { name: cook.trim() }));
+    if (!cooks.length) return fail('cook', t('order.fast.noCook')); if (!solo && cook.trim() && !picked) return fail('cook', t('order.fast.unknownCook', { name: cook.trim() }));
     setBusy(true); setNote(null);
     const key = crypto.randomUUID(); const told = new Set<string>();   // bucătarii care au aflat deja că e la pachet
     const items = all.map(({ key: _, ...line }) => { const station_id = destOf(line)!.id; const first = !told.has(station_id); told.add(station_id); return { ...line, id: crypto.randomUUID(), station_id, free_note: noteFor({ ...line, key: 0 }, station_id, first) }; });
@@ -165,10 +166,10 @@ export function NewOrderScreen({ c, data, onGo }: { c: Cat; data?: OrdersData; o
       localStorage.setItem('ro-last-number', String(number)); if (dests.length === 1) localStorage.setItem('ro-last-cook', dests[0].id);
       setSent({ key, ids: items.map(i => i.id), number: number!, cook, who, pack: packNow, lines: all.map(l => ({ ...l, key: ++seq })) });
       if (gone) { haptic.success(); toast(t(adding ? 'order.addedTo' : 'order.sentTo', { n: number!, who }), 'ok', { tag: 'sent' }); } else { haptic.warn(); toast(t('wait.toast', { n: number! }), 'warn', { tag: 'sent' }); }
-      reset(); if (keyboard) focus('num');
+      reset(); sentAt.current = Date.now(); if (keyboard) focus('num');
     } catch (e: any) {
       const m = String(e?.message ?? e); if (/out of range/i.test(m)) fail('num', t('order.fast.range', { max }));
-      else fail('cook', /station unavailable/i.test(m) ? t('order.cookGone') : /menu item unavailable/i.test(m) ? t('order.itemGone') : m);
+      else fail(solo ? 'code' : 'cook', /station unavailable/i.test(m) ? t('order.cookGone') : /menu item unavailable/i.test(m) ? t('order.itemGone') : m);
     } finally { setBusy(false); }
   }
   /** Ia înapoi ultima comandă (cât bucătarul nu a terminat nimic din ea) și o pune la loc în casete, gata de corectat. Dacă produsele fuseseră adăugate la alta, vin toate, împreună. */
@@ -199,20 +200,20 @@ export function NewOrderScreen({ c, data, onGo }: { c: Cat; data?: OrdersData; o
       {over ? <span className="chip chip-warn">{t('order.fast.left', { n: left!.qty })}</span> : lvl !== 'ok' && <span className="chip chip-warn">{t(lvl === 'out' ? 'stock.out' : 'stock.low')}</span>}
       {at === 'qty' && !qty && typed.item && <span className="text-ocean-ink2">{t('order.fast.one')}</span>}</>
     : typed.pack ? <TakeawayTag />
-    : <span className="font-semibold text-ocean-ink2">{at !== 'num' ? t(!coded.length ? 'order.fast.noCodes' : mine.length ? 'order.fast.more' : 'order.fast.needCode') : adding ? <b className="text-ocean-700">{t('order.fast.adding', { n: number! })}</b> : num && holder ? t('order.fast.reuse', { n: number! }) : !num && auto != null ? t('order.fast.auto', { n: auto }) : t('order.fast.needCode')}</span>;
+    : <span className="font-semibold text-ocean-ink2">{at !== 'num' ? t(!coded.length ? 'order.fast.noCodes' : !mine.length ? 'order.fast.needCode' : solo ? 'order.fast.moreSend' : 'order.fast.more') : adding ? <b className="text-ocean-700">{t('order.fast.adding', { n: number! })}</b> : num && holder ? t('order.fast.reuse', { n: number! }) : !num && auto != null ? t('order.fast.auto', { n: auto }) : t('order.fast.needCode')}</span>;
   const repair = halted && <button type="button" tabIndex={-1} className="btn-soft !min-h-[2rem] !px-3 !py-0" onClick={() => { haptic.tap(); setNote(null); api.setStopped(halted.id, false).then(c.refetch).catch(e => toast(e.message, 'warn')); editCode(code); }}><Undo2 size={16} strokeWidth={2.2} /> {t('stock.back')}</button>;
-  const destChips = cooks.length ? <>{!phone && <span className="mr-1 text-ocean-ink2">{t('order.for')}</span>}{cookChips(k => dests.includes(k), k => { setNote(null); setCook(cook === String(k.n) ? '' : String(k.n)); if (keyboard) focus('cook'); }, cooks.length > 1)}</>
+  const destChips = solo ? null : cooks.length ? <>{!phone && <span className="mr-1 text-ocean-ink2">{t('order.for')}</span>}{cookChips(k => dests.includes(k), k => { setNote(null); setCook(cook === String(k.n) ? '' : String(k.n)); if (keyboard) focus('cook'); }, true)}</>
     : <button type="button" className="btn-soft !min-h-[2rem] !py-0" onClick={() => onGo('stations')}><Plus size={17} strokeWidth={2.2} /> {t('stn.addKitchen')}</button>;
   const packButton = <><div className="entry-kind"><span className="label truncate max-md:!text-xs">{t('order.fast.kind')}</span><button type="button" tabIndex={-1} aria-pressed={packed} title={t('order.fast.pack')} className={`pack-btn ${packed ? 'pack-btn-on' : ''}`} onClick={() => { togglePack(); if (keyboard) refs.code.current?.focus(); }}>
     <ShoppingBag size={19} strokeWidth={2.2} className="shrink-0" /><span className="min-w-0">{t('order.takeaway')}</span></button></div><span className="entry-sep" /></>;
-  const boxes: EntryBox<BoxId>[] = [
-    { id: 'num', width: 'entry-num', label: t('order.fast.num'), ref: refs.num, value: num, placeholder: auto == null ? '—' : String(auto), keys: 'numeric', after: packButton, onChange: onNum, onClear: () => onNum(''), onEnter: () => { if (checkNum()) focus('code'); }, error: numError },
-    { id: 'code', width: 'entry-code', label: t('order.fast.code'), ref: refs.code, value: code, placeholder: '', onChange: onCode, onClear: () => onCode(''), onEnter: () => { if (typed.pack && !typed.item && !onLast) { haptic.tap(); setPack(true); setCode(''); setNote(null); return focus('code'); } if (!checkCode()) return; if (onLast) addTyped(); else focus(code ? 'qty' : 'cook'); },
+  const every: EntryBox<BoxId>[] = [
+    { id: 'num', width: 'entry-num', label: t('order.fast.num'), ref: refs.num, value: num, placeholder: auto == null ? '—' : String(auto), keys: 'numeric', after: packButton, onChange: onNum, onClear: () => onNum(''), onEnter: () => { if (!num && Date.now() - sentAt.current < 300) return; if (checkNum()) focus('code'); }, error: numError },   // un Enter în plus, din obișnuință, imediat după trimitere: cursorul rămâne la număr
+    { id: 'code', width: 'entry-code', label: t('order.fast.code'), ref: refs.code, value: code, placeholder: '', onChange: onCode, onClear: () => onCode(''), sends: solo && !code && mine.length > 0, onEnter: () => { if (typed.pack && !typed.item && !onLast) { haptic.tap(); setPack(true); setCode(''); setNote(null); return focus('code'); } if (!checkCode()) return; if (onLast) addTyped(); else if (code) focus('qty'); else if (solo) send(); else focus('cook'); },
       error: errorOf('code', (typed.dead || !typed.code) && codeError) },
     { id: 'qty', width: 'entry-qty', skip: !typed.code, label: t('common.qty'), ref: refs.qty, value: qty, placeholder: typed.item ? '1' : '', keys: 'numeric', onChange: onQty, onClear: () => setQty(''), onEnter: addTyped, error: null },
-    { id: 'cook', width: 'entry-cook', fits: 4, label: t('order.fast.cook'), ref: refs.cook, value: cook, placeholder: dests.map(k => k.n).join('+'), onChange: raw => { if (/^[+-]$/.test(raw)) return editCode(cleanEntry(code + raw), true); setCook(raw.slice(0, 40)); setNote(null); }, onClear: () => setCook(''), onEnter: send,
+    { id: 'cook', width: 'entry-cook', fits: 4, sends: true, label: t('order.fast.cook'), ref: refs.cook, value: cook, placeholder: dests.map(k => k.n).join('+'), onChange: raw => { if (/^[+-]$/.test(raw)) return editCode(cleanEntry(code + raw), true); setCook(raw.slice(0, 40)); setNote(null); }, onClear: () => setCook(''), onEnter: send,
       error: errorOf('cook', !!cook.trim() && !!cooks.length && !picked && t('order.fast.unknownCook', { name: cook.trim() })) },
-  ];
+  ]; const boxes = solo ? every.filter(b => b.id !== 'cook') : every;
   const onNow = typed.code ? tags : all[all.length - 1] ?? NO_LABELS; const [before, after] = many('n.portions', count).split(String(count)); const nowKey = typed.item ? 0 : onLast ? last.key : null;
   const rowOf = (l: Line) => { const m = c.menuById.get(l.menu_item_id); const k = destOf(l); const no = stopped(l); const see = m ? kitchenLangs : [];
     return <div key={l.key} data-key={l.key} className={`slip-row ${l.key === nowKey ? 'slip-now' : ''}`}><div className="slip-row-in"><Qty n={l.qty} />
@@ -256,7 +257,7 @@ export function NewOrderScreen({ c, data, onGo }: { c: Cat; data?: OrdersData; o
           {adding && <>{groupHead('already', t('order.already'), undefined, sum(already))}{already.map(i => <div key={i.id} className="slip-row slip-old"><div className="slip-row-in"><Qty n={i.qty} /><div className="tag-line min-w-0"><div className="slip-name">{dishName(i, c.menuById, lang)}</div><div className="order-tags"><LabelTags of={i} byId={c.labelById} lang={lang} /></div></div></div></div>)}</>}</div>
         <div className="slip-foot">{all.length > 0 && <div className="flex justify-between text-ocean-ink2"><span>{many('n.products', all.length)}</span><b className="font-semibold text-ocean-ink">{many('n.portions', count)}</b></div>}
           <div className="flex gap-2">{(all.length > 0 || num || cook || packed) && <button className="btn-ghost btn-lg w-[3.625rem] shrink-0 !px-0 text-ocean-ink2" aria-label={t('order.clear')} title={t('order.clear')} onClick={() => { reset(); if (keyboard) focus('num'); }}><Eraser size={21} strokeWidth={2} /></button>}
-            <div className="slip-send min-w-0 flex-1"><button className="btn-primary btn-lg w-full gap-2.5 !px-3" disabled={busy || !all.length} onClick={send}><Send size={21} strokeWidth={2.1} className="send-ico" /> <span className="min-w-0 truncate">{busy ? t('order.sending') : adding ? t('order.addTo', { n: number!, who: '' }).replace(/[ ·]+$/, '') : dests.length ? t('order.sendTo', { who: '' }).trim() : t('order.send')}</span>{!busy && dests.map(k => <span key={k.id} className="cook-mini" style={color.style(k)} title={k.name}>{k.n}</span>)}</button></div></div></div>
+            <div className="slip-send min-w-0 flex-1"><button className="btn-primary btn-lg w-full gap-2.5 !px-3" disabled={busy || !all.length} onClick={send}><Send size={21} strokeWidth={2.1} className="send-ico" /> <span className="min-w-0 truncate">{busy ? t('order.sending') : adding ? t('order.addTo', { n: number!, who: '' }).replace(/[ ·]+$/, '') : dests.length && !solo ? t('order.sendTo', { who: '' }).trim() : t('order.send')}</span>{!busy && !solo && dests.map(k => <span key={k.id} className="cook-mini" style={color.style(k)} title={k.name}>{k.n}</span>)}</button></div></div></div>
       </section>
     </div></div>
     {edit && <ItemModal m={edit} labels={labels} cooks={cooks} late={c.cat.restaurant?.late_minutes ?? 20} onClose={() => setEdit(null)} onAdd={l => { const k = ++seq; setLines(ls => [...ls, { ...l, key: k }]); setEdit(null); if (keyboard) focus('code'); }} />}

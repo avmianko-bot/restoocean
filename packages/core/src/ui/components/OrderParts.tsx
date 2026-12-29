@@ -3,9 +3,12 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { dishName, formatTimer, pick, timerValue } from '../../domain/rules';
 import type { Label, Lang, Marked, MenuItem, OrderItem, Sign } from '../../domain/types';
 import { useI18n } from '../../i18n';
+import { serverNow } from '../../services/clock';
 
 /** Ceas comun (1 Hz) pentru cronometre. */
 export function useNow(ms = 1000) { const [n, setN] = useState(Date.now()); useEffect(() => { const i = setInterval(() => setN(Date.now()), ms); return () => clearInterval(i); }, [ms]); return n; }
+/** La fel, dar cu ora de pe server: pentru minutele comenzilor. */
+export function useServerNow(every?: number) { useNow(every); return serverNow(); }
 
 export function Timer({ item, now }: { item: Pick<OrderItem, 'timer_mode' | 'target_seconds' | 'created_at' | 'done_at'>; now: number }) {
   const { t } = useI18n(); const v = timerValue(item, now);
@@ -29,15 +32,16 @@ export function LabelTags({ of, byId, lang, onRemove }: { of: Marked; byId: Map<
 /** „La pachet”, pe roșu: semnul mic, de lângă text. */
 export function TakeawayTag({ className = '' }: { className?: string }) { const { t } = useI18n(); return <span className={`pack-tag ${className}`}><ShoppingBag size="1.1em" strokeWidth={2.4} />{t('order.takeaway')}</span>; }
 
+const FRESH = { new: 'order.isNew', added: 'order.isAdded', fixed: 'order.isFixed' } as const;
 export interface BandProps {
-  no: ReactNode; /** neatinsă încă de bucătar: comandă nouă sau produs adăugat la una veche */ fresh?: 'new' | 'added'; ready?: boolean; pack?: boolean; late?: boolean; /** se apropie de întârziere */ warn?: boolean;
+  no: ReactNode; /** neatinsă încă de bucătar: comandă nouă, produs adăugat la una veche sau una corectată la Casier */ fresh?: 'new' | 'added' | 'fixed'; /** anulată la Casier */ gone?: boolean; ready?: boolean; pack?: boolean; late?: boolean; /** se apropie de întârziere */ warn?: boolean;
   /** rândul mic de sub titlu, ex. „primită la 12:33” */ small?: ReactNode; /** în dreapta: minutele sau porțiile */ right?: ReactNode;
 }
-/** Banda de sus a unei comenzi, la fel pe tabletă, la Casier și pe comanda care se scrie: numărul în pătratul lui, ce e special la ea și de cât timp așteaptă. Roșu = la pachet, galben = întârzie, culoarea aplicației = nouă sau gata de servit. */
-export function OrderBand({ no, fresh, ready, pack, late, warn, small, right }: BandProps) {
-  const { t } = useI18n(); const words = [fresh && ['is-new', t(fresh === 'new' ? 'order.isNew' : 'order.isAdded')], ready && ['is-ready', t('order.complete')], pack && ['is-pack', t('order.takeaway')], late && ['is-late', t('order.isLate')]].filter((x): x is [string, string] => !!x);
+/** Banda de sus a unei comenzi, la fel pe tabletă, la Casier și pe comanda care se scrie: numărul în pătratul lui, ce e special la ea și de cât timp așteaptă. Roșu = la pachet, galben = întârzie, culoarea aplicației = nouă sau gata de servit, alb (negru pe tema luminoasă) = anulată. */
+export function OrderBand({ no, fresh, gone, ready, pack, late, warn, small, right }: BandProps) {
+  const { t } = useI18n(); const words = [gone && ['is-gone', t('order.isGone')], fresh && ['is-new', t(FRESH[fresh])], ready && ['is-ready', t('order.complete')], pack && ['is-pack', t('order.takeaway')], late && ['is-late', t('order.isLate')]].filter((x): x is [string, string] => !!x);
   const style = { '--w': (words.reduce((a, w) => a + widthOf(w[1]) + .95, 0) - .95).toFixed(1) } as CSSProperties;
-  return <div className={`band ${fresh ? 'band-new' : ready ? 'band-ready' : ''} ${late ? 'band-late' : warn ? 'band-warn' : ''} ${pack ? 'band-pack' : ''}`}><div className="band-no">{no}</div>
+  return <div className={`band ${gone ? 'band-gone' : fresh ? 'band-new' : ready ? 'band-ready' : ''} ${late ? 'band-late' : warn ? 'band-warn' : ''} ${pack ? 'band-pack' : ''}`}><div className="band-no">{no}</div>
     <div className="band-txt">{words.length > 0 && <b style={style}>{words.map(([cls, text]) => <span key={cls} className={cls}>{text}</span>)}</b>}{small && <small className={words.length ? '' : 'band-alone'}>{small}</small>}</div>{right && <div className="band-time">{right}</div>}</div>;
 }
 /** Minutele de când așteaptă o comandă, pentru dreapta benzii. */

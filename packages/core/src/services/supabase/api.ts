@@ -1,5 +1,7 @@
 import { currentUser, supabase } from './client';
 import { notifyLocalChange } from './changes';
+import { serverNow } from '../clock';
+import { readySince } from '../../domain/rules';
 import type { Category, Copy, CopyRow, Device, Label, Lang, MenuItem, Names, Order, OrderItem, Restaurant, Sale, SentLine, Station, StockRow } from '../../domain/types';
 
 function ok<T>(r: { data: T | null; error: { message: string; code?: string } | null }): T { if (r.error) throw Object.assign(new Error(r.error.message), { code: r.error.code ?? '' }); return r.data as T; }
@@ -58,9 +60,18 @@ export const api = {
   },
   /** „Gata” (sau înapoi în lucru) pentru unul sau mai multe produse, într-o singură cerere: trimise separat, comanda putea rămâne „în lucru” deși totul era gata. */
   async setItemsDone(ids: string[], done: boolean) { if (ids.length) ok(await supabase.from('ro_order_items').update({ status: done ? 'done' : 'pending' }).in('id', ids)); notifyLocalChange('ro_order_items'); },
-  async setOrderStatus(id: string, status: 'served' | 'cancelled') { ok(await supabase.from('ro_orders').update({ status }).eq('id', id)); notifyLocalChange('ro_orders'); },
+  /** `complete` = o aduce înapoi printre cele gata de servit. */
+  async setOrderStatus(id: string, status: 'complete' | 'served' | 'cancelled') { ok(await supabase.from('ro_orders').update({ status }).eq('id', id)); notifyLocalChange('ro_orders'); },
   /** Închide ca servită o comandă la care bucătarul a uitat să apese „Gata”: ce a rămas se bifează (stocul și istoricul rămân corecte), apoi numărul se eliberează. */
   async finishOrder(id: string) { ok(await supabase.from('ro_order_items').update({ status: 'done' }).eq('order_id', id).eq('status', 'pending')); await api.setOrderStatus(id, 'served'); },
+  /** Închide comenzile gata de cel puțin `minutes` minute; întoarce ce s-a închis. Se uită întâi pe server: dacă între timp s-a adăugat un produs sau bucătarul a luat-o înapoi, comanda rămâne. */
+  async closeReady(ids: string[], minutes: number): Promise<string[]> {
+    const items = await api.activeOrderItems(ids), before = serverNow() - minutes * 60000;
+    const old = ids.filter(id => { const mine = items.filter(i => i.order_id === id); return mine.length > 0 && mine.every(i => i.status === 'done') && readySince(mine) <= before; }); if (!old.length) return [];
+    const closed = ok(await supabase.from('ro_orders').update({ status: 'served' }).in('id', old).in('status', ['open', 'complete']).select('id')) as { id: string }[]; notifyLocalChange('ro_orders'); return closed.map(o => o.id);
+  },
+  /** Care dintre comenzile acestea au fost anulate. */
+  async cancelled(ids: string[]): Promise<string[]> { return (ok(await supabase.from('ro_orders').select('id').in('id', ids).eq('status', 'cancelled')) as { id: string }[]).map(o => o.id); },
 
   // ---- produse și stoc (Casier) ----
   async upsert<T extends object>(table: string, row: T): Promise<any> { const r = ok(await supabase.from(table).upsert(row as any).select().single()); notifyLocalChange(table); return r; },
@@ -86,7 +97,9 @@ export const api = {
   async stockAdd(menu_item_id: string, delta: number): Promise<number> { return Number(ok(await supabase.rpc('ro_stock_add', { p_menu: menu_item_id, p_delta: delta }))); },
   async stockSet(menu_item_id: string, qty: number): Promise<number> { return Number(ok(await supabase.rpc('ro_stock_set', { p_menu: menu_item_id, p_qty: Math.round(qty) }))); },
   /** „S-a terminat” / „Îl am din nou”, din Casier sau de pe tabletă. Cantitatea numărată rămâne cum era. */
-  async setStopped(menu_item_id: string, stopped: boolean) { ok(await supabase.from('ro_stock').update({ stopped, updated_at: new Date().toISOString() }).eq('menu_item_id', menu_item_id).select('menu_item_id').single()); notifyLocalChange('ro_stock'); },
+  async setStopped(menu_item_id: string, stopped: boolean) { ok(await supabase.from('ro_stock').update({ stopped, updated_at: new Date(serverNow()).toISOString() }).eq('menu_item_id', menu_item_id).select('menu_item_id').single()); notifyLocalChange('ro_stock'); },
+  /** „Le am din nou”, pentru mai multe produse deodată. */
+  async startAgain(ids: string[]) { ok(await supabase.from('ro_stock').update({ stopped: false, updated_at: new Date(serverNow()).toISOString() }).in('menu_item_id', ids)); notifyLocalChange('ro_stock'); },
   /** Produsele mai vechi, fără rând în stoc, primesc unul care nu se numără până nu scrii o cantitate. */
   async ensureStockRows(menuIds: string[], restaurant_id: string) { if (menuIds.length) ok(await supabase.from('ro_stock').upsert(menuIds.map(menu_item_id => ({ menu_item_id, restaurant_id, tracked: false })), { onConflict: 'menu_item_id', ignoreDuplicates: true })); notifyLocalChange('ro_stock'); },
   async patchStation(id: string, patch: Partial<Station>) { ok(await supabase.from('ro_stations').update(patch).eq('id', id)); notifyLocalChange('ro_stations'); },

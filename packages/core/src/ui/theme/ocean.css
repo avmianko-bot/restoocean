@@ -58,6 +58,10 @@ body { margin: 0; overflow: hidden; background: var(--bg); color: var(--ink); fo
 
   /* ----- notificări: panou cu dungă colorată în stânga ----- */
   .toast { @apply glass flex items-center gap-2.5 p-1.5 pl-3.5; background: var(--panel3); box-shadow: inset 4px 0 0 rgb(var(--ac2)), var(--pop); }
+  /* „Gata de servit” (Casier): numărul comenzii, roșu la una „La pachet”; „Le ai din nou?”: produsele oprite, pe coloane egale sub întrebare. O treime de rând se vede mereu, ca să se știe că mai sunt */
+  .ready-no { @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-xl font-extrabold leading-none; background: var(--panel); } .ready-pack { background: var(--red); color: #fff; }
+  .back-list { @apply order-last grid max-h-[7rem] gap-1.5 overflow-y-auto; flex: 1 0 100%; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); }
+  .back-it { @apply flex h-10 min-w-0 items-center gap-2 rounded-lg px-3 text-left text-[1.0625rem] font-semibold leading-none transition-colors; background: var(--panel); font-family: var(--fc); } .back-it:hover { background: var(--panel2); }
   .toast-ok { box-shadow: inset 4px 0 0 rgb(var(--ok2)), var(--pop); } .toast-warn { box-shadow: inset 4px 0 0 var(--amb), var(--pop); } .toast-info { box-shadow: inset 4px 0 0 var(--ink2), var(--pop); }
 
   /* ----- butoane ----- */
@@ -101,7 +105,7 @@ body { margin: 0; overflow: hidden; background: var(--bg); color: var(--ink); fo
   /* ----- semne mici ----- */
   .chip { @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-0.5 text-sm font-bold leading-snug; background: var(--panel3); color: var(--ink); }
   .chip-ok { background: var(--ok-bg); color: var(--ok-fg); } .chip-warn { background: rgba(255,191,43,.17); color: var(--amb-fg); } .chip-late { background: var(--amb); color: var(--amb-ink); } .chip-bad { background: rgba(226,51,42,.16); color: var(--red-fg); }
-  .badge { @apply inline-flex h-[1.4rem] min-w-[1.4rem] shrink-0 items-center justify-center rounded-md px-1.5 text-[.9375rem] font-extrabold leading-none text-white; background: rgb(var(--ac2)); }
+  .badge { @apply inline-flex h-[1.4rem] min-w-[1.4rem] shrink-0 items-center justify-center rounded-md px-1.5 text-[.9375rem] font-extrabold leading-none text-white; background: rgb(var(--ac2)); } .badge-ok { background: rgb(var(--ok2)); } .badge-quiet { background: var(--line2); color: var(--ink); }
   .text-bad { color: var(--red-fg); } .text-good { color: var(--ok-fg); } .text-warnc { color: var(--amb-fg); }
   .banner-warn { background: linear-gradient(rgba(255,191,43,.16), rgba(255,191,43,.16)), var(--panel); color: var(--amb-fg); }
   /* câte porții: „1” simplu, iar de la 2 în sus pe culoarea aplicației, ca „2×” să sară în ochi */
@@ -140,6 +144,7 @@ body { margin: 0; overflow: hidden; background: var(--bg); color: var(--ink); fo
   .band-warn .band-time b { color: var(--amb-fg); }
   .band-new, .band-ready { background: rgb(var(--ok2)); color: #fff; } .band-new .band-no, .band-ready .band-no { background: rgba(0,0,0,.18); }
   .band-late { background: var(--amb); color: var(--amb-ink); } .band-late .band-no { background: rgba(0,0,0,.1); }
+  .band-gone { background: var(--ink); color: var(--panel); } .band-gone .band-no { background: rgba(128,128,128,.3); }
   .band-pack { background: var(--red); color: #fff; } .band-pack .band-no { background: rgba(0,0,0,.2); }
   .band-new.band-late .band-no, .band-new.band-pack .band-no { background: rgb(var(--ok2)); color: #fff; }
   .band-pack.band-late .band-time { @apply pl-[.7em]; background: var(--amb); color: var(--amb-ink); } .band-pack.band-warn .band-time b { color: #fff; }
@@ -154,6 +159,9 @@ body { margin: 0; overflow: hidden; background: var(--bg); color: var(--ink); fo
   .order-tags { @apply flex flex-wrap items-center; gap: .16em .36em; margin-top: .14em; }
   .tick { @apply flex items-center justify-center justify-self-center; width: 2em; height: 2em; border-radius: .56em; border: 2px solid var(--line2); color: transparent; } button.order-row:hover .tick { border-color: rgb(var(--ac0)); }
   .row-done .order-name { color: var(--off); text-decoration: line-through; } .row-done .qty { background: none; color: var(--off); } .row-done .order-tags { opacity: .45; } .row-done .tick { background: var(--line2); color: rgb(var(--o700)); }
+  /* anulată la Casier: tăiată toată, până apasă bucătarul „Am înțeles” */
+  .st-gone .order-list { @apply pointer-events-none; } .st-gone-sure { box-shadow: 0 0 0 2px var(--ink); } .st-gone-sure .order-list { opacity: .55; } .st-gone-sure .order-name { text-decoration: line-through; text-decoration-thickness: .12em; } .st-gone-sure .tick { visibility: hidden; }
+  .btn-gone { @apply btn; background: var(--ink); color: var(--panel); }
   /* cât se măsoară cât loc cere fiecare comandă, rândurile au înălțimea lor; pe telefon rămân așa */
   .cards-measure { align-items: start; } .cards-measure .order-list, .cards-free .order-list { grid-template-rows: none; grid-auto-rows: min-content; } .cards-free .order-row { min-height: 2.9em; }
   .go { @apply flex shrink-0 select-none items-center justify-center font-extrabold transition-colors active:brightness-90; gap: .45em; min-height: 2.45em; font-size: 1.125em; background: var(--go-bg); color: var(--go-fg); } .go svg { color: var(--go-ico); }
@@ -164,6 +172,7 @@ body { margin: 0; overflow: hidden; background: var(--bg); color: var(--ink); fo
   /* ----- Casier: comenzile în două grupe, pe coloane egale; câte coloane ia fiecare hotărăște ecranul „Comenzi” ----- */
   .kan-page { container: kan / inline-size; } .kan-legend { @apply ml-auto flex flex-wrap items-center gap-x-4 gap-y-1.5; } @container kan (max-width: 54rem) { .kan-legend { display: none; } }
   .kan { @apply grid min-h-0 flex-1 gap-x-4 gap-y-2; font-size: calc(1rem * var(--kf, 1)); } @container kan (min-width: 82rem) { .kan { font-size: calc(1.125rem * var(--kf, 1)); } }
+  .kan-auto { @apply ml-auto truncate text-sm font-medium; color: var(--ink2); }
   .kan-line { order: -1; } .kan-line small { font-size: .875rem; color: var(--off); }   /* o grupă goală, când cealaltă are nevoie de tot ecranul */
   .kan-col { @apply flex min-h-0 flex-col; } .kan-list { @apply flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto rounded-[.625rem]; padding: 2px 2px 3px; } .kan-cols { @apply flex-row items-start gap-4; } .kan-part { @apply flex min-w-0 flex-1 flex-col gap-3; }
   .kan-none { @apply rounded-[.625rem] px-3 py-6 text-center text-sm font-semibold; color: var(--off); border: 1px dashed var(--line2); }
@@ -214,6 +223,12 @@ body { margin: 0; overflow: hidden; background: var(--bg); color: var(--ink); fo
 
   /* ----- tabele ----- */
   .tbl { @apply glass overflow-hidden; container: tbl / inline-size; } .tbl-row { @apply flex min-h-[3rem] flex-wrap items-center gap-x-3 gap-y-1.5 px-3.5 py-1 md:min-h-[2.75rem] md:py-[.1875rem]; } .tbl-row + .tbl-row { border-top: 1px solid var(--line); } .tbl-head { @apply min-h-[2.4rem] shrink-0 text-sm font-semibold; background: var(--panel2); color: var(--ink2); }
+  /* pe tabletă: două coloane, cu o linie între ele; pe telefon rămâne una */
+  .tbl-two { @apply grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(22rem, 50% - 1px)), 1fr)); } .tbl-two > .tbl-row { margin: -1px 0 0 -1px; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+  /* stocul pe tabletă: numărătoarea stă lângă nume unde e loc, altfel sub el, iar pe două coloane înguste butonul e doar scris */
+  .stk-qty { @apply order-last w-full pb-1.5 pl-[3.35rem]; } .stk-btn { @apply w-[8.75rem] shrink-0 !gap-1.5 !px-2; min-height: 48px !important; }
+  @container tbl (min-width: 36rem) { .stk-qty { order: 0; width: auto; padding: 0; } .stk-btn { width: 9.75rem; } }
+  @container tbl (min-width: 44rem) and (max-width: 69.99rem) { .stk-qty { order: 9999; width: 100%; padding: 0 0 .375rem 3.35rem; } .stk-btn { width: 7.25rem; } .stk-btn svg { display: none; } }
   /* produsele: cod, nume, bucătar, stoc, „S-a terminat”, creion; pe telefon stocul și butonul trec sub nume */
   .prod-row { @apply grid gap-x-4 py-[3px]; grid-template-columns: 2.6rem minmax(0, 1fr) minmax(0, 11rem) 9.5rem 9.75rem 2.25rem; } .prod-row-1 { grid-template-columns: 2.6rem minmax(0, 1fr) 9.5rem 9.75rem 2.25rem; }
   .prod-cook { @apply flex min-w-0 items-center gap-2 font-semibold; color: var(--ink2); } .prod-qty { @apply flex justify-center; } .prod-stop { @apply w-full; }
@@ -229,7 +244,7 @@ body { margin: 0; overflow: hidden; background: var(--bg); color: var(--ink); fo
 
   /* ----- setări: numele în stânga, ce se alege în dreapta, linii între ele ----- */
   .set-row { @apply flex flex-wrap items-center gap-x-8 gap-y-2.5 py-3.5; min-height: 64px; } .set-row + .set-row { border-top: 1px solid var(--line); } .set-row > :first-child { @apply min-w-[12rem] flex-1; } .set-row b { @apply block text-lg font-bold leading-tight; } .set-row small { @apply mt-0.5 block text-sm font-medium leading-snug; color: var(--ink2); }
-  .set-card { @apply flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left leading-tight transition-colors; min-height: 56px; color: var(--ink); } .set-card:hover { background: var(--panel2); } .set-ico { @apply flex w-6 shrink-0 items-center justify-center; color: var(--ink2); }
+  .set-card { @apply flex w-full shrink-0 items-center gap-3 rounded-lg px-3 py-2 text-left leading-tight transition-colors; min-height: 56px; color: var(--ink); } .set-card:hover { background: var(--panel2); } .set-ico { @apply flex w-6 shrink-0 items-center justify-center; color: var(--ink2); }
   .set-card-on, .set-card-on:hover { background: var(--panel3); } .set-card-on .set-ico { color: rgb(var(--o700)); }
   .switch { @apply relative block h-7 w-12 shrink-0 rounded-full transition-colors; background: var(--line2); } .switch::after { @apply absolute left-[3px] top-[3px] h-[22px] w-[22px] rounded-full bg-white transition-transform; content: ''; } .switch-on { background: rgb(var(--ac2)); } .switch-on::after { transform: translateX(20px); }
   .seg { @apply inline-flex max-w-full flex-wrap gap-1 rounded-[.5625rem] p-1; background: var(--panel); } .glass .seg { background: var(--panel2); } .seg-it { @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[.4375rem] px-3.5 py-1.5 font-semibold leading-tight transition-colors; min-height: 36px; color: var(--ink2); } .seg-it:hover { color: var(--ink); } .seg-on { background: var(--panel3); color: var(--ink); } @media (max-width: 640px) { .seg-it { @apply gap-1.5 px-2 text-sm; } }
@@ -238,9 +253,11 @@ body { margin: 0; overflow: hidden; background: var(--bg); color: var(--ink); fo
 
   /* ----- meniul: la Casier lateral, pe tabletă sus, pe telefon jos ----- */
   .side { @apply flex w-[13.5rem] shrink-0 flex-col px-3 pb-3 pt-[1.125rem]; background: var(--panel); border-right: 1px solid var(--line); } .side-mini { @apply w-[3.75rem] px-2; }
+  .side-pin { @apply -mx-1 shrink-0; } .side-pin > * { @apply mt-2; } .side-pin .toast-ok { box-shadow: inset 4px 0 0 rgb(var(--ok2)); }   /* locul anunțului „Gata de servit”, deasupra butoanelor de jos */
   .side-top { @apply flex min-h-[2.125rem] items-center gap-2.5 px-2 pb-4; }
   .nav-item { @apply flex w-full shrink-0 items-center gap-3 rounded-lg px-3 text-left text-[1.125rem] font-semibold leading-tight transition-colors; min-height: 44px; color: var(--ink2); } .dark .nav-item { color: #C3CAD3; } .nav-item:hover { background: var(--panel2); color: var(--ink); }
   .nav-item-on, .nav-item-on:hover, .dark .nav-item-on { background: var(--panel3); color: var(--ink); } .nav-item-on .nav-ico { color: rgb(var(--o700)); }
+  .nav-ready { @apply mt-px block text-[.9375rem] font-extrabold leading-none; color: var(--ok-fg); }
   .nav-item-mini { @apply justify-center px-0; } .nav-ico { @apply flex w-[1.375rem] shrink-0 items-center justify-center; }
   .nav-group { @apply px-3 pb-1.5 pt-3.5 text-[.9375rem] font-semibold leading-tight; color: var(--ink2); }
   .nav-tools { @apply grid shrink-0 grid-cols-3 gap-[7px] py-3; } .nav-tools button { @apply flex h-10 items-center justify-center rounded-lg transition-colors; background: var(--panel2); color: var(--ink2); } .nav-tools button:hover { background: var(--panel3); color: var(--ink); }
