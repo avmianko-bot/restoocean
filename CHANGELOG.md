@@ -1,5 +1,12 @@
 # Istoric versiuni
 
+## 3.1.0 (2026-12-29) – istoricul salvat ca PDF sau șters, doar din Casier
+- **Casier › Istoric**:
+  - „Salvează PDF”: ce s-a vândut, pe produse, apoi fiecare comandă cu ora, produsele, etichetele și bucătarul, pentru perioada și bucătarul alese. Programul întreabă unde îl pui, apoi îl deschide (`electron/pdf.cjs`, `historyPdf.ts`).
+  - „Șterge istoricul”: pe perioada aleasă, pentru toți bucătarii, după o întrebare de siguranță care oferă și PDF-ul. Cu cod PIN pus, îl cere înainte. Comenzile care nu sunt încă servite rămân.
+- **Bucătărie**: nicio schimbare; tableta nu are butoanele, iar baza de date o refuză.
+- Bază de date: o funcție nouă, `ro_clear_history` (`supabase/version_3_1_0.sql`). Nu schimbă nimic din ce există.
+
 ## 3.0.0 (2026-12-29) – aspect nou în ambele aplicații: cartele egale, fond închis
 - **Baza comună** (`packages/core/src/ui/theme/ocean.css`): suprafețe plate, fără sticlă, umbre și valuri; tot ce se vede stă pe aceleași linii și are aceleași înălțimi. Scrisul e Sofia Sans, îngust (în `theme/fonts`, licența OFL), ca numele lungi să încapă pe un rând. O culoare are un singur înțeles: albastru (sau culoarea aleasă) = nouă ori gata de servit, roșu = la pachet, galben = întârzie, verde = se pune în plus. Scrisul gri are contrast de cel puțin 7 la 1 pe ambele teme.
 - **Banda unei comenzi** e aceeași pe tabletă, la Casier și pe comanda care se scrie (`OrderBand`): numărul în pătratul lui, ce e special la ea și minutele. O comandă nouă la pachet are banda roșie și numărul în culoarea aplicației, până e atinsă.

@@ -27,7 +27,7 @@ export { NamesForm } from './ui/components/NamesForm';
 export { PairingScreen, QrCode, ReconnectBox } from './ui/screens/PairingScreen';
 export { SettingsScreen, type SettingsCat } from './ui/screens/SettingsScreen';
 export { PinGate } from './ui/screens/PinGate';
-export { SalesScreen } from './ui/screens/SalesScreen';
+export { SalesScreen, type SalesView } from './ui/screens/SalesScreen';
 export { Icon, type IconName } from './ui/components/Icon';
 export * from './changelog';
 export { useFullScreen, useIsNarrow, useIsPhone, usePortrait } from './services/device';

@@ -31,6 +31,16 @@ export const api = {
   async activeOrderItems(orderIds: string[]): Promise<OrderItem[]> { if (!orderIds.length) return []; return (ok(await supabase.from('ro_order_items').select('*').in('order_id', orderIds)) ?? []) as OrderItem[]; },
   /** Ce s-a vândut între două momente. Ziua începe la miezul nopții de aici, nu la cel de pe server, deci limitele le calculează aplicația. */
   async sales(from: Date, to: Date): Promise<Sale[]> { return (ok(await supabase.rpc('ro_sales', { p_from: from.toISOString(), p_to: to.toISOString() })) ?? []) as Sale[]; },
+  /** Produsele gata între două momente, cu comenzile lor, pentru PDF. Serverul dă cel mult 1000 de rânduri odată, deci se cer pe bucăți. */
+  async soldOrders(from: Date, to: Date): Promise<{ orders: Order[]; items: OrderItem[] }> {
+    const items: OrderItem[] = [], orders: Order[] = []; const PAGE = 1000;
+    for (let at = 0; ; at += PAGE) { const part = (ok(await supabase.from('ro_order_items').select('*').eq('status', 'done').gte('done_at', from.toISOString()).lt('done_at', to.toISOString()).order('done_at').order('id').range(at, at + PAGE - 1)) ?? []) as OrderItem[]; items.push(...part); if (part.length < PAGE) break; }
+    const ids = [...new Set(items.map(i => i.order_id))];
+    for (let at = 0; at < ids.length; at += 100) orders.push(...((ok(await supabase.from('ro_orders').select('*').in('id', ids.slice(at, at + 100))) ?? []) as Order[]));
+    return { items, orders: orders.sort((a, b) => a.created_at.localeCompare(b.created_at)) };
+  },
+  /** Șterge istoricul dintre două momente (doar Casierul are voie); întoarce câte comenzi au fost șterse. Cele active rămân. */
+  async clearHistory(from: Date, to: Date): Promise<number> { const n = ok(await supabase.rpc('ro_clear_history', { p_from: from.toISOString(), p_to: to.toISOString() })) as number; notifyLocalChange('ro_order_items'); return n; },
   async restaurant() { return ok(await supabase.from('ro_restaurants').select('*').maybeSingle()) as Restaurant | null; },
   async updateRestaurant(patch: Partial<Omit<Restaurant, 'id'>>) { const r = await api.restaurant(); if (r) { ok(await supabase.from('ro_restaurants').update(patch).eq('id', r.id)); notifyLocalChange('ro_restaurants'); } },
 

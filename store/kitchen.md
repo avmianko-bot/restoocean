@@ -1,4 +1,4 @@
-# RestoOcean Bucătărie · versiunea 3.0.0
+# RestoOcean Bucătărie · versiunea 3.1.0
 
 Fișier: `RestoOcean-Bucatarie.apk` · ID pachet: `com.restoocean.bucatarie`
 
@@ -7,7 +7,7 @@ Fișier: `RestoOcean-Bucatarie.apk` · ID pachet: `com.restoocean.bucatarie`
 
 Aplicația bucătarului: vezi pe tabletă doar comenzile trimise ție, cu etichete („fără ceapă”, „+ ceapă”), mențiuni și cronometru, apeși „Gata” când ai terminat și vezi câte porții mai sunt. Comanda nouă are o bandă mare și sună până o atingi, cele la pachet au margine roșie, iar sus vezi cât ai de gătit în total. Tableta se conectează scanând un cod QR din Casier, iar bucătarul se schimbă dintr-o listă. Funcționează în română, slovacă și chineză.
 
-### Ce e nou în 3.0.0
+### Ce e nou în 3.1.0
 - Aspect nou: comenzile sunt cartele egale, trei pe rând, iar cu tableta în picioare două
 - Meniul stă sus, pe un singur rând, cu ora mare. Comenzile au tot ecranul
 - Pe banda de sus a comenzii vezi tot: numărul mare, ce e special la ea și minutele
@@ -21,7 +21,7 @@ Aplicația bucătarului: vezi pe tabletă doar comenzile trimise ție, cu etiche
 
 Aplikácia pre kuchára: na tablete vidíte len objednávky poslané vám, so štítkami („bez: cibuľa“, „+ cibuľa“), poznámkami a časovačom, po dokončení stlačíte „Hotovo“ a vidíte, koľko porcií zostáva. Nová objednávka má veľký pás a zvoní, kým sa jej nedotknete, objednávky so sebou majú červený okraj a hore vidíte, koľko treba spolu navariť. Tablet sa pripojí naskenovaním QR kódu z pokladne a kuchára zmeníte výberom zo zoznamu. Funguje v rumunčine, slovenčine a čínštine.
 
-### Čo je nové v 3.0.0
+### Čo je nové v 3.1.0
 - Nový vzhľad: objednávky sú rovnaké karty, tri v rade, a keď tablet stojí na výšku, dve
 - Menu je hore v jednom riadku s veľkými hodinami. Objednávky majú celú obrazovku
 - Na páse hore na objednávke vidíte všetko: veľké číslo, čo je na nej zvláštne, a minúty
@@ -35,7 +35,7 @@ Aplikácia pre kuchára: na tablete vidíte len objednávky poslané vám, so š
 
 厨师应用:平板上只显示发给你的订单(含“不要洋葱”“+ 洋葱”等标签、备注和计时),完成后点“完成”,并可查看剩余份数。新订单有醒目的横条,并一直响到你点一下,打包订单带红色边框,顶部显示一共要做多少。平板扫描收银台的二维码即可连接,从列表中即可更换厨师。支持罗马尼亚语、斯洛伐克语和中文。
 
-### 新增内容 · 3.0.0
+### 新增内容 · 3.1.0
 - 全新界面:订单为大小一致的卡片,横屏每行三张,竖屏每行两张
 - 菜单移到顶部,只占一行,并显示大号时间,订单占满整个屏幕
 - 订单顶部横条一目了然:大号单号、特殊说明和等待分钟数

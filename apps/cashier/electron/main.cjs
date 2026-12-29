@@ -2,6 +2,7 @@
 const { app, BrowserWindow, shell, Menu } = require('electron');
 const path = require('node:path');
 require('./update.cjs');   // actualizarea dintr-un buton
+require('./pdf.cjs');   // istoricul salvat ca PDF
 
 app.setAppUserModelId('com.restoocean.casier'); // notificările Windows apar cu numele aplicației
 

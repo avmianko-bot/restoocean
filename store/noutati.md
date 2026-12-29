@@ -1,10 +1,12 @@
-**Casier (Windows):** descarcă `RestoOcean-Casier-3.0.0-Windows.zip`, dezarhivează-l și pornește fișierul din el. Se instalează peste versiunea veche, iar comenzile, produsele și setările rămân.
+**Casier (Windows):** descarcă `RestoOcean-Casier-3.1.0-Windows.zip`, dezarhivează-l și pornește fișierul din el. Se instalează peste versiunea veche, iar comenzile, produsele și setările rămân.
 
 **Bucătărie (tabletă Android):** descarcă `RestoOcean-Bucatarie.apk` direct pe tabletă și deschide-l. Tableta rămâne conectată la bucătarul ei.
 
 Ai deja 2.0.0 sau mai nou? Nu descărca nimic: aplicația îți spune singură, iar tu apeși „Actualizează”.
 
 ### Ce e nou în Casier
+- Istoricul se salvează ca PDF, cu produsele vândute și fiecare comandă, pe perioada și bucătarul alese
+- Istoricul se poate șterge pe perioada aleasă, doar din Casier. Dacă ai pus cod PIN, îl cere înainte
 - Aspect nou în tot programul: fond închis, totul așezat pe aceleași linii, scris mai clar
 - „Comenzi” are trei coloane: Gata de servit, În lucru și Trimise la bucătărie. Sus alegi doar cele la pachet sau întârziate
 - „Comandă nouă”: casetele, toate produsele și comanda stau alături, pe un singur ecran
