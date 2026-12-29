@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       proba:
-        description: Doar proba pe Android (aplicația de tabletă, pornită pe un Android virtual)
+        description: Doar proba pe Android (aplicația de tabletă, pornită pe un Android virtual); cu o rulare scrisă mai jos, doar butoanele Casierului pe Windows
         type: boolean
         default: false
       rulare:
@@ -45,14 +45,14 @@ jobs:
   #   publicata     același buton, de la versiunea publicată acum la cea nouă
   #   instalare     programul de instalare, pornit de multe ori ca pe un calculator fără Casier; întâi cel publicat, pentru comparație
   casier-proba:
-    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && !inputs.proba && (inputs.rulare || needs.cashier-exe.result == 'success') }}
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && (inputs.rulare || (!inputs.proba && needs.cashier-exe.result == 'success')) }}
     needs: cashier-exe
     runs-on: windows-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        proba: [actualizare, publicata, instalare-1, instalare-2, instalare-3, instalare-4]
+        proba: ${{ fromJSON(inputs.proba && '["actualizare","publicata"]' || '["actualizare","publicata","instalare-1","instalare-2","instalare-3","instalare-4"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
