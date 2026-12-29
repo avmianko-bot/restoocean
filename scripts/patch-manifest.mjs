@@ -20,23 +20,12 @@ writeFileSync(f, x);
 const app = 'android/app/src/main/java/com/restoocean/bucatarie/MainActivity.java';
 const main = readFileSync(app, 'utf8');
 if (!main.includes('setSystemBarsBehavior')) {
-  if (!/public class MainActivity extends BridgeActivity \{\s*\}/.test(main)) throw new Error('MainActivity.java nu mai arată ca înainte: ecranul complet nu se poate pregăti');
-  writeFileSync(app, `package com.restoocean.bucatarie;
-
-import android.os.Bundle;
-import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsControllerCompat;
-import com.getcapacitor.BridgeActivity;
-
-public class MainActivity extends BridgeActivity {
-    @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
+  const bundle = 'import android.os.Bundle;\n', edge = '        EdgeToEdge.enable(this);\n';   // așa arată fișierul făcut de Capacitor 9
+  if (!main.includes(bundle) || !main.includes(edge)) throw new Error('MainActivity.java nu mai arată ca înainte: ecranul complet nu se poate pregăti');
+  writeFileSync(app, main.replace(bundle, `${bundle}import androidx.core.view.WindowCompat;\nimport androidx.core.view.WindowInsetsControllerCompat;\n`)
+    .replace(edge, `${edge}        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
             .setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-    }
-}
-`);
+`));
 }
 
 // Versiunea aplicației (din package.json) -> versionName/versionCode (ex. 1.1.0 -> 10100), ca magazinul și actualizările să o recunoască.
