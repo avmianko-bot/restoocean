@@ -1,5 +1,18 @@
 # Istoric versiuni
 
+## 3.2.0 (2026-12-29) – Casierul vede pe loc ce termină bucătarul, comenzile în două părți
+- **Reparat: vestile pe loc (Realtime), în ambele aplicații** (`services/supabase/realtime.ts`):
+  - La pornire, canalul de comenzi se deschidea înainte ca aplicația să-și citească din memorie cheia de acces. Serverul îl primea ca pe al unui străin și nu îi trimitea nimic până la prima reînnoire a cheii, cel mult o oră. De aceea Casierul nu afla ce bifează bucătarul. Acum cheia se citește întâi.
+  - Canalul cu produsele, stocul, etichetele, bucătarii și tabletele cerea și `ro_categories`, care nu e în publicația Realtime. Pentru o singură tabelă nepublicată serverul nu mai anunță nimic pe tot canalul, așa că aceste schimbări nu au ajuns niciodată pe loc pe celălalt aparat. Tabela nu se mai cere; categoriile se citesc împreună cu restul.
+  - După conectare, datele se citesc încă o dată când serverul anunță că a legat canalul de baza de date (1-3 secunde mai târziu), ca să nu se piardă ce s-a schimbat între timp.
+  - Plasă de siguranță: comenzile se verifică singure la 30 de secunde, restul la 5 minute, și de fiecare dată când fereastra sau tableta se vede din nou.
+  - Semnul de prezență al aparatelor, trimis în fiecare minut, nu cere iar tot meniul: se schimbă doar rândul acelui aparat.
+- **Casier › Comenzi**: două părți în loc de trei coloane.
+  - „Terminate”: comenzile gata, cu „Gata de servit” pe bandă și butonul „Servită”.
+  - „În lucru în bucătărie”: toate celelalte. Fiecare produs terminat primește pe loc „Gata”, iar comanda trece la „Terminate” când e gata tot.
+  - Părțile își împart singure coloanele, ca toate comenzile să fie la vedere: una din ele poate lua două sau, când cealaltă e goală, tot ecranul.
+- Bază de date: nicio schimbare.
+
 ## 3.1.0 (2026-12-29) – istoricul salvat ca PDF sau șters, Casierul pornit cu Windows
 - **Casier › Istoric**:
   - „Salvează PDF”: ce s-a vândut, pe produse, apoi fiecare comandă cu ora, produsele, etichetele și bucătarul, pentru perioada și bucătarul alese. Programul întreabă unde îl pui, apoi îl deschide (`electron/pdf.cjs`, `historyPdf.ts`).

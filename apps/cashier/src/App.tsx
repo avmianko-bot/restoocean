@@ -41,7 +41,7 @@ function Main() {
     if (!o.data) return;
     const now = new Set(o.data.orders.filter(x => x.status === 'complete').map(x => x.id));
     if (prevComplete.current) for (const id of prevComplete.current) if (!now.has(id)) toast.dismiss(`ready-${id}`);   // servită din „Comenzi” sau scoasă din „Gata”
-    if (prevComplete.current) for (const id of now) if (!prevComplete.current.has(id) && !closedByHand.has(id)) { const ord = o.data.orders.find(z => z.id === id)!; toast(`#${ord.number} · ${t('order.toServe')}`, 'ok', { ms: 60000, tag: `ready-${id}`, action: { label: t('order.served'), run: () => api.setOrderStatus(id, 'served').catch(e => toast(e.message, 'warn')) } }); sound.newOrder(); if (document.visibilityState !== 'visible') notifyOrder(t('notif.done'), `#${ord.number}`); }
+    if (prevComplete.current) for (const id of now) if (!prevComplete.current.has(id) && !closedByHand.has(id)) { const ord = o.data.orders.find(z => z.id === id)!; toast(`#${ord.number} · ${t('order.complete')}`, 'ok', { ms: 60000, tag: `ready-${id}`, action: { label: t('order.served'), run: () => api.setOrderStatus(id, 'served').catch(e => toast(e.message, 'warn')) } }); sound.newOrder(); if (document.visibilityState !== 'visible') notifyOrder(t('notif.done'), `#${ord.number}`); }
     prevComplete.current = now;
   }, [o.data?.orders]); // eslint-disable-line
   if ((c.loading || o.loading) && !c.data) return <Splash />;

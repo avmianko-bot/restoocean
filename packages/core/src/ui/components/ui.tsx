@@ -62,11 +62,14 @@ export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () =
   const { t } = useI18n();
   return <div className="glass mx-auto mt-10 max-w-md p-6 text-center"><div className="h2 mb-1.5">{t('common.error')}</div><div className="mb-4 text-ocean-ink2">{message}</div>{onRetry && <button className="btn-primary" onClick={onRetry}>{t('common.retry')}</button>}</div>;
 }
-/** Apare abia după 3 secunde fără server: la pornire și la o pauză scurtă legătura se face singură, fără să sperie pe nimeni. */
-export function ConnBanner({ conn, text }: { conn: Conn; text: string }) {
+/** Fără server de mai mult de 3 secunde. La pornire și la o pauză scurtă legătura se face singură, așa că „fără internet” nu se spune mai devreme, ca să nu sperie pe nimeni. */
+function useOffline(conn: Conn) {
   const [late, setLate] = useState(false); const online = conn === 'online';
   useEffect(() => { if (online) { setLate(false); return; } const i = setTimeout(() => setLate(true), 3000); return () => clearTimeout(i); }, [online]);
-  return online || !late ? null : <div className="toast-in banner-warn mx-3 mt-3 shrink-0 rounded-lg px-3 py-2 text-center font-semibold" role="status">{text}</div>;
+  return !online && late;
+}
+export function ConnBanner({ conn, text }: { conn: Conn; text: string }) {
+  return !useOffline(conn) ? null : <div className="toast-in banner-warn mx-3 mt-3 shrink-0 rounded-lg px-3 py-2 text-center font-semibold" role="status">{text}</div>;
 }
 export function Card({ children, className = '', style, onPointerDown }: { children: ReactNode; className?: string; style?: CSSProperties; onPointerDown?: () => void }) { return <div className={`glass ${className}`} style={style} onPointerDown={onPointerDown}>{children}</div>; }
 export function Field({ label, children }: { label: string; children: ReactNode }) { return <label className="block"><span className="label">{label}</span>{children}</label>; }
@@ -193,7 +196,7 @@ export function Shell({ title, mark, onTitle, nav, active, onNav, conn, offline,
   const go = (id: string) => { onNav(id); setDrawer(false); };
   useEffect(() => { if (!bar) setDrawer(false); }, [bar]);
   useEffect(() => { if (!drawer && bar) setArrange(false); }, [drawer, bar]);
-  const online = conn === 'online'; const connText = t(online ? 'common.online' : 'common.offlineShort'); const dot = <span className={`dot ${online ? '' : 'dot-off'}`} title={connText} />;
+  const online = conn === 'online', off = useOffline(conn); const connText = t(online ? 'common.online' : off ? 'common.offlineShort' : 'common.connecting'); const dot = <span className={`dot ${online ? '' : 'dot-off'}`} title={connText} />;
   const wifi = online ? <Wifi size={20} strokeWidth={2} className="shrink-0" aria-label={connText}><title>{connText}</title></Wifi> : <WifiOff size={20} strokeWidth={2.2} className="shrink-0 text-warnc" aria-label={connText}><title>{connText}</title></WifiOff>;
   const out = <button className="ico-btn" aria-label={t('nav.logout')} title={t('nav.logout')} onClick={onLogout}><LogOut size={20} strokeWidth={2} /></button>;
   const strip = <><span className="mark mx-auto mb-4" title={title}>{mark}</span>
